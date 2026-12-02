@@ -25,6 +25,13 @@ export function BoardingCard() {
 
 	const { fullName, memberNumber, validUntil, isActive, qrSvg } = card.data;
 	const walletReady = card.data.googleWallet && !isApple();
+	// Já salvo (aviso do Google, ADR 0019): o botão continua abrindo o passe, mas sem chamar para adicionar.
+	const walletLabel = card.data.googleWalletSaved
+		? "✓ Na sua Carteira do Google"
+		: "Adicionar ao Google Wallet";
+	const walletClass = card.data.googleWalletSaved
+		? styles.btn
+		: `${styles.btn} ${styles.btnLight}`;
 	const valid = validUntil
 		? new Date(validUntil).toLocaleDateString("pt-BR", {
 				timeZone: "Europe/Dublin",
@@ -106,11 +113,11 @@ export function BoardingCard() {
 				{walletReady ? (
 					<button
 						type="button"
-						className={`${styles.btn} ${styles.btnLight}`}
+						className={walletClass}
 						disabled={googleWallet.isPending}
 						onClick={() => googleWallet.mutate()}
 					>
-						{googleWallet.isPending ? "Abrindo…" : "Adicionar ao Google Wallet"}
+						{googleWallet.isPending ? "Abrindo…" : walletLabel}
 					</button>
 				) : (
 					<button
