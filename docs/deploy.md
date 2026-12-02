@@ -87,5 +87,5 @@ Faça o merge da branch de trabalho na `main` (PR). O workflow **Deploy** roda o
 - Migration nova entra sozinha no próximo deploy (`release_command`). Se ela falhar, o deploy para e a versão anterior continua no ar.
 
 ## Depois
-- **Google Wallet**: quando o Google aprovar o *publishing access*, adicione `GoogleWallet__IssuerId`, `GoogleWallet__ServiceAccountEmail` e `GoogleWallet__PrivateKey` ao `.env.production` e importe ([`integracoes/google-wallet.md`](integracoes/google-wallet.md)).
+- **Google Wallet**: ativo desde 2026-12-02 (`GoogleWallet__IssuerId`, `GoogleWallet__ServiceAccountEmail`, `GoogleWallet__PrivateKey` no Fly; [`integracoes/google-wallet.md`](integracoes/google-wallet.md)).
 - **Backup** do banco (ADR 0005: `pg_dump` diário para o R2) e **observabilidade** (ADR 0007: Sentry, uptime) ainda não estão configurados.

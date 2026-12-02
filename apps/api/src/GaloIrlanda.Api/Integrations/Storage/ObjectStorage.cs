@@ -116,6 +116,9 @@ public static class StorageSetup
                         ServiceURL = $"https://{o.R2AccountId}.r2.cloudflarestorage.com",
                         ForcePathStyle = true,
                         AuthenticationRegion = "auto",
+                        // Falha do R2 aparece em segundos no log, em vez de a requisição ficar minutos pendurada.
+                        Timeout = TimeSpan.FromSeconds(30),
+                        MaxErrorRetry = 2,
                         // O SDK v4 manda checksums que o R2 nem sempre aceita.
                         RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
                         ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED,
