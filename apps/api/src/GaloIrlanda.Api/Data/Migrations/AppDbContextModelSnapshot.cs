@@ -546,6 +546,10 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("full_name");
 
+                    b.Property<DateTimeOffset?>("GoogleWalletSavedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("google_wallet_saved_at");
+
                     b.Property<DateTimeOffset>("JoinedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("joined_at");

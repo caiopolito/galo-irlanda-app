@@ -86,6 +86,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("GoogleWallet:IssuerId", GoogleWalletIssuer);
         builder.UseSetting("GoogleWallet:ServiceAccountEmail", GoogleWalletEmail);
         builder.UseSetting("GoogleWallet:PrivateKey", GoogleWalletKey.ExportPkcs8PrivateKeyPem());
+        builder.UseSetting("GoogleWallet:CallbackUrl", "https://api.teste/google-wallet/callback");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
@@ -94,6 +95,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IObjectStorage>(Storage);
             services.AddSingleton<IStripeGateway>(Stripe);
             services.AddSingleton<IGoogleWalletApi>(GoogleWallet);
+            services.AddSingleton<IGoogleWalletKeySource, FakeGoogleWalletKeySource>();
             // O relógio falso começa em 01/11/2026 e o cookie de sessão vence em 30 dias pelo relógio do handler,
             // mas o HttpClient dos testes descarta cookies vencidos pela data real: sem isto, os testes de login
             // quebram a partir de 01/12/2026. A sessão no banco continua no relógio falso (SessionTicketStore).

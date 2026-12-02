@@ -97,7 +97,7 @@ groups.MapHistoryEndpoints();
 groups.MapPublishingEndpoints();
 groups.MapLandingEndpoints();
 groups.MapMembershipEndpoints(app);
-groups.MapMemberAreaEndpoints();
+groups.MapMemberAreaEndpoints(app);
 groups.MapPollsEndpoints();
 groups.MapBenefitsEndpoints();
 groups.MapDocumentsEndpoints();

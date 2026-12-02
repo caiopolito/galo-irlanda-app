@@ -28,8 +28,30 @@ public sealed class MemberWallet(
 
     public bool IsEnabled => options.Value.IsConfigured;
 
-    public string SaveUrl(Member member, MembershipState state) =>
-        signer.SaveUrl(new JsonObject { ["id"] = options.Value.ClassId }, PassObject(member, state));
+    public string ClassId => options.Value.ClassId;
+
+    public string? CallbackUrl => string.IsNullOrWhiteSpace(options.Value.CallbackUrl) ? null : options.Value.CallbackUrl;
+
+    public string SaveUrl(Member member, MembershipState state) => signer.SaveUrl(PassClass(), PassObject(member, state));
+
+    /// <summary>Cria a classe ou atualiza a existente com o endereço dos avisos de salvar/remover (ADR 0019).</summary>
+    public Task EnsureClassAsync(CancellationToken ct) => googleApi.UpsertGenericClassAsync(ClassId, PassClass(), ct);
+
+    /// <summary>Sócio dono de um passe, pelo id do objeto (<c>{IssuerId}.socio-{userId}</c>).</summary>
+    public bool TryGetUserId(string objectId, out Guid userId)
+    {
+        var prefix = $"{options.Value.IssuerId}.socio-";
+        userId = Guid.Empty;
+        return objectId.StartsWith(prefix, StringComparison.Ordinal)
+            && Guid.TryParseExact(objectId[prefix.Length..], "N", out userId);
+    }
+
+    private JsonObject PassClass()
+    {
+        var passClass = new JsonObject { ["id"] = ClassId };
+        if (CallbackUrl is { } url) passClass["callbackOptions"] = new JsonObject { ["url"] = url };
+        return passClass;
+    }
 
     /// <summary>
     /// Atualiza o passe do sócio, se ele já salvou no Wallet. Chame depois do <c>SaveChangesAsync</c>.
