@@ -263,7 +263,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 - **Editável por voluntários**: todo conteúdo novo do site (jogos, notícias, fotos, benefícios...) precisa ser gerenciável pelo `/admin`.
 
 ### Fases e pendências
-- Fases 0–3 entregues (admin + site, área do sócio, mensalidade Stripe, votações/benefícios/marcação de fotos). Google Wallet feito (modo demo; *publishing access* solicitado). Ainda falta: **Apple Wallet**.
+- Fases 0–3 entregues (admin + site, área do sócio, mensalidade Stripe, votações/benefícios/marcação de fotos). Google Wallet em produção desde 2026-12-02. Ainda falta: **Apple Wallet**.
 - Pendências fora do código: domínio (`.com`/`.ie`, necessário para o login em produção), titular da conta Stripe, ensaio fotográfico real para substituir os placeholders.
 
 ## Git

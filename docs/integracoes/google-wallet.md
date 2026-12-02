@@ -2,7 +2,7 @@
 
 Decisões: [ADR 0011](../adr/0011-carteirinha-wallet.md) (Google Wallet primeiro; Apple Wallet depois) e [ADR 0017](../adr/0017-google-wallet-passe-sincronizado.md) (passe genérico sincronizado).
 
-Situação (2026-12-02): funcionando em modo demo, testado de ponta a ponta (salvar, cancelar → passe vencido); *publishing access* solicitado.
+Situação (2026-12-02): *publishing access* aprovado pelo Google; **ativo em produção** e testado (salvar o passe, sincronização). O passe se apresenta como carteirinha de sócio ("Galo Irlanda" / "Sócio"), não como cartão de embarque.
 
 ## Como funciona
 

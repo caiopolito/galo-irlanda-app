@@ -69,8 +69,9 @@ public sealed class MemberWallet(
             ["state"] = passState,
             ["hexBackgroundColor"] = "#121110",
             ["logo"] = Image(options.Value.LogoUrl ?? $"{SiteUrl}/logo-512.png", "Logo do Galo Irlanda"),
-            ["cardTitle"] = Text("Galo Irlanda · Cartão de embarque"),
-            ["subheader"] = Text("Passageiro"),
+            // Carteirinha de sócio, não cartão de embarque: no Wallet o passe precisa se explicar sozinho.
+            ["cardTitle"] = Text("Galo Irlanda"),
+            ["subheader"] = Text("Sócio"),
             ["header"] = Text(member.FullName),
             ["barcode"] = new JsonObject
             {
@@ -80,7 +81,7 @@ public sealed class MemberWallet(
             },
             ["textModulesData"] = new JsonArray
             {
-                Module("numero", "Sócio nº", number),
+                Module("numero", "Nº de sócio", number),
                 Module("mensalidade", "Mensalidade", situation),
                 Module("validade", "Válido até", validUntil),
                 Module("aviso", "Aviso", "Torcida independente. Sem vínculo oficial com o Clube Atlético Mineiro."),
