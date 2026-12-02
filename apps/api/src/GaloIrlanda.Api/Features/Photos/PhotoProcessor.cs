@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using GaloIrlanda.Api.Integrations.Storage;
 using SkiaSharp;
 
@@ -7,7 +8,7 @@ namespace GaloIrlanda.Api.Features.Photos;
 /// Gera as variantes públicas de uma foto: corrige a orientação, descarta todos os metadados
 /// (EXIF/GPS somem na recodificação) e grava WebP em 480, 1024 e 2048 px de largura, sem ampliar.
 /// </summary>
-public sealed class PhotoProcessor(IObjectStorage storage)
+public sealed class PhotoProcessor(IObjectStorage storage, ILogger<PhotoProcessor> log)
 {
     public static readonly int[] Widths = [480, 1024, 2048];
     public const long MaxBytes = 20 * 1024 * 1024;
@@ -28,14 +29,19 @@ public sealed class PhotoProcessor(IObjectStorage storage)
         using var decoded = SKBitmap.Decode(codec);
         if (decoded is null) return null;
         using var oriented = ApplyOrientation(decoded, codec.EncodedOrigin);
+        log.LogInformation("Foto {PhotoId}: {Width}x{Height} decodificada", photoId, oriented.Width, oriented.Height);
 
         foreach (var width in Widths)
         {
+            var clock = Stopwatch.StartNew();
             using var variant = ResizeToWidth(oriented, width);
             using var image = SKImage.FromBitmap(variant);
             using var webp = image.Encode(SKEncodedImageFormat.Webp, WebpQuality);
+            var encodedMs = clock.ElapsedMilliseconds;
             await using var stream = webp.AsStream();
             await storage.PutAsync(Key(photoId, width), stream, "image/webp", ct);
+            log.LogInformation("Foto {PhotoId}: {Variant}px ({Bytes} bytes) gerada em {EncodedMs} ms e gravada em {StoredMs} ms",
+                photoId, width, webp.Size, encodedMs, clock.ElapsedMilliseconds - encodedMs);
         }
 
         return (oriented.Width, oriented.Height);

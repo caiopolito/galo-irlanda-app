@@ -23,8 +23,11 @@ public static class UploadPhoto
             .ProducesValidationProblem();
 
     private static async Task<Results<Created<Response>, ValidationProblem>> Handle(
-        IFormFile file, AppDbContext db, PhotoProcessor processor, IObjectStorage storage, CancellationToken ct)
+        IFormFile file, AppDbContext db, PhotoProcessor processor, IObjectStorage storage, ILoggerFactory logs,
+        CancellationToken ct)
     {
+        logs.CreateLogger(nameof(UploadPhoto)).LogInformation(
+            "Upload de foto recebido: {ContentType}, {Bytes} bytes", file.ContentType, file.Length);
         if (!AcceptedTypes.Contains(file.ContentType))
             return Invalid("Envie uma foto em JPEG, PNG ou WebP.");
         if (file.Length is 0 or > PhotoProcessor.MaxBytes)
