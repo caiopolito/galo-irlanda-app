@@ -17,6 +17,8 @@ apps/api             .NET 10, Minimal APIs, Vertical Slice — Fly.io, Postgres 
 packages/api-client  client TypeScript (openapi-fetch) gerado do OpenAPI da API
 docs/                design, ADRs, arquitetura, schema, layouts
 compose.yaml         Postgres 17 local (galo/galo/galo, porta 5432)
+.github/workflows/   deploy.yml (push na main: testes → Fly → Cloudflare) e cron.yml (tick a cada 15 min)
+apps/api/Dockerfile, fly.toml, .env.production (gitignorado) — produção: ver docs/deploy.md
 ```
 
 `src/` e `build/` na raiz são sobras vazias do app CRA antigo (removido pelo ADR 0013) — não usar nem recriar.
@@ -132,7 +134,7 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 
 ### Integrações e config
 
-Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret|PriceId` (sem eles o checkout responde 503), `Cloudflare__DeployHookUrl`, `Internal__Secret`, `Admin__BootstrapEmail`, `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets import`. Nunca colocar segredo em `appsettings*.json`.
+Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret|PriceId` (sem eles o checkout responde 503), `Cloudflare__DeployHookUrl`, `Internal__Secret`, `Admin__BootstrapEmail`, `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets set` (só linhas `NOME=valor` preenchidas, como argumentos; ver `docs/deploy.md`). Config não secreta de produção fica no `apps/api/fly.toml` (`[env]`). Nunca colocar segredo em `appsettings*.json`.
 
 - **Auth**: link mágico + cookie de sessão com tabelas próprias (sem ASP.NET Identity — ADR 0014). Papéis: `admin`, `editor`, `socio`.
 - **Sócio**: "pagou, virou sócio" — `/seja-socio` → Stripe Checkout → webhook `POST /stripe/webhook` cria o sócio (Stripe é a fonte da verdade da mensalidade).
@@ -201,6 +203,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0015 | Convenções do modelo de dados | Ver "Modelo de dados" acima. Também: status decidido por humano é gravado e o que depende do relógio é derivado (post agendado = `published` com `published_at` futuro; selo "Embarcando" calculado no front). Mudanças que quebram compatibilidade são feitas em duas etapas (expandir → contrair) |
 | 0016 | Upload de fotos pela API (substitui o upload direto do 0010) | `POST /api/admin/photos` multipart (JPEG/PNG/WebP, ≤ 20 MB, ≤ 40 MP) → SkiaSharp corrige orientação e recodifica em WebP 480/1024/2048 (`photos/{id}/{largura}.webp`), sem ampliar e **sem guardar o original**. A foto nasce privada; legenda, consentimento e publicação vêm no `PUT`. Exclusão: sai do ar na hora e o cron apaga os arquivos |
 | 0017 | Google Wallet: passe genérico sincronizado (detalha o 0011) | Mesmo QR da carteirinha; link = JWT RS256 assinado pela API; `MemberWallet.SyncAsync` depois do `SaveChangesAsync` quando nome, mensalidade ou carteirinha mudam; falha do Google nunca derruba o fluxo; sem pacote nem tabela novos |
+| 0018 | Primeiro deploy: produção única em galoirlanda.com | Só produção; site `galoirlanda.com` (Worker), API `api.galoirlanda.com` (Fly, CNAME sem proxy), fotos `fotos.galoirlanda.com` (R2); deploy por GitHub Actions na `main`; migrations pelo `release_command` (bundle); cron no GitHub Actions; sem deploy hook (landing é SSR); Stripe live; Google Wallet desligado |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 
@@ -265,5 +268,8 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 
 ## Git
 
-- Commits no estilo Conventional Commits, em inglês, com escopo: `feat(api): ...`, `feat(web): ...`, `fix(web): ...`, `docs: ...`, `chore: ...`.
+- Commits seguem o padrão do Bruno (ver `git log --author=Bruno`):
+  - Título em inglês, Conventional Commits, minúsculo, imperativo, sem ponto final: `feat(api): ...`, `feat(web): ...`, `fix(web): ...`; `docs: ...` e `chore: ...` sem escopo. Feature que mexe nos dois lados: de preferência um commit por lado (`feat(api)` e depois `feat(web)`); um ajuste pequeno do outro lado pode ir como item `- API: ...` no corpo.
+  - Corpo em lista com `- `, quebrado em ~72 colunas (continuação recuada com 2 espaços): o que mudou, por área; cita docs/ADRs atualizados e, na API, quantos testes novos ("5 new integration tests (71 total)").
+  - Rodapé só com `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` (sem a linha `Claude-Session`).
 - O repositório guarda finais de linha LF; não converter arquivos inteiros para CRLF (diffs gigantes sem mudança real).

@@ -125,6 +125,6 @@ Decisões registradas em [`docs/adr/`](adr/README.md). Resumo:
 
 ## Pendências
 
-- Domínio (`.com`, `.ie` ou ambos) — necessário antes do login em produção.
+- Domínio: `galoirlanda.com` ([ADR 0018](adr/0018-deploy-producao.md)); `.ie` fica como opção futura.
 - Definir quem detém a conta Stripe enquanto a associação for informal.
 - Ensaio fotográfico real num jogo para substituir os placeholders.

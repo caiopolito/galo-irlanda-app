@@ -79,10 +79,14 @@ Sem o Stripe configurado, o checkout responde 503. Para testar a área do sócio
 
 Carteirinha no Google Wallet (passe sincronizado com a mensalidade). Configuração e modo demo: [`docs/integracoes/google-wallet.md`](docs/integracoes/google-wallet.md). Sem `GoogleWallet__*`, o botão fica "em breve".
 
-Configuração em produção (segredos do Fly): `ConnectionStrings__Db`, `ADMIN_BOOTSTRAP_EMAIL`, `Email__ResendApiKey`, `Email__From`, `Site__PublicUrl`, `Site__Origins__0`, `Cloudflare__DeployHookUrl`, `Internal__Secret`, `Stripe__SecretKey`, `Stripe__WebhookSecret`, `Stripe__PriceId`, `Storage__*` (R2), `GoogleWallet__IssuerId`, `GoogleWallet__ServiceAccountEmail`, `GoogleWallet__PrivateKey`.
-
 Nova migration:
 
 ```bash
 cd apps/api && dotnet ef migrations add NomeDaMudanca --project src/GaloIrlanda.Api --output-dir Data/Migrations
 ```
+
+## Produção
+
+Site em https://galoirlanda.com (Cloudflare Workers), API em https://api.galoirlanda.com (Fly.io), banco no Neon, fotos no R2, e-mail pelo Resend, mensalidade no Stripe (live). Push na `main` → GitHub Actions testa e publica; cron a cada 15 min. Contas, segredos e primeiro deploy: [`docs/deploy.md`](docs/deploy.md) ([ADR 0018](docs/adr/0018-deploy-producao.md)).
+
+Configuração não secreta no `apps/api/fly.toml`; segredos (`ConnectionStrings__Db`, `ADMIN_BOOTSTRAP_EMAIL`, `Email__ResendApiKey`, `Internal__Secret`, `Stripe__*`, `Storage__R2*`, `GoogleWallet__*`) no `apps/api/.env.production` (gitignorado), importados com `fly secrets set`.

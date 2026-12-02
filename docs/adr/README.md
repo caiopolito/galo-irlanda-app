@@ -21,6 +21,7 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0015](0015-convencoes-modelo-de-dados.md) | Convenções do modelo de dados | Aceito |
 | [0016](0016-upload-de-fotos-pela-api.md) | Upload de fotos pela API, processadas com SkiaSharp | Aceito |
 | [0017](0017-google-wallet-passe-sincronizado.md) | Carteirinha no Google Wallet: passe genérico sincronizado com a mensalidade | Aceito |
+| [0018](0018-deploy-producao.md) | Primeiro deploy: produção única em galoirlanda.com, GitHub Actions e Stripe live | Aceito |
 
 ## Modelo
 

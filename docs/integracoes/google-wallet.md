@@ -25,7 +25,7 @@ Código: `Integrations/GoogleWallet/GoogleWallet.cs` (opções, assinatura, API 
 3. **Autorize a conta de serviço**: no Wallet Console, em *Users*, convide o e-mail da conta de serviço (`...@...iam.gserviceaccount.com`) como **Developer**.
 4. **Configure a API** com o JSON da chave (`client_email` e `private_key`):
    - Local: `dotnet user-secrets set "GoogleWallet:IssuerId" "338800..." --project apps/api/src/GaloIrlanda.Api` (idem `GoogleWallet:ServiceAccountEmail` e `GoogleWallet:PrivateKey`; a chave pode ir com os `\n` escapados, como está no JSON).
-   - Produção: `GoogleWallet__IssuerId`, `GoogleWallet__ServiceAccountEmail`, `GoogleWallet__PrivateKey` em `apps/api/.env.production` → `fly secrets import`.
+   - Produção: `GoogleWallet__IssuerId`, `GoogleWallet__ServiceAccountEmail`, `GoogleWallet__PrivateKey` em `apps/api/.env.production` → `fly secrets set`.
 5. **Logo**: o Google baixa a imagem do passe, então ela precisa estar em HTTPS público. Padrão: `{Site:PublicUrl}/logo-512.png`. Em desenvolvimento (`localhost`), aponte `GoogleWallet:LogoUrl` para uma URL pública da logo.
 
 ## Modo demo e publicação
