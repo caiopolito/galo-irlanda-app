@@ -21,6 +21,8 @@ public sealed class Member : ITimestamped
     public bool PhotoTagOptIn { get; set; }
     /// <summary>Muda quando a carteirinha é reemitida: invalida QR codes antigos.</summary>
     public short CardKeyVersion { get; set; } = 1;
+    /// <summary>Quando o sócio salvou a carteirinha no Google Wallet (aviso do Google); <c>null</c> se não salvou ou removeu.</summary>
+    public DateTimeOffset? GoogleWalletSavedAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public uint Version { get; private set; }

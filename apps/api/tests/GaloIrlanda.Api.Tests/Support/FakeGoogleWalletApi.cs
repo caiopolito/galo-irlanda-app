@@ -7,6 +7,7 @@ namespace GaloIrlanda.Api.Tests.Support;
 public sealed class FakeGoogleWalletApi : IGoogleWalletApi
 {
     public List<(string ObjectId, JsonObject Pass)> Patches { get; } = [];
+    public List<(string ClassId, JsonObject Class)> Classes { get; } = [];
     public bool Fail { get; set; }
 
     public Task<bool> PatchGenericObjectAsync(string objectId, JsonObject genericObject, CancellationToken ct)
@@ -16,9 +17,17 @@ public sealed class FakeGoogleWalletApi : IGoogleWalletApi
         return Task.FromResult(true);
     }
 
+    public Task UpsertGenericClassAsync(string classId, JsonObject genericClass, CancellationToken ct)
+    {
+        if (Fail) throw new HttpRequestException("Google Wallet fora do ar");
+        Classes.Add((classId, genericClass));
+        return Task.CompletedTask;
+    }
+
     public void Reset()
     {
         Patches.Clear();
+        Classes.Clear();
         Fail = false;
     }
 }

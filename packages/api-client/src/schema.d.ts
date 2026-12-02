@@ -1383,6 +1383,7 @@ export interface components {
             verificationUrl: string;
             qrSvg: string;
             googleWallet: boolean;
+            googleWalletSaved: boolean;
         };
         GetGoogleWalletLinkResponse: {
             url: string;

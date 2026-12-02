@@ -18,6 +18,8 @@ primary_region = "lhr"
   Email__From = "Galo Irlanda <nao-responda@galoirlanda.com>"
   Storage__Provider = "R2"
   Storage__PublicBaseUrl = "https://fotos.galoirlanda.com/"
+  # Avisos do Google quando o sócio salva/remove a carteirinha (ADR 0019); registrar com POST /internal/google-wallet/setup
+  GoogleWallet__CallbackUrl = "https://api.galoirlanda.com/google-wallet/callback"
 
 [http_service]
   internal_port = 8080

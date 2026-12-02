@@ -5,12 +5,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GaloIrlanda.Api.Features.MemberArea;
 
-/// <summary>Carteirinha do sócio: dados do cartão de embarque, QR code (SVG) e PDF. <c>GoogleWallet</c>: o botão do Wallet aparece.</summary>
+/// <summary>
+/// Carteirinha do sócio: dados do cartão de embarque, QR code (SVG) e PDF. <c>GoogleWallet</c>: o botão do Wallet
+/// aparece; <c>GoogleWalletSaved</c>: o Google avisou que o sócio salvou o passe (ADR 0019).
+/// </summary>
 public static class GetMemberCard
 {
     public sealed record Response(
         string FullName, int MemberNumber, DateTimeOffset? ValidUntil, bool IsActive, string VerificationUrl, string QrSvg,
-        bool GoogleWallet);
+        bool GoogleWallet, bool GoogleWalletSaved);
 
     public static void Map(RouteGroupBuilder group)
     {
@@ -29,7 +32,7 @@ public static class GetMemberCard
         var state = await MemberStatus.StateAsync(db, userId, ct);
         var url = card.VerificationUrl(card.Token(member));
         return TypedResults.Ok(new Response(member.FullName, member.MemberNumber, state.CurrentPeriodEnd, state.IsActive,
-            url, MemberCard.QrSvg(url), wallet.IsEnabled));
+            url, MemberCard.QrSvg(url), wallet.IsEnabled, member.GoogleWalletSavedAt is not null));
     }
 
     private static async Task<Results<FileContentHttpResult, NotFound>> Pdf(

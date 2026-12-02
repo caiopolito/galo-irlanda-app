@@ -7,7 +7,7 @@ public static class MemberAreaModule
     public static IServiceCollection AddMemberArea(this IServiceCollection services) =>
         services.AddSingleton<MemberCard>().AddScoped<MemberWallet>();
 
-    public static void MapMemberAreaEndpoints(this EndpointGroups groups)
+    public static void MapMemberAreaEndpoints(this EndpointGroups groups, IEndpointRouteBuilder app)
     {
         GetMemberDashboard.Map(groups.Member);
         UpdateMemberProfile.Map(groups.Member);
@@ -23,5 +23,9 @@ public static class MemberAreaModule
         MemberDocuments.Map(groups.Member);
 
         VerifyMemberCard.Map(groups.Public.WithTags("Público"));
+
+        // Google Wallet: avisos de salvar/remover (assinados pelo Google) e o registro do endereço na classe.
+        ReceiveGoogleWalletCallback.Map(app);
+        SetupGoogleWallet.Map(groups.Internal);
     }
 }

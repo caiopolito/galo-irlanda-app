@@ -255,6 +255,7 @@ Gravado: `status` (decisão humana) e `is_published`. O selo exibido é **deriva
 -- Fase 1: sócios
 members(user_id PK FK users, member_number int UNIQUE DEFAULT nextval('member_number_seq'),
         full_name, phone, city_code FK, joined_at, card_key_version smallint,
+        google_wallet_saved_at timestamptz NULL (ADR 0019),
         photo_tag_opt_in boolean, created_at, updated_at)
 event_rsvps(event_id FK, user_id FK, answer IN ('going','maybe','not_going'), updated_at,
             PK(event_id, user_id))

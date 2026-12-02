@@ -141,7 +141,7 @@ Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrin
 - **Fotos**: upload pela API, processadas com SkiaSharp em variantes 480/1024/2048 `.webp`; consentimento obrigatório, sem biometria (ADR 0010/0016).
 - **Publicação**: mutações em conteúdo público enfileiram `site_rebuild_requests`; `SiteRebuilder` dispara o deploy hook da Cloudflare (intervalo mínimo de 2 min; o cron em `/internal` pega o resto).
 - **Carteirinha**: QR assinado, verificado em `/carteirinha/$token` (ADR 0011). PDF em `/api/socio/card.pdf`.
-- **Google Wallet** (`docs/integracoes/google-wallet.md`): passe genérico com o mesmo QR, link `GET /api/socio/card/google-wallet` (JWT RS256). Mudou algo que aparece no passe (nome, mensalidade, reemissão)? Chame `MemberWallet.SyncAsync(userId)` **depois** do `SaveChangesAsync` — ele nunca lança. Apple Wallet ainda pendente.
+- **Google Wallet** (`docs/integracoes/google-wallet.md`): passe genérico com o mesmo QR, link `GET /api/socio/card/google-wallet` (JWT RS256). Mudou algo que aparece no passe (nome, mensalidade, reemissão)? Chame `MemberWallet.SyncAsync(userId)` **depois** do `SaveChangesAsync` — ele nunca lança. O Google avisa quando o sócio salva/remove o passe em `POST /google-wallet/callback` (assinatura ECv2SigningOnly verificada em `GoogleWalletCallbackVerifier`) → `members.google_wallet_saved_at` (ADR 0019). Apple Wallet ainda pendente.
 
 ---
 
@@ -204,6 +204,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0016 | Upload de fotos pela API (substitui o upload direto do 0010) | `POST /api/admin/photos` multipart (JPEG/PNG/WebP, ≤ 20 MB, ≤ 40 MP) → SkiaSharp corrige orientação e recodifica em WebP 480/1024/2048 (`photos/{id}/{largura}.webp`), sem ampliar e **sem guardar o original**. A foto nasce privada; legenda, consentimento e publicação vêm no `PUT`. Exclusão: sai do ar na hora e o cron apaga os arquivos |
 | 0017 | Google Wallet: passe genérico sincronizado (detalha o 0011) | Mesmo QR da carteirinha; link = JWT RS256 assinado pela API; `MemberWallet.SyncAsync` depois do `SaveChangesAsync` quando nome, mensalidade ou carteirinha mudam; falha do Google nunca derruba o fluxo; sem pacote nem tabela novos |
 | 0018 | Primeiro deploy: produção única em galoirlanda.com | Só produção; site `galoirlanda.com` (Worker), API `api.galoirlanda.com` (Fly, CNAME sem proxy), fotos `fotos.galoirlanda.com` (R2); deploy por GitHub Actions na `main`; migrations pelo `release_command` (bundle); cron no GitHub Actions; sem deploy hook (landing é SSR); Stripe live; Google Wallet desligado |
+| 0019 | Google Wallet: avisos de salvar/remover | Callback por classe (`GoogleWallet__CallbackUrl`, registrado com `POST /internal/google-wallet/setup`); assinatura verificada na API sem Tink; `members.google_wallet_saved_at`; o `PATCH` de sincronização não depende dele |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 

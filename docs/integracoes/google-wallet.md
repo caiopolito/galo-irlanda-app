@@ -15,8 +15,9 @@ Situação (2026-12-02): *publishing access* aprovado pelo Google; **ativo em pr
   - o sócio muda o nome no perfil.
   Se o sócio nunca salvou o passe, o Google responde 404 e nada acontece. Falha do Google nunca derruba a operação: vira log de aviso.
 - Sem configuração, o botão aparece como "em breve" e o endpoint responde 503. No iPhone o botão também fica "em breve" (Apple Wallet pendente).
+- **Avisos de salvar/remover** ([ADR 0019](../adr/0019-google-wallet-avisos-de-salvar-e-remover.md)): o Google chama `POST /google-wallet/callback` quando o sócio salva (`save`) ou remove (`del`) o passe. A API confere a assinatura (ECv2SigningOnly, chaves raiz de `https://pay.google.com/gp/m/issuer/keys`) e grava/limpa `members.google_wallet_saved_at`; `/socio` então mostra "✓ Na sua Carteira do Google". O endereço fica na classe do passe (`callbackOptions`), gravado por `POST /internal/google-wallet/setup`.
 
-Código: `Integrations/GoogleWallet/GoogleWallet.cs` (opções, assinatura, API REST) e `Features/MemberArea/MemberWallet.cs` (conteúdo do passe). Testes: `Features/MemberArea/MemberWalletTests.cs` (o `ApiFactory` usa uma chave RSA de teste e um fake da API do Google).
+Código: `Integrations/GoogleWallet/GoogleWallet.cs` (opções, assinatura, API REST), `Integrations/GoogleWallet/GoogleWalletCallbacks.cs` (verificação dos avisos), `Features/MemberArea/MemberWallet.cs` (conteúdo do passe), `ReceiveGoogleWalletCallback.cs` e `SetupGoogleWallet.cs`. Testes: `MemberWalletTests.cs` e `GoogleWalletCallbackTests.cs` (o `ApiFactory` usa chaves de teste e fakes da API e das chaves do Google).
 
 ## Configuração (uma vez)
 
@@ -27,6 +28,12 @@ Código: `Integrations/GoogleWallet/GoogleWallet.cs` (opções, assinatura, API 
    - Local: `dotnet user-secrets set "GoogleWallet:IssuerId" "338800..." --project apps/api/src/GaloIrlanda.Api` (idem `GoogleWallet:ServiceAccountEmail` e `GoogleWallet:PrivateKey`; a chave pode ir com os `\n` escapados, como está no JSON).
    - Produção: `GoogleWallet__IssuerId`, `GoogleWallet__ServiceAccountEmail`, `GoogleWallet__PrivateKey` em `apps/api/.env.production` → `fly secrets set`.
 5. **Logo**: o Google baixa a imagem do passe, então ela precisa estar em HTTPS público. Padrão: `{Site:PublicUrl}/logo-512.png`. Em desenvolvimento (`localhost`), aponte `GoogleWallet:LogoUrl` para uma URL pública da logo.
+6. **Avisos de salvar/remover**: `GoogleWallet__CallbackUrl` (já no `fly.toml`) e, depois do deploy, uma vez:
+   ```powershell
+   $secret = (Get-Content apps/api/.env.production | Where-Object { $_ -like 'Internal__Secret=*' }) -replace '^Internal__Secret=', ''
+   Invoke-RestMethod -Method Post https://api.galoirlanda.com/internal/google-wallet/setup -Headers @{ 'X-Internal-Secret' = $secret }
+   ```
+   A resposta traz `classId` e `callbackUrl`. Em desenvolvimento não há avisos (o Google não alcança `localhost`).
 
 ## Modo demo e publicação
 

@@ -27,6 +27,12 @@ public sealed class GoogleWalletOptions
     /// <summary>Logo do passe. O Google baixa a imagem, então precisa ser HTTPS público. Padrão: {Site:PublicUrl}/logo-512.png.</summary>
     public string? LogoUrl { get; set; }
 
+    /// <summary>
+    /// Endereço público que recebe os avisos do Google quando o sócio salva ou remove o passe
+    /// (ex.: https://api.galoirlanda.com/google-wallet/callback). Vazio: sem avisos.
+    /// </summary>
+    public string? CallbackUrl { get; set; }
+
     public bool IsConfigured =>
         !string.IsNullOrEmpty(IssuerId) && !string.IsNullOrEmpty(ServiceAccountEmail) && !string.IsNullOrEmpty(PrivateKey);
 
@@ -131,6 +137,9 @@ public interface IGoogleWalletApi
 {
     /// <summary>Atualiza um passe genérico. <c>false</c> se ele não existe (o sócio ainda não salvou no Wallet).</summary>
     Task<bool> PatchGenericObjectAsync(string objectId, JsonObject genericObject, CancellationToken ct);
+
+    /// <summary>Cria a classe do passe ou atualiza a existente (ex.: o endereço dos avisos de salvar/remover).</summary>
+    Task UpsertGenericClassAsync(string classId, JsonObject genericClass, CancellationToken ct);
 }
 
 public sealed class GoogleWalletApi(HttpClient http, GoogleWalletSigner signer) : IGoogleWalletApi
@@ -151,6 +160,34 @@ public sealed class GoogleWalletApi(HttpClient http, GoogleWalletSigner signer) 
         response.EnsureSuccessStatusCode();
         return true;
     }
+
+    public async Task UpsertGenericClassAsync(string classId, JsonObject genericClass, CancellationToken ct)
+    {
+        var token = await signer.AccessTokenAsync(http, ct);
+
+        // A classe normalmente já existe (o primeiro "Adicionar" a criou): PATCH; se não existir, insere.
+        using (var patch = new HttpRequestMessage(HttpMethod.Patch, $"{BaseUrl}/genericClass/{Uri.EscapeDataString(classId)}")
+        {
+            Content = JsonContent.Create(genericClass),
+        })
+        {
+            patch.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            using var response = await http.SendAsync(patch, ct);
+            if (response.StatusCode != HttpStatusCode.NotFound)
+            {
+                response.EnsureSuccessStatusCode();
+                return;
+            }
+        }
+
+        using var insert = new HttpRequestMessage(HttpMethod.Post, $"{BaseUrl}/genericClass")
+        {
+            Content = JsonContent.Create(genericClass),
+        };
+        insert.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var inserted = await http.SendAsync(insert, ct);
+        inserted.EnsureSuccessStatusCode();
+    }
 }
 
 public static class GoogleWalletSetup
@@ -160,6 +197,9 @@ public static class GoogleWalletSetup
         services.Configure<GoogleWalletOptions>(configuration.GetSection("GoogleWallet"));
         services.AddSingleton<GoogleWalletSigner>();
         services.AddHttpClient<IGoogleWalletApi, GoogleWalletApi>();
+        services.AddMemoryCache();
+        services.AddHttpClient<IGoogleWalletKeySource, GoogleWalletKeySource>();
+        services.AddTransient<GoogleWalletCallbackVerifier>();
         return services;
     }
 }
