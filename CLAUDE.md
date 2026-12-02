@@ -1,0 +1,269 @@
+# CLAUDE.md — Galo Irlanda
+
+Site da torcida de atleticanos na Irlanda: landing pública, área do sócio (`/socio`) e painel admin (`/admin`).
+Código, comentários, mensagens de erro e textos de interface em **português** (tom mineiro, bem-humorado). Commits em inglês.
+
+Antes de mexer em algo grande, leia a fonte da verdade:
+- `docs/DESIGN.md` — identidade visual, estrutura das páginas e **regras do produto** (obrigatórias).
+- `docs/api/ARQUITETURA.md` — como a API é organizada e as regras do time.
+- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0016).
+- `docs/layout/*.dc.html` — telas de referência (HTML do canvas de design; estilos inline podem ser portados).
+
+## Estrutura
+
+```
+apps/web             TanStack Start (React 19 + Vite 8) — SSR na Cloudflare Workers
+apps/api             .NET 10, Minimal APIs, Vertical Slice — Fly.io, Postgres (Neon) via EF Core
+packages/api-client  client TypeScript (openapi-fetch) gerado do OpenAPI da API
+docs/                design, ADRs, arquitetura, schema, layouts
+compose.yaml         Postgres 17 local (galo/galo/galo, porta 5432)
+```
+
+`src/` e `build/` na raiz são sobras vazias do app CRA antigo (removido pelo ADR 0013) — não usar nem recriar.
+
+## Comandos (rodar da raiz)
+
+```bash
+npm install
+npm run db:up          # Postgres local
+npm run db:migrate     # aplica migrations
+npm run dev:api        # API em http://localhost:5137 (OpenAPI em /openapi/v1.json, só em Development)
+npm run dev:web        # front em http://localhost:3000 (Vite faz proxy de /api → 5137)
+npm run db:seed-layout # conteúdo inicial do layout (só roda se o banco estiver vazio)
+npm run api:types      # regenera packages/api-client/src/schema.d.ts (API precisa estar rodando)
+npm run check:web      # Biome + tsc
+npm run test:web       # Vitest (src/**/*.test.ts)
+npm run test:api       # xUnit v3 + Testcontainers (precisa de Docker)
+npm run build:web
+```
+
+Nova migration:
+```bash
+cd apps/api && dotnet ef migrations add NomeDescritivo --project src/GaloIrlanda.Api --output-dir Data/Migrations
+```
+
+Login local: e-mail não é enviado em dev, o link mágico aparece no log da API. Primeiro admin: `Admin__BootstrapEmail=voce@exemplo.com npm run dev:api`.
+
+## Checklist de verificação antes de concluir
+
+- Mudou a API → `npm run test:api` e, se o contrato mudou, `npm run api:types` e `npm run check:web`.
+- Mudou o front → `npm run check:web` e `npm run test:web`.
+- Mudou entidade/configuração EF → criar migration (uma por PR, nome descritivo) e conferir o SQL gerado.
+- Mudou comportamento, regra ou decisão → atualizar o doc correspondente em `docs/` (DESIGN, ARQUITETURA, schema, README). Decisão de arquitetura nova → **novo ADR** (não reescrever ADR antigo) e atualizar `docs/adr/README.md`.
+
+---
+
+## API (`apps/api/src/GaloIrlanda.Api`)
+
+```
+Common/        Auth (Roles, Policies, CurrentUser), Http (grupos de rota, CSRF, /internal, erros, CORS),
+               Validation (ValidationFilter), Paging, Text (Slug), OpenApi
+Data/          AppDbContext, AuditingInterceptor, EnumText, DataSetup, Migrations/
+Domain/        entidades + IEntityTypeConfiguration no mesmo arquivo
+Integrations/  Email (Resend), Storage (R2 / Local), Stripe, GoogleWallet, Cloudflare (deploy hook)
+Features/      uma pasta por recurso, um arquivo por caso de uso
+```
+
+Features existentes: Auth, Events, Posts, Photos, Cities, Venues, Milestones, Settings, Users, History, Publishing,
+Landing, Membership (Stripe Checkout + webhook), MemberArea, Members, Polls, Benefits, Documents, Health, Seed.
+
+### Anatomia de um slice (seguir sempre)
+
+```csharp
+public static class CreateThing            // verbo + substantivo; nada de "ThingService"
+{
+    public sealed record Request(...);
+    public sealed record Response(...);
+    public sealed class Validator : AbstractValidator<Request> { ... }   // mensagens em PT
+
+    public static void Map(RouteGroupBuilder group) =>
+        group.MapPost("/", Handle)
+            .WithName(nameof(CreateThing))   // obrigatório: vira o nome da operação no client TS
+            .WithSummary("...")
+            .WithValidation<Request>();
+
+    private static async Task<Results<Created<Response>, ValidationProblem>> Handle(
+        Request request, AppDbContext db, TimeProvider clock, CancellationToken ct) { ... }
+}
+```
+
+- Registrar o slice no `XxxModule.cs` da pasta (`MapXxxEndpoints(this EndpointGroups groups)`), e um módulo novo em `Program.cs` (`groups.MapXxxEndpoints()`; serviços em `services.AddXxx()`).
+- Admin e público do mesmo recurso ficam na **mesma pasta**; quem decide o acesso é o grupo:
+
+| Grupo (`EndpointGroups`) | Prefixo | Acesso |
+|---|---|---|
+| `Admin` | `/api/admin/{recurso}` | policy `editor` (editor/admin); exclusões e usuários: `.RequireAuthorization(Policies.Admin)`. Toda mutação dispara `TriggerSiteRebuildFilter` |
+| `Public` | `/api/public/{recurso}` | anônimo |
+| `Member` | `/api/socio/...` | policy `socio` |
+| `Auth` | `/api/auth/*` | anônimo, rate limit |
+| `Internal` | `/internal/*` | header `X-Internal-Secret`, fora do OpenAPI |
+
+Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda mutação em `/api` exige o header `X-Galo-Csrf: 1`.
+
+### Regras
+
+1. **Leitura**: projeção (`Select`) direto para o DTO do próprio slice. Nunca devolver entidade nem reaproveitar DTO de outro slice.
+2. **Escrita**: carregar entidade → alterar → `SaveChangesAsync`. Datas, autor, `audit_log` e pedido de regeração do site são automáticos via `AuditingInterceptor`. `ExecuteUpdate`/`ExecuteDelete` só em manutenção (pulam o interceptor).
+3. **Concorrência otimista**: entidades editáveis têm `uint Version` (xmin, `IsRowVersion()`); o Request de update recebe `Version` e faz `db.Entry(e).Property(x => x.Version).OriginalValue = request.Version`. Conflito → 409 pelo `DbExceptionHandler`. Respostas de escrita devolvem a nova `Version`.
+4. **Erros**: regra de negócio → `TypedResults.ValidationProblem` com chave do campo em camelCase (o front lê `error.field("nome")`). Unicidade/versão → 409 global.
+5. **Tempo**: `DateTimeOffset` em UTC, sempre via `TimeProvider` injetado (nunca `DateTime.UtcNow`/`DateTimeOffset.UtcNow`). Converter entrada com `.ToUniversalTime()`.
+6. **Duplicar antes de abstrair**: 3ª repetição → extrair (pasta da feature se só ela usa; `Common/` se várias).
+7. **Interface só em fronteira de I/O** que teste troca (`IEmailSender`, `IDeployHook`, `IObjectStorage`, `IStripeGateway`, `IGoogleWalletApi`).
+8. Compila com `TreatWarningsAsErrors` e `Nullable` — não deixar warnings.
+9. Versões de pacotes só em `Directory.Packages.props`. **Não usar**: MediatR, AutoMapper, FluentAssertions 8+, ImageSharp, Swashbuckle, Carter/FastEndpoints, Hangfire/Quartz, repositório genérico, Specification, ErrorOr/OneOf.
+
+### Modelo de dados (ADR 0015)
+
+- Entidade em `Domain/` com a configuração EF no mesmo arquivo; conteúdo do admin herda `AuditableEntity` e chama `b.ConfigureAudit()`. Conteúdo que aparece no site implementa `IPublicContent` (mudança gera pedido de regeração).
+- Chaves UUID v7 (`Guid.CreateVersion7()`); exceções: `cities.code` (`char(3)`, ex. `DUB`), `bigint identity` em tabelas só de inserção.
+- Nomes snake_case automáticos, tabelas no plural; índices/checks com prefixos `ix_`, `ux_`, `ck_`, `fk_`.
+- Enums como `text` + CHECK: `.HasTextConversion()` + `HasCheckConstraint(..., EnumText<T>.CheckSql("coluna"))`. JSON da API usa enums em snake_case.
+- Novo `DbSet` em `AppDbContext`. Seed de dado editável por SQL na migration com `ON CONFLICT DO NOTHING` (nunca `HasData`).
+- Exclusão: conteúdo é apagado de vez (histórico fica no audit_log); post retirado vira `archived`; fotos usam `deleted_at`; usuários nunca são apagados, só anonimizados (`status = 'erased'`).
+- Nunca gravar no audit_log e-mail, token, user agent, votos ou RSVP.
+
+### Testes (`apps/api/tests/GaloIrlanda.Api.Tests`)
+
+- Espelham `Features/`. **Todo slice novo tem teste de integração**: caminho feliz, autorização (anônimo/papel errado) e validação.
+- Um Postgres via Testcontainers para a suíte toda (`[assembly: AssemblyFixture(typeof(ApiFactory))]`), testes em série.
+- Padrão de classe: `public sealed class XxxTests(ApiFactory api) : IAsyncLifetime`, com `await api.ResetAsync()` no `InitializeAsync`.
+- Helpers do `ApiFactory`: `CreateClientAsAsync(Roles.Editor | Roles.Admin | null)`, `CreateClientWithUserAsync`, `CreateMemberClientAsync(active)`, `CreateBrowserClient()` (cookies reais), `SeedAsync(entity)`, `CreateDbContext()`, `Clock` (`FakeTimeProvider`, começa em 2026-11-01 12:00 UTC), fakes `DeployHook`, `Email`, `Storage`, `Stripe`, `GoogleWallet` (registra os `PATCH` de passe; `Fail = true` simula o Google fora do ar). O Google Wallet já vem configurado com uma chave RSA de teste (`ApiFactory.GoogleWalletKey`).
+- Serializar com `Json.Options`; usar `TestContext.Current.CancellationToken`. Nomes de teste em inglês com underscores.
+
+### Integrações e config
+
+Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret|PriceId` (sem eles o checkout responde 503), `Cloudflare__DeployHookUrl`, `Internal__Secret`, `Admin__BootstrapEmail`, `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets import`. Nunca colocar segredo em `appsettings*.json`.
+
+- **Auth**: link mágico + cookie de sessão com tabelas próprias (sem ASP.NET Identity — ADR 0014). Papéis: `admin`, `editor`, `socio`.
+- **Sócio**: "pagou, virou sócio" — `/seja-socio` → Stripe Checkout → webhook `POST /stripe/webhook` cria o sócio (Stripe é a fonte da verdade da mensalidade).
+- **Fotos**: upload pela API, processadas com SkiaSharp em variantes 480/1024/2048 `.webp`; consentimento obrigatório, sem biometria (ADR 0010/0016).
+- **Publicação**: mutações em conteúdo público enfileiram `site_rebuild_requests`; `SiteRebuilder` dispara o deploy hook da Cloudflare (intervalo mínimo de 2 min; o cron em `/internal` pega o resto).
+- **Carteirinha**: QR assinado, verificado em `/carteirinha/$token` (ADR 0011). PDF em `/api/socio/card.pdf`.
+- **Google Wallet** (`docs/integracoes/google-wallet.md`): passe genérico com o mesmo QR, link `GET /api/socio/card/google-wallet` (JWT RS256). Mudou algo que aparece no passe (nome, mensalidade, reemissão)? Chame `MemberWallet.SyncAsync(userId)` **depois** do `SaveChangesAsync` — ele nunca lança. Apple Wallet ainda pendente.
+
+---
+
+## Web (`apps/web/src`)
+
+```
+routes/         rotas por arquivo (TanStack Router). routeTree.gen.ts é gerado — nunca editar
+  index.tsx     landing (loader SSR: GET /api/public/landing)
+  entrar.tsx    login por link mágico
+  admin.tsx + admin/*      painel (ssr: false). eventos/ e noticias/ com index, novo, $id
+  socio.tsx + socio/*      área do sócio (ssr: false)
+  seja-socio/, carteirinha/$token.tsx
+components/     layout/ (SiteHeader, SiteFooter, NotFound), ui/ (Button, Logo, Crest, Clover, FlapTile, StatusPill...),
+                boarding-pass/
+features/       landing/ (componentes por seção + board-status), admin/ (ui/, hooks/useMe, forms), member/
+lib/            api.ts (client, ApiError, unwrap, uploadPhoto, photoUrl), time.ts, money.ts, cx.ts, use-now.ts
+config/links.ts links externos
+styles/tokens.css   tokens de design (CSS custom properties)
+```
+
+### Convenções
+
+- Imports internos com o alias `#/` (ex.: `import { api, unwrap } from "#/lib/api"`).
+- **Biome**: indentação com tab, aspas duplas, imports organizados. Rodar `npm run check -w apps/web` (ou `npx biome check --write`).
+- TypeScript estrito (`noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax` → usar `import type`).
+- Estilo com **CSS Modules** (`Xxx.module.css` ao lado do componente) usando só variáveis de `styles/tokens.css` — **nada de hex solto** nos módulos. Novo token → `tokens.css` + `docs/DESIGN.md`.
+- Dados da API: sempre `unwrap(api.GET|POST|PUT|DELETE("/api/...", { params: { path }, body }))` dentro de `useQuery`/`useMutation` do TanStack Query; tipos via `import type { Schemas } from "@galo/api-client"` (`Schemas["ListCitiesItem"]`). Nunca escrever tipos de resposta à mão nem usar `fetch` direto (exceção: upload multipart em `lib/api.ts`, que envia `X-Galo-Csrf`).
+- Erros: `const error = mutation.error instanceof ApiError ? mutation.error : null;` → `<Notice tone="error">{error.summary}</Notice>` e `error.field("campo")` no `<Field error=...>`.
+- Edições enviam o `version` recebido; depois do sucesso, `queryClient.invalidateQueries({ queryKey: [...] })`. Na área do sócio, usar as chaves de `memberKeys` (`features/member/useMember.ts`).
+- Admin: telas com `PageHeader`, `Field` (`inputClass`/`textareaClass`), `AdminButton`, `Notice`, `Pager`, `PhotoPicker` e `admin.module.css`. Rótulos de enums em `features/admin/ui/labels.ts`. Nova tela de admin → arquivo em `routes/admin/` (slug em PT: `beneficios`, `locais`...) + item em `NAV` (ou `ADMIN_NAV`, se só admin) em `routes/admin.tsx`.
+- Rotas autenticadas usam `ssr: false` e `useMe()` (retorna `null` sem sessão → `<Navigate to="/entrar" />`); páginas privadas têm `robots: noindex`.
+- Horários: sempre com `lib/time.ts` (`formatTime(date, "dublin" | "bh")` etc.) — exibir **Dublin e Brasília**, convertendo por fuso, nunca por diferença fixa (ADR 0009). Dinheiro com `lib/money.ts`.
+- Testes Vitest para lógica pura (`*.test.ts` ao lado do arquivo, ex.: `lib/time.test.ts`, `features/landing/board-status.test.ts`).
+- Fotos: `photoUrl(baseUrl, 480 | 1024 | 2048)`.
+- `VITE_API_URL` define a API em produção; em dev, o navegador usa o proxy `/api` e o SSR chama `http://localhost:5137`.
+
+---
+
+## Decisões de arquitetura (resumo de `docs/adr/`)
+
+Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/NNNN-titulo.md` (Status/Data/Contexto/Decisão/Consequências), e adicioná-lo em `docs/adr/README.md`. ADRs são o registro do que foi decidido e quando: **nunca editar um ADR antigo**. Só o status muda, e só quando um ADR novo o substitui ("Substituído por NNNN"); um ADR que apenas complementa outro (ex.: 0017 sobre o 0011) não mexe no anterior.
+
+| ADR | Decisão | O que isso exige no código |
+|---|---|---|
+| 0001 | Monorepo `apps/web`, `apps/api`, `packages/api-client`, `docs/` | Sem Nx/Turbo: só npm workspaces + `dotnet`. CI do GitHub Actions filtra por caminho |
+| 0002 | Front em TanStack Start, TypeScript strict | `/socio` e `/admin` só no navegador (`ssr: false`); páginas públicas buscam conteúdo na API (hoje a landing usa loader SSR em Workers). Base prevista: TanStack Query, CSS Modules + tokens (**sem MUI**), Fontsource, Vitest, Biome. Zod, React Aria, vite-plugin-pwa e Playwright+axe estão no ADR, mas **ainda não foram instalados**: adicionar quando forem usados |
+| 0003 | .NET 10, um projeto só, Minimal APIs, Vertical Slice | Sem camadas Domain/Application/Infrastructure, sem MediatR, registro explícito via `MapGroup` (sem reflexão). Recursos transversais via endpoint filters. Tarefas agendadas via `/internal/*` + cron (sem Hangfire). Sem Native AOT |
+| 0004 | Conteúdo no Postgres, editado no `/admin` | Papéis `admin`/`editor`/`socio`; histórico de alterações em toda entidade editável; publicar/despublicar regenera o site |
+| 0005 | Postgres Neon (UE), EF Core 10 + Npgsql | Migrations aplicadas pelo bundle no `release_command` do Fly, **nunca no startup** |
+| 0006 | Login por link mágico + cookie | Cookie `HttpOnly; Secure; SameSite=Lax`; **nada de token em `localStorage`**; CORS restrito; header anti-CSRF em mutações; front e API no mesmo domínio raiz |
+| 0007 | Front na Cloudflare, API no Fly.io (`lhr`, suspende quando ocioso), arquivos no R2 | Segredos só em `fly secrets` e variáveis da Cloudflare, nunca no repo. A API pode estar fria no primeiro acesso |
+| 0008 | Stripe é a fonte da verdade da mensalidade | Checkout + Customer Portal; nenhum dado de cartão passa pela API; webhook com assinatura verificada e idempotência (`stripe_events`); guardar só ids e status |
+| 0009 | Horários em UTC, exibidos em Dublin e Brasília | `Intl` com `Europe/Dublin` e `America/Sao_Paulo`, nunca diferença fixa; indicar "(dia anterior)" quando a data muda; "Pôr na agenda" = `.ics` + Google Calendar; testar as viradas de horário de verão |
+| 0010 | Fotos com consentimento, sem biometria | Remover EXIF/GPS; foto pública só com consentimento; "fotos em que apareço" por marcação manual com opt-in; **sem reconhecimento facial**; sócio pode exportar e excluir a conta (GDPR art. 15/17) |
+| 0011 | Carteirinha com QR assinado; Wallet como extra | Na prática o token é do Data Protection (id + `card_key_version`; reemitir invalida) e o PDF sai do SkiaSharp. Google Wallet feito (0017); Apple Wallet pendente |
+| 0012 | Escudo oficial do Atlético permitido | Só via `Crest.tsx`. A marca da torcida é a logo do Galo Irlanda (`Logo.tsx`; o monograma "GI" foi aposentado). Aviso legal no rodapé sempre |
+| 0013 | Código CRA/MUI removido | Não reintroduzir MUI nem hash router; rotas antigas `/#/...` redirecionam |
+| 0014 | Auth com tabelas próprias (substitui o Identity do 0006) | `users`, `user_roles`, `login_tokens` (só o SHA-256, 15 min, consumo atômico), `sessions` (`ITicketStore` próprio). Link aponta para `/entrar?token=...` e o consumo é por **POST**, nunca em GET. Rate limit por IP e por e-mail; mesma resposta para e-mail desconhecido. Chaves do Data Protection no banco. Bootstrap do primeiro admin por `ADMIN_BOOTSTRAP_EMAIL` |
+| 0015 | Convenções do modelo de dados | Ver "Modelo de dados" acima. Também: status decidido por humano é gravado e o que depende do relógio é derivado (post agendado = `published` com `published_at` futuro; selo "Embarcando" calculado no front). Mudanças que quebram compatibilidade são feitas em duas etapas (expandir → contrair) |
+| 0016 | Upload de fotos pela API (substitui o upload direto do 0010) | `POST /api/admin/photos` multipart (JPEG/PNG/WebP, ≤ 20 MB, ≤ 40 MP) → SkiaSharp corrige orientação e recodifica em WebP 480/1024/2048 (`photos/{id}/{largura}.webp`), sem ampliar e **sem guardar o original**. A foto nasce privada; legenda, consentimento e publicação vêm no `PUT`. Exclusão: sai do ar na hora e o cron apaga os arquivos |
+| 0017 | Google Wallet: passe genérico sincronizado (detalha o 0011) | Mesmo QR da carteirinha; link = JWT RS256 assinado pela API; `MemberWallet.SyncAsync` depois do `SaveChangesAsync` quando nome, mensalidade ou carteirinha mudam; falha do Google nunca derruba o fluxo; sem pacote nem tabela novos |
+
+## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
+
+**Conceito "Painel de Embarque"**: cada jogo é um "voo" de volta pra BH. Linguagem de aeroporto (painel de partidas, portão, cartão de embarque, bagagem, escalas) com calor humano: fotos reais, texto mineiro e anotações escritas à mão. Telas de referência em `docs/layout/` (Landing-A = landing, Landing-A1 = área do sócio; sufixo `-m` = mobile 390 px).
+
+### Cores (usar sempre as variáveis de `styles/tokens.css`)
+
+| Token | Hex | Uso |
+|---|---|---|
+| bg | `#121110` | Fundo (preto quente, não preto puro) |
+| bg-deep | `#0B0B0A` | Painel de partidas, seção de fotos |
+| surface | `#1C1B19` | Cards |
+| line / line-strong | `#2A2826` / `#3D3A35` | Bordas e divisores |
+| text / paper | `#F4F1EA` | Texto principal e fundos claros ("papel") |
+| text-soft | `#D3CEC4` | Parágrafos |
+| muted | `#A8A398` | Legendas, labels |
+| amber | `#F5A524` | **Ação e tempo**: horários, CTA, "Embarcando", anotações à mão |
+| green | `#3A9D68` | Verde-trevo: **Irlanda e pertencimento** (trevo, "Confirmado", "Em dia", selo DUB ⇄ CNF) |
+| green-deep | `#1E5C3C` | Verde sobre papel ("DUB", selo "Sócio ativo" na carteirinha) |
+| green-wash | `#17241C` | Só fundo: o "feltro de sinuca" do painel de partidas |
+| tricolor | verde / papel / âmbar | Faixa fina no topo da carteirinha e no rodapé |
+| ink-muted | `#6B665C` | Labels sobre fundo claro |
+
+- **Nunca usar azul** (remete ao Cruzeiro).
+- Verde **nunca** em botão, horário, bloco grande saturado ou com cara de fintech. O âmbar manda em tudo que é hora e ação.
+
+### Tipografia
+- **Young Serif**: títulos e números grandes.
+- **Figtree** (400–800): texto e interface; `font-variant-numeric: tabular-nums` em horários.
+- **Reenie Beanie**: anotação à mão, **no máximo 1 por seção**.
+
+### Componentes
+- Botões em pílula (`border-radius: 999px`), altura 48–52 px. Primário âmbar com texto escuro; secundário com contorno; terciário como link sublinhado.
+- Cards com raio 20–26 px.
+- Plaquinha split-flap (`FlapTile`): `linear-gradient(#262421 0 49%, #0B0B0A 49% 51%, #1F1D1B 51%)`, raio 8 px.
+- Status em pílulas (`StatusPill`): âmbar cheio ("Embarcando"), contorno claro ("Confirmado"), contorno apagado ("14 de 20 vagas"), tracejado ("Em votação").
+- Toques humanos: fotos/cartões levemente rotacionados (±1,5–3°), selo "DUB ⇄ CNF · 9.000 km de saudade", cartão de embarque com picote tracejado.
+- Placeholder de foto: listras `repeating-linear-gradient(135deg, #24221F 0 14px, #1E1C1A 14px 28px)` com legenda do que deve ir ali.
+- Trevo desenhado à mão de **3 folhas** (`Clover.tsx`); o de 4 folhas só como piada pontual.
+
+### Layout responsivo
+- Container `max-width: 1240px`, padding lateral `clamp(16px, 4vw, 56px)`; tamanhos com `clamp()`, grids `repeat(auto-fit, minmax(...))`, `flex-wrap`.
+- Mobile (≤ 480 px): painel de partidas vira cartões empilhados; cidades e benefícios viram carrossel horizontal; linha do tempo vertical; área do sócio com barra fixa embaixo (Carteirinha · Jogos · Votações · Perfil).
+
+### Estrutura das páginas
+- **Landing**: Header → Hero ("O Galo nunca joga sozinho." + "nem às 2 da manhã em Dublin.") → Painel de partidas (relógios BH/Dublin) → Portão 01 (próximo jogo, "Tô dentro" / "Pôr na agenda") → Três portões (DUB, ORK, GWY) → Da Torcida (notícias) → Bagagem de mão (fotos) → Escalas (1908, 1950, 1971, 2013, 2021) → Seja sócio → Footer ("Eu acredito. Em qualquer fuso." + aviso legal).
+- **Área do sócio**: saudação ("Bom dia, [Nome]." / "ou boa madrugada, né") · carteirinha em cartão de embarque com QR · próximo embarque com RSVP (Vou / Talvez / Não vou) · meus embarques · mensalidade e recibos · votações · benefícios · fotos em que o sócio aparece · documentos · indicar amigo.
+
+### Regras do produto (não negociáveis)
+- **Horário sempre duplo**: Dublin + Brasília.
+- **Não inventar dados**: placeholders `[Adversário]`, `[Pub parceiro]`, `€[valor]`, `[X]%`, `[dd/mm]` até ter informação real; confirmar fatos históricos em fonte oficial antes de publicar.
+- **Aviso legal no rodapé**: "Torcida independente de atleticanos na Irlanda. Sem vínculo oficial com o Clube Atlético Mineiro."
+- **Tom** mineiro, bem-humorado e de gente, nunca corporativo.
+- **Site primeiro, como PWA**: a área do sócio no mobile é o "app instalável"; não criar app nativo separado.
+- **Fotos reais > ilustração**: o layout precisa funcionar com fotos de celular imperfeitas.
+- **Acessibilidade**: alvos ≥ 44 px, contraste alto, funcionar a partir de 360 px.
+- **Editável por voluntários**: todo conteúdo novo do site (jogos, notícias, fotos, benefícios...) precisa ser gerenciável pelo `/admin`.
+
+### Fases e pendências
+- Fases 0–3 entregues (admin + site, área do sócio, mensalidade Stripe, votações/benefícios/marcação de fotos). Google Wallet feito (modo demo; *publishing access* solicitado). Ainda falta: **Apple Wallet**.
+- Pendências fora do código: domínio (`.com`/`.ie`, necessário para o login em produção), titular da conta Stripe, ensaio fotográfico real para substituir os placeholders.
+
+## Git
+
+- Commits no estilo Conventional Commits, em inglês, com escopo: `feat(api): ...`, `feat(web): ...`, `fix(web): ...`, `docs: ...`, `chore: ...`.
+- O repositório guarda finais de linha LF; não converter arquivos inteiros para CRLF (diffs gigantes sem mudança real).

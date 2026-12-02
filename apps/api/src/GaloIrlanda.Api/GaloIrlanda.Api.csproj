@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <PropertyGroup>
+    <!-- Segredos locais (Stripe, etc.) ficam fora do repo: dotnet user-secrets set ... -->
+    <UserSecretsId>3f012ee9-89ff-48b8-81f0-52f379bc3f45</UserSecretsId>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="AWSSDK.S3" />
     <PackageReference Include="EFCore.NamingConventions" />
