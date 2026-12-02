@@ -1,0 +1,20 @@
+# Tarefas periódicas da API (ADR 0003, 0018): publica posts agendados, limpa tokens/sessões vencidos
+# e apaga do R2 as fotos excluídas. O GitHub pode atrasar alguns minutos em horário de pico.
+name: Cron
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: POST /internal/cron/tick
+        run: |
+          curl --fail-with-body --silent --show-error --retry 3 --retry-delay 10 \
+            -X POST https://api.galoirlanda.com/internal/cron/tick \
+            -H "X-Internal-Secret: $INTERNAL_SECRET"
+        env:
+          INTERNAL_SECRET: ${{ secrets.INTERNAL_SECRET }}

@@ -1,0 +1,91 @@
+# Deploy em produção
+
+Decisão: [ADR 0018](adr/0018-deploy-producao.md). Um ambiente só (produção), deploy pelo GitHub Actions a cada push na `main`.
+
+| Peça | Onde | Endereço |
+|---|---|---|
+| Site, área do sócio e admin | Cloudflare Workers (`apps/web`) | https://galoirlanda.com (e `www`) |
+| API | Fly.io, app `galo-irlanda-api`, região `lhr` (`apps/api`) | https://api.galoirlanda.com |
+| Banco | Neon (UE) | — |
+| Fotos e documentos | Cloudflare R2, bucket `galo-irlanda-fotos` | https://fotos.galoirlanda.com |
+| E-mail | Resend, domínio `galoirlanda.com` | — |
+| Mensalidade | Stripe (**live**) | webhook em https://api.galoirlanda.com/stripe/webhook |
+| Tarefas periódicas | GitHub Actions (`cron.yml`, a cada 15 min) | `POST /internal/cron/tick` |
+
+Configuração que não é segredo fica no [`apps/api/fly.toml`](../apps/api/fly.toml) (`[env]`). Segredos ficam em `apps/api/.env.production` (gitignorado), enviados ao Fly com `fly secrets set` (só as linhas `NOME=valor` preenchidas; ver passo 5).
+
+## Primeira vez (na ordem)
+
+### 1. Domínio na Cloudflare
+1. Cloudflare → **Add a domain** → `galoirlanda.com` (plano Free) → troque os nameservers no registrador pelos que a Cloudflare indicar.
+2. O domínio apontava para o GitHub Pages antigo: em GitHub → repositório → **Settings → Pages**, remova o custom domain e desative o Pages. Na Cloudflare, apague registros antigos de `galoirlanda.com`/`www` que apontem para o GitHub (os domínios do Worker são criados no passo 6).
+3. Confira que os registros do **Resend** (SPF, DKIM, DMARC) continuam na zona da Cloudflare depois da troca de nameservers.
+
+### 2. Cloudflare R2 (fotos)
+1. R2 → **Create bucket** `galo-irlanda-fotos` (localização: Europa).
+2. Bucket → **Settings → Custom Domains → Connect** `fotos.galoirlanda.com`.
+3. R2 → **Manage API tokens → Create API token**: permissão *Object Read & Write*, só neste bucket. Anote **Access Key ID**, **Secret Access Key** e o **Account ID** (aparece na página do R2).
+
+### 3. Stripe (live)
+1. Ative a conta para cobranças reais (dados da conta e do banco).
+2. Em **live mode**: crie o produto "Sócio Galo Irlanda" com preço **recorrente mensal em EUR** → copie o `price_...`.
+3. **Developers → API keys** → secret key `sk_live_...` (ou uma restricted key).
+4. **Developers → Webhooks → Add endpoint** `https://api.galoirlanda.com/stripe/webhook`, eventos `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → copie o **signing secret** `whsec_...`.
+5. **Settings → Billing → Customer portal**: salve a configuração em live mode (o botão "Pagamentos" da área do sócio depende dele).
+
+### 4. Segredos da API
+Preencha `apps/api/.env.production` (Neon e Resend já estão lá):
+- `ADMIN_BOOTSTRAP_EMAIL`: seu e-mail (vira o primeiro admin no primeiro boot).
+- `Internal__Secret`: um valor aleatório longo. No PowerShell 7: `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`.
+- `Stripe__*`: os três valores **live** do passo 3.
+- `Storage__R2*`: os valores do passo 2.
+
+### 5. Fly.io
+```powershell
+iwr https://fly.io/install.ps1 -useb | iex    # o `winget install flyctl` falhou; reabra o terminal depois
+fly auth login
+cd apps/api
+fly apps create galo-irlanda-api          # se o nome estiver em uso, troque aqui e no fly.toml
+# Segredos como argumentos: pelo pipe (stdin) o PowerShell põe um BOM no primeiro nome e o Fly recusa.
+$pairs = Get-Content .env.production | Where-Object { $_ -match '^[A-Za-z_]\w*=.+' }
+fly secrets set --stage @pairs
+fly secrets list                           # confira os nomes (os valores não aparecem)
+fly deploy                                 # build, migrations no Neon (release_command) e subida
+fly certs add api.galoirlanda.com
+```
+- O primeiro `fly deploy` cria **2 máquinas** (alta disponibilidade). Com `auto_stop_machines = "suspend"` a segunda fica suspensa quase sempre e custa centavos; `fly scale count 1` deixa só uma.
+- O `fly certs add` mostra os registros DNS a criar — no nosso caso **A** e **AAAA** para `api` (pode ser um CNAME para `galo-irlanda-api.fly.dev`; use um ou outro, nunca os dois). Na Cloudflare, crie-os com o proxy **desligado (nuvem cinza, "DNS only")**: com o proxy ligado o Fly não emite o certificado e o IP real do visitante se perde. Confira com `fly certs show api.galoirlanda.com` e abra https://api.galoirlanda.com/health.
+
+### 6. Cloudflare Workers (site)
+1. My Profile → **API Tokens → Create Token** → modelo **Edit Cloudflare Workers** (conta e zona `galoirlanda.com`). Anote o token e o **Account ID**.
+2. O primeiro deploy do site sai pelo GitHub Actions (passo 8) e cria os domínios `galoirlanda.com` e `www.galoirlanda.com` (definidos no `apps/web/wrangler.jsonc`).
+
+### 7. Segredos do GitHub
+Repositório → **Settings → Secrets and variables → Actions → New repository secret**:
+
+| Nome | Valor |
+|---|---|
+| `FLY_API_TOKEN` | `fly tokens create deploy -a galo-irlanda-api` |
+| `CLOUDFLARE_API_TOKEN` | token do passo 6 |
+| `CLOUDFLARE_ACCOUNT_ID` | Account ID da Cloudflare |
+| `INTERNAL_SECRET` | o mesmo `Internal__Secret` do passo 4 |
+
+### 8. Primeiro deploy completo
+Faça o merge da branch de trabalho na `main` (PR). O workflow **Deploy** roda os testes, publica a API e depois o site. O **Cron** passa a rodar a cada 15 min (só a partir da `main`).
+
+### 9. Conferência
+- https://galoirlanda.com abre a landing (vazia até cadastrar conteúdo no admin).
+- https://galoirlanda.com/entrar com o `ADMIN_BOOTSTRAP_EMAIL`: o link chega por e-mail (Resend) e o `/admin` abre.
+- `/admin/configuracoes`: valor da mensalidade igual ao preço do Stripe; cidades, eventos e fotos (upload vai para o R2 e aparece em `fotos.galoirlanda.com`).
+- `/seja-socio` com um cartão real (dá para reembolsar no Stripe depois): o webhook cria o sócio e a carteirinha aparece em `/socio`.
+- GitHub → Actions → **Cron** → *Run workflow*: termina verde.
+
+## Dia a dia
+- Push/merge na `main` → deploy automático. Deploy manual: Actions → **Deploy** → *Run workflow*, ou `fly deploy` em `apps/api`.
+- Mudou um segredo: edite `.env.production` e, em `apps/api`, rode as duas linhas `$pairs = ...` e `fly secrets set @pairs` do passo 5 (sem `--stage`: aplica e reinicia as máquinas).
+- Logs: `fly logs -a galo-irlanda-api`; Cloudflare → Workers → `galo-irlanda-web` → Logs.
+- Migration nova entra sozinha no próximo deploy (`release_command`). Se ela falhar, o deploy para e a versão anterior continua no ar.
+
+## Depois
+- **Google Wallet**: quando o Google aprovar o *publishing access*, adicione `GoogleWallet__IssuerId`, `GoogleWallet__ServiceAccountEmail` e `GoogleWallet__PrivateKey` ao `.env.production` e importe ([`integracoes/google-wallet.md`](integracoes/google-wallet.md)).
+- **Backup** do banco (ADR 0005: `pg_dump` diário para o R2) e **observabilidade** (ADR 0007: Sentry, uptime) ainda não estão configurados.

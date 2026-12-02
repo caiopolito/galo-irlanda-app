@@ -1,46 +1,92 @@
-# Getting Started with Create React App
+# Galo Irlanda
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Site da torcida de atleticanos na Irlanda: página pública, área do sócio e painel admin.
 
-## Available Scripts
+## Estrutura
 
-In the project directory, you can run:
+```
+apps/web             TanStack Start (React + Vite) — site, área do sócio e admin (/admin) — Cloudflare
+apps/api             .NET 10, Minimal APIs, Vertical Slice — Fly.io
+packages/api-client  client TypeScript gerado do OpenAPI da API
+docs/       design (DESIGN.md), decisões (adr/) e layouts de referência
+```
 
-### `npm start`
+Decisões de arquitetura: [`docs/adr/`](docs/adr/README.md). Identidade visual e regras do produto: [`docs/DESIGN.md`](docs/DESIGN.md).
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Pré-requisitos
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- Node 24+ e npm
+- .NET SDK 10
+- Docker (Postgres local e testes de integração com Testcontainers)
 
-### `npm test`
+## Comandos
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+npm install          # dependências do front (workspaces)
+npm run dev:web      # front em http://localhost:3000
+npm run db:up        # Postgres local (compose.yaml)
+npm run db:migrate   # aplica as migrations do EF Core
+npm run dev:api      # API em http://localhost:5137 (OpenAPI em /openapi/v1.json)
+npm run check:web    # Biome + TypeScript
+npm run build:web
+npm run test:api
+```
 
-### `npm run build`
+## API
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Vertical Slice Architecture: uma pasta por recurso em `apps/api/src/GaloIrlanda.Api/Features/`, um arquivo por caso de uso (ex.: `Features/Events/CreateEvent.cs`). Guia completo: [`docs/api/ARQUITETURA.md`](docs/api/ARQUITETURA.md). Modelo de dados: [`docs/database/schema.md`](docs/database/schema.md).
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Conteúdo inicial
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Cadastra no banco o que está no layout da landing (as 6 fotos reais, foto da home, eventos, notícias, locais e marcos). Roda uma vez; não faz nada se já houver fotos ou eventos:
 
-### `npm run eject`
+```bash
+npm run db:seed-layout
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+Em desenvolvimento as fotos ficam em `apps/api/src/GaloIrlanda.Api/.data/media` e são servidas em `http://localhost:5137/media/`.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### Admin
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+Com a API e o front rodando (`npm run db:up`, `npm run dev:api`, `npm run dev:web`), acesse http://localhost:3000/entrar. Em desenvolvimento o front repassa `/api` para a API (proxy do Vite), então tudo roda no mesmo endereço.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+Mudou a API? Regenere os tipos do front com a API rodando:
 
-## Learn More
+```bash
+npm run api:types
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Login local
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Em desenvolvimento o e-mail não é enviado: o link de acesso aparece no log da API. Para criar o primeiro admin:
+
+```bash
+Admin__BootstrapEmail=voce@exemplo.com npm run dev:api
+# depois: POST /api/auth/magic-link {"email": "voce@exemplo.com"} e use o token do log em /api/auth/magic-link/consume
+```
+
+### Área do sócio e Stripe
+
+"Pagou, virou sócio": `/seja-socio` manda para o Stripe Checkout e o webhook `POST /stripe/webhook` cria o sócio quando o pagamento é confirmado. Para testar com o Stripe em modo de teste:
+
+1. Crie um produto com preço mensal recorrente no painel do Stripe (modo teste) e copie o `price_...`.
+2. Configure `Stripe__SecretKey` (`sk_test_...`), `Stripe__PriceId` e `Stripe__WebhookSecret`.
+3. Localmente, encaminhe os eventos com a Stripe CLI: `stripe listen --forward-to localhost:5137/stripe/webhook` (ela mostra o `whsec_...`).
+
+Sem o Stripe configurado, o checkout responde 503. Para testar a área do sócio assim mesmo, dá para tornar um usuário local sócio direto no banco (papel `socio` + linhas em `members` e `subscriptions`).
+
+### Google Wallet
+
+Carteirinha no Google Wallet (passe sincronizado com a mensalidade). Configuração e modo demo: [`docs/integracoes/google-wallet.md`](docs/integracoes/google-wallet.md). Sem `GoogleWallet__*`, o botão fica "em breve".
+
+Nova migration:
+
+```bash
+cd apps/api && dotnet ef migrations add NomeDaMudanca --project src/GaloIrlanda.Api --output-dir Data/Migrations
+```
+
+## Produção
+
+Site em https://galoirlanda.com (Cloudflare Workers), API em https://api.galoirlanda.com (Fly.io), banco no Neon, fotos no R2, e-mail pelo Resend, mensalidade no Stripe (live). Push na `main` → GitHub Actions testa e publica; cron a cada 15 min. Contas, segredos e primeiro deploy: [`docs/deploy.md`](docs/deploy.md) ([ADR 0018](docs/adr/0018-deploy-producao.md)).
+
+Configuração não secreta no `apps/api/fly.toml`; segredos (`ConnectionStrings__Db`, `ADMIN_BOOTSTRAP_EMAIL`, `Email__ResendApiKey`, `Internal__Secret`, `Stripe__*`, `Storage__R2*`, `GoogleWallet__*`) no `apps/api/.env.production` (gitignorado), importados com `fly secrets set`.

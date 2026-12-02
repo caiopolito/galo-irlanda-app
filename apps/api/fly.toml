@@ -1,0 +1,39 @@
+# API no Fly.io (ADR 0007, 0018). Deploy: GitHub Actions (.github/workflows/deploy.yml) ou `fly deploy` em apps/api.
+# Segredos (banco, Stripe, Resend, R2...) vêm do apps/api/.env.production via `fly secrets set`. Passo a passo: docs/deploy.md
+app = "galo-irlanda-api"
+primary_region = "lhr"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  # Aplica as migrations antes de subir a versão nova; se falhar, o deploy para e a versão atual continua no ar.
+  release_command = "/app/efbundle"
+
+[env]
+  ASPNETCORE_ENVIRONMENT = "Production"
+  Site__PublicUrl = "https://galoirlanda.com"
+  Site__Origins__0 = "https://galoirlanda.com"
+  Site__Origins__1 = "https://www.galoirlanda.com"
+  Email__From = "Galo Irlanda <nao-responda@galoirlanda.com>"
+  Storage__Provider = "R2"
+  Storage__PublicBaseUrl = "https://fotos.galoirlanda.com/"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Sem acesso, a máquina suspende (custo baixo); o primeiro acesso depois acorda em ~1 s.
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    method = "GET"
+    path = "/health"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
