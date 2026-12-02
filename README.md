@@ -75,7 +75,11 @@ Admin__BootstrapEmail=voce@exemplo.com npm run dev:api
 
 Sem o Stripe configurado, o checkout responde 503. Para testar a área do sócio assim mesmo, dá para tornar um usuário local sócio direto no banco (papel `socio` + linhas em `members` e `subscriptions`).
 
-Configuração em produção (segredos do Fly): `ConnectionStrings__Db`, `ADMIN_BOOTSTRAP_EMAIL`, `Email__ResendApiKey`, `Email__From`, `Site__PublicUrl`, `Site__Origins__0`, `Cloudflare__DeployHookUrl`, `Internal__Secret`, `Stripe__SecretKey`, `Stripe__WebhookSecret`, `Stripe__PriceId`, `Storage__*` (R2).
+### Google Wallet
+
+Carteirinha no Google Wallet (passe sincronizado com a mensalidade). Configuração e modo demo: [`docs/integracoes/google-wallet.md`](docs/integracoes/google-wallet.md). Sem `GoogleWallet__*`, o botão fica "em breve".
+
+Configuração em produção (segredos do Fly): `ConnectionStrings__Db`, `ADMIN_BOOTSTRAP_EMAIL`, `Email__ResendApiKey`, `Email__From`, `Site__PublicUrl`, `Site__Origins__0`, `Cloudflare__DeployHookUrl`, `Internal__Secret`, `Stripe__SecretKey`, `Stripe__WebhookSecret`, `Stripe__PriceId`, `Storage__*` (R2), `GoogleWallet__IssuerId`, `GoogleWallet__ServiceAccountEmail`, `GoogleWallet__PrivateKey`.
 
 Nova migration:
 

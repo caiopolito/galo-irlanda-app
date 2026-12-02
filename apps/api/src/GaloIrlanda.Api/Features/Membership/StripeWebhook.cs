@@ -1,5 +1,6 @@
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
+using GaloIrlanda.Api.Features.MemberArea;
 using GaloIrlanda.Api.Integrations.Stripe;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +13,8 @@ namespace GaloIrlanda.Api.Features.Membership;
 /// <summary>
 /// Webhook do Stripe, fonte da verdade da mensalidade (ADR 0008). Verifica a assinatura, processa
 /// cada evento uma única vez (tabela <c>stripe_events</c>) e ignora eventos mais velhos que o estado
-/// atual. Responde 500 em caso de erro para o Stripe tentar de novo.
+/// atual. Responde 500 em caso de erro para o Stripe tentar de novo. Depois de processar, atualiza o passe
+/// do Google Wallet do sócio (sem nunca derrubar o webhook).
 /// </summary>
 public static class StripeWebhook
 {
@@ -22,7 +24,7 @@ public static class StripeWebhook
         app.MapPost(Path, Handle).WithName(nameof(StripeWebhook)).ExcludeFromDescription().AllowAnonymous();
 
     private static async Task<Results<Ok, BadRequest, StatusCodeHttpResult>> Handle(
-        HttpRequest request, AppDbContext db, IStripeGateway stripe, ProvisionMember provision,
+        HttpRequest request, AppDbContext db, IStripeGateway stripe, ProvisionMember provision, MemberWallet wallet,
         IOptions<StripeOptions> options, TimeProvider clock, ILogger<Program> log, CancellationToken ct)
     {
         var payload = await new StreamReader(request.Body).ReadToEndAsync(ct);
@@ -49,19 +51,22 @@ public static class StripeWebhook
         try
         {
             var eventAt = new DateTimeOffset(DateTime.SpecifyKind(stripeEvent.Created, DateTimeKind.Utc));
+            Guid? changedMember = null;
             switch (stripeEvent.Data.Object)
             {
                 case CheckoutSession { Mode: "subscription" } session when stripeEvent.Type == EventTypes.CheckoutSessionCompleted:
-                    await ProvisionAsync(session, eventAt, stripe, provision, ct);
+                    changedMember = await ProvisionAsync(session, eventAt, stripe, provision, ct);
                     break;
                 case global::Stripe.Subscription subscription when stripeEvent.Type.StartsWith("customer.subscription."):
-                    await UpdateSubscriptionAsync(db, subscription, eventAt, ct);
+                    changedMember = await UpdateSubscriptionAsync(db, subscription, eventAt, ct);
                     break;
             }
 
             record.ProcessedAt = clock.GetUtcNow();
             record.Error = null;
             await db.SaveChangesAsync(ct);
+
+            if (changedMember is { } userId) await wallet.SyncAsync(userId, ct);
             return TypedResults.Ok();
         }
         catch (Exception ex)
@@ -75,14 +80,14 @@ public static class StripeWebhook
         }
     }
 
-    private static async Task ProvisionAsync(
+    private static async Task<Guid> ProvisionAsync(
         CheckoutSession session, DateTimeOffset eventAt, IStripeGateway stripe, ProvisionMember provision, CancellationToken ct)
     {
         var metadata = session.Metadata ?? new Dictionary<string, string>();
         var email = session.CustomerDetails?.Email ?? session.CustomerEmail
             ?? throw new InvalidOperationException("Checkout sem e-mail.");
 
-        await provision.RunAsync(new ProvisionMember.Input(
+        var member = await provision.RunAsync(new ProvisionMember.Input(
             Email: email.Trim(),
             FullName: metadata.GetValueOrDefault(MembershipMetadata.FullName) ?? session.CustomerDetails?.Name ?? email,
             CityCode: metadata.GetValueOrDefault(MembershipMetadata.CityCode) ?? "DUB",
@@ -92,19 +97,21 @@ public static class StripeWebhook
             StripeSubscriptionId: session.SubscriptionId,
             Subscription: await stripe.GetSubscriptionAsync(session.SubscriptionId, ct),
             EventAt: eventAt), ct);
+        return member.UserId;
     }
 
-    private static async Task UpdateSubscriptionAsync(
+    private static async Task<Guid?> UpdateSubscriptionAsync(
         AppDbContext db, global::Stripe.Subscription subscription, DateTimeOffset eventAt, CancellationToken ct)
     {
         var mirror = await db.Subscriptions.FirstOrDefaultAsync(s => s.StripeSubscriptionId == subscription.Id, ct);
         // Assinatura ainda desconhecida: o checkout.session.completed cria o espelho com o estado atual.
-        if (mirror is null || eventAt < mirror.LastEventAt) return;
+        if (mirror is null || eventAt < mirror.LastEventAt) return null;
 
         var state = StripeGateway.ToState(subscription);
         mirror.Status = state.Status;
         mirror.CurrentPeriodEnd = state.CurrentPeriodEnd;
         mirror.CancelAtPeriodEnd = state.CancelAtPeriodEnd;
         mirror.LastEventAt = eventAt;
+        return mirror.UserId;
     }
 }

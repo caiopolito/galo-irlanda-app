@@ -1,8 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Logo } from "#/components/ui/Logo";
 import { api, apiBaseUrl, unwrap } from "#/lib/api";
 import styles from "../member.module.css";
 import { memberKeys } from "../useMember";
+
+/** O Google Wallet não existe no iPhone; lá o botão espera o Apple Wallet (ADR 0011). */
+const isApple = () =>
+	typeof navigator !== "undefined" &&
+	/iPhone|iPad|iPod/.test(navigator.userAgent);
 
 /** Carteirinha em formato de cartão de embarque, com QR code de verificação. */
 export function BoardingCard() {
@@ -10,10 +15,16 @@ export function BoardingCard() {
 		queryKey: memberKeys.card,
 		queryFn: () => unwrap(api.GET("/api/socio/card")),
 	});
+	// O link é um JWT assinado na hora: busca no clique e vai direto para o Google Wallet.
+	const googleWallet = useMutation({
+		mutationFn: () => unwrap(api.GET("/api/socio/card/google-wallet")),
+		onSuccess: ({ url }) => window.location.assign(url),
+	});
 	if (!card.data)
 		return <div className={styles.card} style={{ minHeight: 260 }} />;
 
 	const { fullName, memberNumber, validUntil, isActive, qrSvg } = card.data;
+	const walletReady = card.data.googleWallet && !isApple();
 	const valid = validUntil
 		? new Date(validUntil).toLocaleDateString("pt-BR", {
 				timeZone: "Europe/Dublin",
@@ -92,18 +103,34 @@ export function BoardingCard() {
 				</div>
 			</div>
 			<div className={styles.actions}>
-				<button
-					type="button"
-					className={`${styles.btn} ${styles.btnLight}`}
-					disabled
-					title="Em breve"
-				>
-					Adicionar à Wallet (em breve)
-				</button>
+				{walletReady ? (
+					<button
+						type="button"
+						className={`${styles.btn} ${styles.btnLight}`}
+						disabled={googleWallet.isPending}
+						onClick={() => googleWallet.mutate()}
+					>
+						{googleWallet.isPending ? "Abrindo…" : "Adicionar ao Google Wallet"}
+					</button>
+				) : (
+					<button
+						type="button"
+						className={`${styles.btn} ${styles.btnLight}`}
+						disabled
+						title="Em breve"
+					>
+						Adicionar à Wallet (em breve)
+					</button>
+				)}
 				<a href={`${apiBaseUrl}/api/socio/card.pdf`} className={styles.btn}>
 					Baixar PDF
 				</a>
 			</div>
+			{googleWallet.isError && (
+				<span className={styles.muted}>
+					Não deu pra abrir o Google Wallet agora. Baixe o PDF por enquanto.
+				</span>
+			)}
 		</div>
 	);
 }

@@ -26,6 +26,7 @@ using GaloIrlanda.Api.Features.Settings;
 using GaloIrlanda.Api.Features.Users;
 using GaloIrlanda.Api.Features.Venues;
 using GaloIrlanda.Api.Integrations.Email;
+using GaloIrlanda.Api.Integrations.GoogleWallet;
 using GaloIrlanda.Api.Integrations.Storage;
 using GaloIrlanda.Api.Integrations.Stripe;
 
@@ -53,6 +54,7 @@ services.AddPublishing();
 services.AddStorage(builder.Configuration);
 services.AddPhotos();
 services.AddStripe(builder.Configuration);
+services.AddGoogleWallet(builder.Configuration);
 services.AddMembership();
 services.AddMemberArea();
 

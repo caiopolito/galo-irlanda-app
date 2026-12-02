@@ -4,9 +4,11 @@ using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Integrations.Cloudflare;
 using GaloIrlanda.Api.Integrations.Email;
+using GaloIrlanda.Api.Integrations.GoogleWallet;
 using GaloIrlanda.Api.Integrations.Storage;
 using GaloIrlanda.Api.Integrations.Stripe;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -15,6 +17,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Npgsql;
 using Respawn;
+using System.Security.Cryptography;
 using Testcontainers.PostgreSql;
 
 namespace GaloIrlanda.Api.Tests.Support;
@@ -24,11 +27,18 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
     private Respawner _respawner = null!;
 
+    public const string GoogleWalletIssuer = "3388000000000000000";
+    public const string GoogleWalletEmail = "wallet@galo-teste.iam.gserviceaccount.com";
+
+    /// <summary>Chave da "conta de serviço" de teste: os testes conferem a assinatura do link do Wallet com ela.</summary>
+    public static RSA GoogleWalletKey { get; } = RSA.Create(2048);
+
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 11, 1, 12, 0, 0, TimeSpan.Zero));
     public FakeDeployHook DeployHook { get; } = new();
     public FakeEmailSender Email { get; } = new();
     public InMemoryObjectStorage Storage { get; } = new();
     public FakeStripeGateway Stripe { get; } = new();
+    public FakeGoogleWalletApi GoogleWallet { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -60,6 +70,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Email.Sent.Clear();
         Storage.Objects.Clear();
         Stripe.Reset();
+        GoogleWallet.Reset();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -72,6 +83,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Stripe:SecretKey", "sk_test_teste");
         builder.UseSetting("Stripe:WebhookSecret", StripeWebhooks.Secret);
         builder.UseSetting("Stripe:PriceId", "price_teste");
+        builder.UseSetting("GoogleWallet:IssuerId", GoogleWalletIssuer);
+        builder.UseSetting("GoogleWallet:ServiceAccountEmail", GoogleWalletEmail);
+        builder.UseSetting("GoogleWallet:PrivateKey", GoogleWalletKey.ExportPkcs8PrivateKeyPem());
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
@@ -79,6 +93,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IEmailSender>(Email);
             services.AddSingleton<IObjectStorage>(Storage);
             services.AddSingleton<IStripeGateway>(Stripe);
+            services.AddSingleton<IGoogleWalletApi>(GoogleWallet);
+            // O relógio falso começa em 01/11/2026 e o cookie de sessão vence em 30 dias pelo relógio do handler,
+            // mas o HttpClient dos testes descarta cookies vencidos pela data real: sem isto, os testes de login
+            // quebram a partir de 01/12/2026. A sessão no banco continua no relógio falso (SessionTicketStore).
+            services.PostConfigure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme,
+                options => options.TimeProvider = TimeProvider.System);
             services.AddAuthentication(TestAuthHandler.SchemeName)
                 .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, null);
         });

@@ -20,6 +20,7 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0014](0014-auth-tabelas-proprias.md) | Login com tabelas próprias, sem ASP.NET Identity | Aceito |
 | [0015](0015-convencoes-modelo-de-dados.md) | Convenções do modelo de dados | Aceito |
 | [0016](0016-upload-de-fotos-pela-api.md) | Upload de fotos pela API, processadas com SkiaSharp | Aceito |
+| [0017](0017-google-wallet-passe-sincronizado.md) | Carteirinha no Google Wallet: passe genérico sincronizado com a mensalidade | Aceito |
 
 ## Modelo
 

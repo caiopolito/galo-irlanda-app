@@ -1,6 +1,6 @@
 # API — Vertical Slice Architecture
 
-Como o código de `apps/api` é organizado. Decisões de base: [ADR 0003](../adr/0003-backend-dotnet-vsa-enxuta.md), [0014](../adr/0014-auth-tabelas-proprias.md), [0015](../adr/0015-convencoes-modelo-de-dados.md). Banco: [`docs/database/schema.md`](../database/schema.md).
+Como o código de `apps/api` é organizado. Decisões de base: [ADR 0003](../adr/0003-backend-dotnet-vsa-enxuta.md), [0014](../adr/0014-auth-tabelas-proprias.md), [0015](../adr/0015-convencoes-modelo-de-dados.md). Integração com o Google Wallet: [0017](../adr/0017-google-wallet-passe-sincronizado.md). Banco: [`docs/database/schema.md`](../database/schema.md).
 
 ## Estrutura
 
@@ -18,13 +18,16 @@ apps/api/
 │   │   └── Text/                Slug
 │   ├── Data/                    AppDbContext, AuditingInterceptor, Migrations
 │   ├── Domain/                  entidades + configuração EF no mesmo arquivo
-│   ├── Integrations/            Email, Storage (R2), Cloudflare (deploy hook)
+│   ├── Integrations/            Email, Storage (R2), Cloudflare (deploy hook), Stripe, GoogleWallet
 │   └── Features/                um diretório por recurso, um arquivo por caso de uso
 │       ├── Events/              EventsModule, CreateEvent, UpdateEvent, ListUpcomingEvents...
 │       ├── Posts/ Photos/ Cities/ Venues/ Milestones/ Settings/ Users/ Auth/
 │       ├── History/             histórico de alterações
 │       ├── Publishing/          regeração do site público
-│       └── Landing/             GET /api/public/landing (cruza recursos)
+│       ├── Landing/             GET /api/public/landing (cruza recursos)
+│       ├── Membership/          adesão pelo Stripe Checkout + webhook
+│       ├── MemberArea/          área do sócio: carteirinha (QR, PDF, Google Wallet), RSVP, votos...
+│       └── Members/ Polls/ Benefits/ Documents/
 └── tests/GaloIrlanda.Api.Tests/
     ├── Support/                 ApiFactory (Testcontainers + Respawn), TestAuthHandler, fakes
     └── Features/                espelha src/Features
@@ -75,7 +78,7 @@ Toda mutação em `/api` exige o header `X-Galo-Csrf: 1` (força o preflight do 
 4. **Erros**: regra de negócio → `ValidationProblem` (400). Conflito de versão ou unicidade → 409 pelo handler global.
 5. **Datas**: `DateTimeOffset` em UTC; `TimeProvider` sempre, nunca `DateTime.UtcNow`.
 6. **Duplicar antes de abstrair**: copie na 1ª e na 2ª vez; na 3ª, extraia — para a pasta da feature se só ela usa, para `Common/` se várias usam.
-7. **Interface só em fronteira de I/O** que o teste precisa trocar (`IEmailSender`, `IDeployHook`).
+7. **Interface só em fronteira de I/O** que o teste precisa trocar (`IEmailSender`, `IDeployHook`, `IStripeGateway`, `IGoogleWalletApi`).
 8. **Todo slice novo tem teste de integração**: caminho feliz, autorização e validação.
 9. **Migrations**: uma por PR, com nome descritivo (`AddEventCapacity`), revisadas no SQL.
 

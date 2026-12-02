@@ -90,7 +90,7 @@ Cada jogo é um "voo" de volta pra BH. O site usa a linguagem de aeroporto (pain
 
 ### Área do sócio (A1)
 
-Saudação ("Bom dia, [Nome]." / "ou boa madrugada, né") · carteirinha em formato de cartão de embarque com QR + Wallet/PDF · próximo embarque com RSVP (Vou / Talvez / Não vou) · meus embarques · mensalidade e recibos · votação da torcida · benefícios · fotos em que o sócio aparece · documentos (estatuto, ata, regras) · indicar amigo.
+Saudação ("Bom dia, [Nome]." / "ou boa madrugada, né") · carteirinha em formato de cartão de embarque com QR + Google Wallet/PDF (Apple Wallet pendente) · próximo embarque com RSVP (Vou / Talvez / Não vou) · meus embarques · mensalidade e recibos · votação da torcida · benefícios · fotos em que o sócio aparece · documentos (estatuto, ata, regras) · indicar amigo.
 
 ## Premissas (regras do projeto)
 
@@ -121,7 +121,7 @@ Decisões registradas em [`docs/adr/`](adr/README.md). Resumo:
 | 0 | API + Postgres, login, papéis, admin de posts/jogos/fotos, site público consumindo a API |
 | 1 | Área do sócio: perfil, carteirinha (QR + PDF), RSVP, documentos — **feito** |
 | 2 | Mensalidade (Stripe Checkout + Customer Portal) — **feito** (adesão: pagou, virou sócio) |
-| 3 | Votações (secretas ou abertas), benefícios, fotos com marcação — **feito**; Google/Apple Wallet pendente |
+| 3 | Votações (secretas ou abertas), benefícios, fotos com marcação — **feito**; Google Wallet **feito** ([ADR 0017](adr/0017-google-wallet-passe-sincronizado.md); sincronizado com a mensalidade; publishing access solicitado ao Google); Apple Wallet pendente |
 
 ## Pendências
 

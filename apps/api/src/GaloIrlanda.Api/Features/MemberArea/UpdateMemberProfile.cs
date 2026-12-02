@@ -30,7 +30,7 @@ public static class UpdateMemberProfile
             .ProducesProblem(StatusCodes.Status409Conflict);
 
     private static async Task<Results<Ok<Response>, NotFound, ValidationProblem>> Handle(
-        Request request, CurrentUser currentUser, AppDbContext db, CancellationToken ct)
+        Request request, CurrentUser currentUser, AppDbContext db, MemberWallet wallet, CancellationToken ct)
     {
         var userId = currentUser.Id!.Value;
         var member = await db.Members.FirstOrDefaultAsync(m => m.UserId == userId, ct);
@@ -41,6 +41,7 @@ public static class UpdateMemberProfile
             return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["cityCode"] = ["Cidade não encontrada."] });
 
         db.Entry(member).Property(m => m.Version).OriginalValue = request.Version;
+        var nameChanged = member.FullName != request.FullName.Trim();
         member.FullName = request.FullName.Trim();
         member.Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
         member.CityCode = cityCode;
@@ -50,6 +51,7 @@ public static class UpdateMemberProfile
             db.PhotoTags.RemoveRange(await db.PhotoTags.Where(t => t.UserId == userId).ToListAsync(ct));
         }
         await db.SaveChangesAsync(ct);
+        if (nameChanged) await wallet.SyncAsync(userId, ct);
 
         return TypedResults.Ok(new Response(member.Version));
     }
