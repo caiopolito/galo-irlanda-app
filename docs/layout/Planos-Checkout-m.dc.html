@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Seja sócio · Seus dados (mobile)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;family=Reenie+Beanie&amp;family=Young+Serif&amp;display=swap">
+<style>
+body{margin:0;background:#121110}
+a{color:#F4F1EA}a:hover{color:#F5A524}
+input,select{font:inherit}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1170px; box-sizing: border-box; background: #121110; color: #F4F1EA; font-family: 'Figtree', system-ui, sans-serif; display: flex; flex-direction: column">
+<header style="padding: 14px 16px; border-bottom: 1px solid #2A2826; display: flex; align-items: center; justify-content: space-between">
+<a href="MobilePlanos.dc.html" style="min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; text-decoration: none">← Tarifas</a>
+<img src="../../apps/web/public/logo-512.png" alt="Logo do Galo Irlanda" style="width: 36px; height: 36px; border-radius: 50%">
+</header>
+<main style="padding: 24px 16px 32px; display: flex; flex-direction: column; gap: 22px; flex-grow: 1">
+<ol aria-label="Etapas" style="list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase">
+<li style="padding: 7px 12px; border-radius: 999px; border: 1.5px solid #3A9D68; color: #3A9D68">✓ Tarifa</li>
+<li style="padding: 7px 12px; border-radius: 999px; background: #F5A524; color: #121110">2 · Dados</li>
+<li style="padding: 7px 12px; border-radius: 999px; border: 1.5px solid #3D3A35; color: #A8A398">3 · Pagar</li>
+</ol>
+<div style="background: #F4F1EA; color: #121110; border-radius: 20px; overflow: hidden">
+<div aria-hidden="true" style="height: 5px; background: linear-gradient(90deg, #3A9D68 0 33.33%, #F4F1EA 33.33% 66.66%, #F5A524 66.66%)"></div>
+<div style="padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #6B665C">Tarifa escolhida</span>
+<span style="font-family: 'Young Serif', Georgia, serif; font-size: 24px">Mensal + Kit</span>
+<span style="font-size: 14px; color: #6B665C">€[valor]/mês + €[adesão] na adesão</span>
+</div>
+<a href="MobilePlanos.dc.html" style="min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 700; color: #121110">Trocar</a>
+</div>
+</div>
+<form style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'Reenie Beanie', cursive; font-size: 30px; color: #F5A524; line-height: 1">falta pouco</span>
+<h1 style="margin: 0; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 36px; line-height: 1.05">Quem vai embarcar?</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #D3CEC4">É por este e-mail que você entra na área do sócio.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="m-nome" style="font-size: 14px; font-weight: 700">Nome completo</label>
+<input id="m-nome" autocomplete="name" placeholder="Como vai na carteirinha" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1.5px solid #3D3A35; background: #1C1B19; color: #F4F1EA; font-size: 16px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="m-email" style="font-size: 14px; font-weight: 700">E-mail</label>
+<input id="m-email" type="email" autocomplete="email" placeholder="voce@exemplo.com" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1.5px solid #3D3A35; background: #1C1B19; color: #F4F1EA; font-size: 16px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="m-cidade" style="font-size: 14px; font-weight: 700">Cidade</label>
+<select id="m-cidade" style="min-height: 52px; padding: 0 12px; border-radius: 14px; border: 1.5px solid #3D3A35; background: #1C1B19; color: #F4F1EA; font-size: 16px">
+<option>Dublin</option>
+<option>Cork</option>
+<option>Galway</option>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="m-whats" style="font-size: 14px; font-weight: 700">WhatsApp <span style="font-weight: 500; color: #A8A398">(opcional)</span></label>
+<input id="m-whats" type="tel" autocomplete="tel" placeholder="+353 …" style="min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1.5px solid #3D3A35; background: #1C1B19; color: #F4F1EA; font-size: 16px">
+</div>
+<p style="margin: 0; padding: 12px 14px; border-radius: 14px; background: #17241C; font-size: 14px; line-height: 1.5; color: #D3CEC4"><span aria-hidden="true" style="color: #3A9D68">☘ </span>Você veio por indicação de um sócio. Bem-vindo à Massa!</p>
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 6px; border-top: 1px solid #2A2826">
+<span style="font-weight: 800">Hoje</span>
+<span style="font-family: 'Young Serif', Georgia, serif; font-size: 26px; font-variant-numeric: tabular-nums">€[total]</span>
+</div>
+<p style="margin: -10px 0 0; font-size: 13px; color: #A8A398">1º mês €[valor] + adesão com kit €[adesão]. Depois, €[valor]/mês.</p>
+<button type="button" style="min-height: 56px; border-radius: 999px; border: none; background: #F5A524; color: #121110; font: inherit; font-size: 16px; font-weight: 800">Ir para o pagamento →</button>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #A8A398; text-align: center">Pagamento seguro pelo Stripe. A adesão é cobrada só hoje; cancele a mensalidade quando quiser.</p>
+</form>
+</main>
+<footer style="padding: 20px 16px 28px; border-top: 3px solid transparent; border-image: linear-gradient(90deg, #3A9D68 0 33.33%, #F4F1EA 33.33% 66.66%, #F5A524 66.66%) 1; font-size: 12px; line-height: 1.5; color: #A8A398">Torcida independente de atleticanos na Irlanda. Sem vínculo oficial com o Clube Atlético Mineiro.</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1170}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

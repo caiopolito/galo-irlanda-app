@@ -69,8 +69,8 @@ Admin__BootstrapEmail=voce@exemplo.com npm run dev:api
 
 "Pagou, virou sócio": `/seja-socio` manda para o Stripe Checkout e o webhook `POST /stripe/webhook` cria o sócio quando o pagamento é confirmado. Para testar com o Stripe em modo de teste:
 
-1. Crie um produto com preço mensal recorrente no painel do Stripe (modo teste) e copie o `price_...`.
-2. Configure `Stripe__SecretKey` (`sk_test_...`), `Stripe__PriceId` e `Stripe__WebhookSecret`.
+1. Crie os produtos e preços no painel do Stripe (modo teste), conforme [`docs/integracoes/stripe.md`](docs/integracoes/stripe.md), e copie os `price_...`.
+2. Configure `Stripe__SecretKey` (`sk_test_...`), `Stripe__WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly` (só a mensal é obrigatória).
 3. Localmente, encaminhe os eventos com a Stripe CLI: `stripe listen --forward-to localhost:5137/stripe/webhook` (ela mostra o `whsec_...`).
 
 Sem o Stripe configurado, o checkout responde 503. Para testar a área do sócio assim mesmo, dá para tornar um usuário local sócio direto no banco (papel `socio` + linhas em `members` e `subscriptions`).

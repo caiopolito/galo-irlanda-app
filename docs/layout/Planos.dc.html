@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Seja sócio · Escolha sua tarifa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;family=Reenie+Beanie&amp;family=Young+Serif&amp;display=swap">
+<style>
+body{margin:0;background:#121110}
+a{color:#F4F1EA}a:hover{color:#F5A524}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 100vh; background: #121110; color: #F4F1EA; font-family: 'Figtree', system-ui, sans-serif">
+<header style="border-bottom: 1px solid #2A2826">
+<div style="max-width: 1240px; margin: 0 auto; padding: 18px clamp(16px, 4vw, 56px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" style="display: flex; align-items: center; gap: 12px; text-decoration: none">
+<img src="../../apps/web/public/logo-512.png" alt="Logo do Galo Irlanda" style="width: 44px; height: 44px; border-radius: 50%">
+<span style="font-family: 'Young Serif', Georgia, serif; font-size: 20px">Galo <span style="color: #3A9D68">☘</span> Irlanda</span>
+</a>
+<nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 15px; font-weight: 600">
+<a href="#" style="text-decoration: none">Jogos</a>
+<a href="#" style="text-decoration: none">Da Torcida</a>
+<a href="#" style="text-decoration: none">Fotos</a>
+<a href="#" style="text-decoration: none">Pubs</a>
+<a href="#" style="text-decoration: none; color: #A8A398">Entrar</a>
+</nav>
+</div>
+</header>
+<main style="max-width: 1240px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 56px) 80px; display: flex; flex-direction: column; gap: 48px">
+<ol aria-label="Etapas" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase">
+<li style="padding: 8px 16px; border-radius: 999px; background: #F5A524; color: #121110">1 · Tarifa</li>
+<li style="padding: 8px 16px; border-radius: 999px; border: 1.5px solid #3D3A35; color: #A8A398">2 · Seus dados</li>
+<li style="padding: 8px 16px; border-radius: 999px; border: 1.5px solid #3D3A35; color: #A8A398">3 · Pagamento</li>
+</ol>
+<section style="display: flex; flex-direction: column; gap: 12px; max-width: 760px">
+<span style="font-family: 'Reenie Beanie', cursive; font-size: 36px; color: #F5A524; line-height: 1; transform: rotate(-2deg); transform-origin: left">sem taxa de bagagem</span>
+<h1 style="margin: 0; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: clamp(44px, 6vw, 80px); line-height: 1; letter-spacing: -0.02em">Escolha sua tarifa.</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #D3CEC4">Toda tarifa embarca com carteirinha, desconto nos pubs parceiros e voto na torcida. Escolha o jeito de pagar, mensal ou anual, e se quer levar o kit de boas-vindas.</p>
+</section>
+<div role="radiogroup" aria-label="Tarifas" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; align-items: stretch">
+<sc-for list="{{plans}}" as="plan" hint-placeholder-count="3">
+<div style="position: relative; display: flex; flex-direction: column; background: #1C1B19; border-radius: 24px; border: 2px solid {{plan.border}}; overflow: hidden">
+<sc-if value="{{plan.recommended}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; top: 18px; right: 18px; width: 86px; height: 86px; border-radius: 50%; border: 2px solid #3A9D68; color: #3A9D68; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.25; transform: rotate(-12deg)">☘<br>melhor<br>preço</span>
+</sc-if>
+<div style="padding: 24px 22px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 4px" aria-hidden="true">
+<sc-for list="{{plan.letters}}" as="l" hint-placeholder-count="3">
+<span style="width: 34px; height: 44px; border-radius: 8px; background: linear-gradient(#262421 0 49%, #0B0B0A 49% 51%, #1F1D1B 51%); display: flex; align-items: center; justify-content: center; font-family: 'Young Serif', Georgia, serif; font-size: 22px; color: #F4F1EA">{{l}}</span>
+</sc-for>
+</div>
+<h2 style="margin: 0; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 26px">{{plan.name}}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A8A398; min-height: 68px">{{plan.blurb}}</p>
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-family: 'Young Serif', Georgia, serif; font-size: 38px; font-variant-numeric: tabular-nums">{{plan.price}}</span>
+<span style="font-size: 15px; color: #A8A398">{{plan.period}}</span>
+</div>
+<span style="font-size: 13px; color: #A8A398">{{plan.note}}</span>
+</div>
+<div aria-hidden="true" style="position: relative; height: 0; border-top: 2px dashed #3D3A35; margin: 0 22px">
+<span style="position: absolute; left: -36px; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: #121110"></span>
+<span style="position: absolute; right: -36px; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: #121110"></span>
+</div>
+<div style="padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 18px; flex-grow: 1">
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; flex-grow: 1">
+<sc-for list="{{plan.perks}}" as="perk" hint-placeholder-count="4">
+<li style="display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: #D3CEC4"><span aria-hidden="true" style="color: #3A9D68">☘</span>{{perk}}</li>
+</sc-for>
+</ul>
+<sc-if value="{{plan.selected}}" hint-placeholder-val="{{ false }}">
+<button type="button" role="radio" aria-checked="true" onClick="{{plan.pick}}" style="min-height: 52px; border-radius: 999px; border: none; background: #F5A524; color: #121110; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">✓ Tarifa escolhida</button>
+</sc-if>
+<sc-if value="{{plan.notSelected}}" hint-placeholder-val="{{ true }}">
+<button type="button" role="radio" aria-checked="false" onClick="{{plan.pick}}" style="min-height: 52px; border-radius: 999px; border: 1.5px solid #3D3A35; background: transparent; color: #F4F1EA; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Escolher {{plan.short}}</button>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-radius: 20px; background: #17241C">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #A8A398">Sua tarifa</span>
+<span style="font-family: 'Young Serif', Georgia, serif; font-size: 24px">{{summary}}</span>
+</div>
+<a href="Checkout.dc.html" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: #F5A524; color: #121110; font-weight: 800; font-size: 16px; text-decoration: none">Continuar para seus dados →</a>
+</div>
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 36px">O que vem em cada tarifa</h2>
+<div style="overflow-x: auto; border: 1px solid #2A2826; border-radius: 20px">
+<table style="width: 100%; min-width: 760px; border-collapse: collapse; font-size: 15px">
+<thead>
+<tr style="background: #0B0B0A; text-align: left; color: #A8A398; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase">
+<th scope="col" style="padding: 16px 20px; font-weight: 700">Benefício</th>
+<th scope="col" style="padding: 16px 20px; font-weight: 700">Mensal</th>
+<th scope="col" style="padding: 16px 20px; font-weight: 700">Mensal + Kit</th>
+<th scope="col" style="padding: 16px 20px; font-weight: 700">Anual</th>
+<th scope="col" style="padding: 16px 20px; font-weight: 700">Anual + Kit</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{rows}}" as="row" hint-placeholder-count="6">
+<tr style="border-top: 1px solid #2A2826">
+<th scope="row" style="padding: 16px 20px; text-align: left; font-weight: 600; color: #D3CEC4">{{row.label}}</th>
+<td style="padding: 16px 20px">{{row.men}}</td>
+<td style="padding: 16px 20px">{{row.kit}}</td>
+<td style="padding: 16px 20px">{{row.ano}}</td>
+<td style="padding: 16px 20px">{{row.ak}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">Posso cancelar?</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #A8A398">Quando quiser, na área do sócio, pelo portal do Stripe. A carteirinha vale até o fim do período pago.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">O que vem no kit?</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #A8A398">[Itens do kit de boas-vindas] — [como e quando o kit chega]. O kit é uma adesão paga uma vez só, na Mensal ou na Anual; depois segue a cobrança normal.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">O pagamento é seguro?</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #A8A398">O cartão é digitado no Stripe. Os dados do cartão nunca passam pelo site da torcida.</p>
+</div>
+</section>
+</main>
+<footer style="border-top: 3px solid transparent; border-image: linear-gradient(90deg, #3A9D68 0 33.33%, #F4F1EA 33.33% 66.66%, #F5A524 66.66%) 1">
+<div style="max-width: 1240px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 56px); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: #A8A398">
+<span style="font-family: 'Young Serif', Georgia, serif; font-size: 18px; color: #F4F1EA">Eu acredito. Em qualquer fuso.</span>
+<span>Torcida independente de atleticanos na Irlanda. Sem vínculo oficial com o Clube Atlético Mineiro.</span>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2060}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { picked: 'kit' };
+  }
+  renderVals() {
+    const base = [
+      { id: 'men', short: 'Mensal', name: 'Mensal', letters: ['M', 'E', 'N'], blurb: 'Para começar já: paga mês a mês e cancela quando quiser.', price: '€[valor]', period: '/mês', note: 'Renova todo mês', perks: ['Carteirinha digital com QR', 'Desconto nos pubs parceiros', 'Voto nas decisões da torcida'] },
+      { id: 'kit', short: 'Mensal + Kit', name: 'Mensal + Kit', letters: ['K', 'I', 'T'], blurb: 'A mensal de sempre, com o kit de boas-vindas da torcida na adesão.', price: '€[valor]', period: '/mês', note: '+ €[adesão] uma vez, na adesão', perks: ['Tudo da Mensal', 'Kit de boas-vindas: [itens do kit]', '[Como o kit chega até você]'] },
+      { id: 'ano', short: 'Anual', name: 'Anual', letters: ['A', 'N', 'O'], blurb: 'Um pagamento por ano, mais barato que 12 meses na Mensal.', price: '€[valor]', period: '/ano', note: 'Economize €[valor] (≈ [X]%) por ano', recommended: true, perks: ['Tudo da Mensal', 'Uma cobrança só por ano', 'Cancele quando quiser; vale até o fim do ano pago'] },
+      { id: 'ak', short: 'Anual + Kit', name: 'Anual + Kit', letters: ['A', '+', 'K'], blurb: 'O preço da Anual, com o kit de boas-vindas da torcida na adesão.', price: '€[valor]', period: '/ano', note: '+ €[adesão] uma vez, na adesão', perks: ['Tudo da Anual', 'Kit de boas-vindas: [itens do kit]', '[Como o kit chega até você]'] },
+    ];
+    const plans = base.map((p) => ({
+      ...p,
+      recommended: !!p.recommended,
+      selected: this.state.picked === p.id,
+      notSelected: this.state.picked !== p.id,
+      border: this.state.picked === p.id ? '#F5A524' : '#2A2826',
+      pick: () => this.setState({ picked: p.id }),
+    }));
+    const chosen = plans.find((p) => p.selected);
+    return {
+      plans,
+      summary: chosen.name + ' · ' + chosen.price + chosen.period,
+      rows: [
+        { label: 'Carteirinha digital (QR + Google Wallet)', men: '✓', kit: '✓', ano: '✓', ak: '✓' },
+        { label: 'Desconto nos pubs parceiros', men: '✓', kit: '✓', ano: '✓', ak: '✓' },
+        { label: 'Voto nas decisões da torcida', men: '✓', kit: '✓', ano: '✓', ak: '✓' },
+        { label: 'Kit de boas-vindas', men: '—', kit: '✓', ano: '—', ak: '✓' },
+        { label: 'Cobrança', men: 'Mensal', kit: 'Mensal + adesão única', ano: 'Anual', ak: 'Anual + adesão única' },
+        { label: 'Pago no primeiro dia', men: '€[valor]', kit: '€[valor] + €[adesão]', ano: '€[valor]', ak: '€[valor] + €[adesão]' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
