@@ -13,10 +13,10 @@ public sealed record FixtureBatch(FixtureCompetition Competition, IReadOnlyList<
 public static class FixtureCompetitions
 {
     /// <summary>
-    /// Rodadas por requisição. Com 4 s entre pedidos, 10 rodadas levam uns 40 s; a Cloudflare corta a resposta
+    /// Rodadas por requisição. Com 4 s entre pedidos, 5 rodadas levam uns 20 s, o que deixa folga para um 429 (o retry-after passa de 20 s); a Cloudflare corta a resposta
     /// em ~100 s (524), então o sync inteiro não cabe numa chamada só.
     /// </summary>
-    public const int RoundsPerBatch = 10;
+    public const int RoundsPerBatch = 5;
 
     private static readonly string[] Knockout = ["16", "32", "125", "150", "160", "170", "200"];
 

@@ -17,10 +17,19 @@ jobs:
         run: |
           step=0
           while [ -n "$step" ]; do
-            body=$(curl --fail-with-body --silent --show-error --max-time 150 \
-              --retry 2 --retry-delay 20 --retry-all-errors \
-              -X POST "https://api.galoirlanda.com/internal/fixtures/sync?step=$step" \
-              -H "X-Internal-Secret: $INTERNAL_SECRET")
+            # Repetição à mão: o --retry do curl mistura o corpo do erro (ex.: 524) com o da tentativa seguinte.
+            body=""
+            for attempt in 1 2 3; do
+              if body=$(curl --fail-with-body --silent --show-error --max-time 150 \
+                -X POST "https://api.galoirlanda.com/internal/fixtures/sync?step=$step" \
+                -H "X-Internal-Secret: $INTERNAL_SECRET"); then
+                break
+              fi
+              echo "passo $step, tentativa $attempt falhou: $body"
+              body=""
+              sleep 20
+            done
+            if [ -z "$body" ]; then echo "passo $step falhou nas 3 tentativas"; exit 1; fi
             echo "$body"
             step=$(echo "$body" | jq -r '.nextStep // empty')
           done

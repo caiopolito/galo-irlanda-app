@@ -207,7 +207,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0018 | Primeiro deploy: produção única em galoirlanda.com | Só produção; site `galoirlanda.com` (Worker), API `api.galoirlanda.com` (Fly, CNAME sem proxy), fotos `fotos.galoirlanda.com` (R2); deploy por GitHub Actions na `main`; migrations pelo `release_command` (bundle); cron no GitHub Actions; sem deploy hook (landing é SSR); Stripe live; Google Wallet desligado |
 | 0019 | Google Wallet: avisos de salvar/remover | Callback por classe (`GoogleWallet__CallbackUrl`, registrado com `POST /internal/google-wallet/setup`); assinatura verificada na API sem Tink; `members.google_wallet_saved_at`; o `PATCH` de sincronização não depende dele |
 | 0020 | Jogos do Atlético sincronizados do TheSportsDB | Tabela `fixtures` (espelho, só o sync escreve) + `events.fixture_id`; sync diário por `/internal/fixtures/sync`; `IFootballFixtures` com fake; respeitar 30 req/min e o `retry-after`; competições em `FixtureCompetitions` (Mineiro fora); entrada manual de jogo continua, mas depreciada |
-| 0021 | Sync de jogos em lotes | `/internal/fixtures/sync?step=N` cuida de até 10 rodadas e devolve `nextStep`; o workflow repete até acabar. Não pôr o sync inteiro numa requisição só (524) |
+| 0021 | Sync de jogos em lotes | `/internal/fixtures/sync?step=N` cuida de até 5 rodadas e devolve `nextStep`; o workflow repete até acabar. Não pôr o sync inteiro numa requisição só (524) |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 
