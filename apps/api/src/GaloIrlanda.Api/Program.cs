@@ -52,7 +52,6 @@ services.AddAuthFeature(builder.Configuration);
 services.AddEmail(builder.Configuration, builder.Environment);
 services.AddGaloCors(builder.Configuration);
 services.AddPublishing();
-services.AddFixtures(builder.Configuration);
 services.AddStorage(builder.Configuration);
 services.AddPhotos();
 services.AddStripe(builder.Configuration);

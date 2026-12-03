@@ -1,96 +1,48 @@
 using System.Globalization;
-using System.Net;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using GaloIrlanda.Api.Domain;
-using Microsoft.Extensions.Options;
 
 namespace GaloIrlanda.Api.Integrations.Espn;
-
-public sealed class EspnOptions
-{
-    public string BaseUrl { get; set; } = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
-    /// <summary>Intervalo mínimo entre pedidos: a API não é documentada, então vamos devagar.</summary>
-    public int MinIntervalMs { get; set; } = 500;
-    public int MaxAttempts { get; set; } = 3;
-}
 
 /// <summary>Partida do Atlético numa competição, já no formato do nosso modelo. <c>Round</c> é a fase da fonte.</summary>
 public sealed record RemoteFixture(
     string ExternalId, DateTimeOffset StartsAt, string Opponent, bool IsHome, string? Round, FixtureStatus Status);
 
-/// <summary>Calendário de jogos de uma fonte externa (ADR 0022). Interface para os testes não saírem da máquina.</summary>
-public interface IFootballFixtures
-{
-    /// <summary>
-    /// Todos os jogos do Atlético numa competição: a temporada corrente (com resultados) e os próximos jogos que
-    /// a fonte já tiver publicado, inclusive os da temporada seguinte. Vazio se ele não joga nela.
-    /// </summary>
-    Task<IReadOnlyList<RemoteFixture>> GetCompetitionAsync(string leagueSlug, CancellationToken ct);
-}
-
 /// <summary>
-/// ESPN (API pública, não documentada). <c>teams/{id}/schedule</c> devolve a temporada inteira de um time numa
-/// competição; com <c>?fixture=true</c> devolve os jogos que ainda vão acontecer, mesmo de uma temporada que a
-/// primeira consulta ainda não enxerga (o Mineiro de janeiro, por exemplo).
+/// Calendário do Atlético na API pública da ESPN (ADR 0022, 0023). A API <b>não</b> chama a ESPN: ela responde 403
+/// a IPs do Fly.io, então quem busca é o workflow do GitHub Actions, que entrega o JSON ao sync. Aqui só se diz
+/// o que buscar e como ler. <c>teams/{id}/schedule</c> devolve a temporada inteira do time numa competição; com
+/// <c>?fixture=true</c>, os jogos que ainda vão acontecer, mesmo de uma temporada que a primeira consulta ainda
+/// não enxerga (o Mineiro de janeiro, por exemplo).
 /// </summary>
-public sealed class EspnClient(
-    HttpClient http, IOptions<EspnOptions> options, TimeProvider clock, ILogger<EspnClient> log) : IFootballFixtures
+public static class EspnSchedule
 {
+    public const string BaseUrl = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
     /// <summary>Id do Atlético-MG na ESPN.</summary>
     public const string AtleticoTeamId = "7632";
     public const string ExternalIdPrefix = "espn:";
 
-    private DateTimeOffset? _lastRequestAt;
-
-    public async Task<IReadOnlyList<RemoteFixture>> GetCompetitionAsync(string leagueSlug, CancellationToken ct)
+    /// <summary>O que buscar numa competição, nesta ordem: a temporada e depois os próximos jogos.</summary>
+    public static string[] Urls(string leagueSlug)
     {
-        var url = $"{options.Value.BaseUrl.TrimEnd('/')}/{leagueSlug}/teams/{AtleticoTeamId}/schedule";
-        var season = await GetAsync(url, ct);
-        var upcoming = await GetAsync(url + "?fixture=true", ct);
+        var url = $"{BaseUrl}{leagueSlug}/teams/{AtleticoTeamId}/schedule";
+        return [url, url + "?fixture=true"];
+    }
 
-        // O mesmo jogo pode vir nas duas respostas; a segunda é a mais recente.
-        return season.Concat(upcoming)
+    /// <summary>
+    /// Junta as respostas de uma competição (temporada e próximos jogos). O mesmo jogo pode vir nas duas; vale a
+    /// última, que é a mais recente.
+    /// </summary>
+    public static IReadOnlyList<RemoteFixture> Parse(IEnumerable<JsonElement> schedules) =>
+        schedules
+            .SelectMany(s => s.Deserialize<ScheduleResponse>()?.Events ?? [])
             .Where(IsPlayable)
             .Select(ToFixture)
             .GroupBy(f => f.ExternalId)
             .Select(g => g.Last())
             .OrderBy(f => f.StartsAt)
             .ToList();
-    }
-
-    private async Task<List<RemoteEvent>> GetAsync(string url, CancellationToken ct)
-    {
-        var opts = options.Value;
-        for (var attempt = 1; ; attempt++)
-        {
-            await WaitTurnAsync(opts.MinIntervalMs, ct);
-            using var response = await http.GetAsync(url, ct);
-
-            var retryable = response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500;
-            if (retryable && attempt < opts.MaxAttempts)
-            {
-                var wait = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(5 * attempt);
-                log.LogWarning("ESPN respondeu {Status}; esperando {Wait} (tentativa {Attempt}).",
-                    (int)response.StatusCode, wait, attempt);
-                await Task.Delay(wait, clock, ct);
-                continue;
-            }
-
-            response.EnsureSuccessStatusCode();
-            var body = await response.Content.ReadFromJsonAsync<ScheduleResponse>(ct);
-            return body?.Events ?? [];
-        }
-    }
-
-    private async Task WaitTurnAsync(int minIntervalMs, CancellationToken ct)
-    {
-        if (_lastRequestAt is { } last && minIntervalMs > 0)
-        {
-            var wait = last.AddMilliseconds(minIntervalMs) - clock.GetUtcNow();
-            if (wait > TimeSpan.Zero) await Task.Delay(wait, clock, ct);
-        }
-        _lastRequestAt = clock.GetUtcNow();
-    }
 
     // Jogo sem horário confirmado fica de fora até ter data; sem os dois times, não dá para montar o jogo.
     private static bool IsPlayable(RemoteEvent e) =>
@@ -196,19 +148,5 @@ public sealed class EspnClient(
         [JsonPropertyName("name")] public string? Name { get; set; }
         [JsonPropertyName("state")] public string? State { get; set; }
         [JsonPropertyName("completed")] public bool Completed { get; set; }
-    }
-}
-
-public static class EspnModule
-{
-    public static IServiceCollection AddEspn(this IServiceCollection services, IConfiguration configuration)
-    {
-        services.Configure<EspnOptions>(configuration.GetSection("Espn"));
-        services.AddHttpClient<IFootballFixtures, EspnClient>(c => c.Timeout = TimeSpan.FromSeconds(30))
-            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
-            {
-                AutomaticDecompression = DecompressionMethods.All,
-            });
-        return services;
     }
 }
