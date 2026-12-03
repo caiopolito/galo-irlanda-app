@@ -26,7 +26,7 @@ function Settings() {
 		<div className={styles.page}>
 			<PageHeader
 				title="Configurações"
-				subtitle="Foto da home, mensalidade e links que aparecem no site."
+				subtitle="Foto da home, kit de sócio e links que aparecem no site."
 			/>
 			{settings.isPending && <PageLoader />}
 			{settings.isError && <LoadError query={settings} />}
@@ -52,6 +52,8 @@ function SettingsForm({
 		whatsappUrl: settings.whatsappUrl ?? "",
 		instagramUrl: settings.instagramUrl ?? "",
 		contactEmail: settings.contactEmail ?? "",
+		kitContents: settings.kitContents ?? "",
+		kitDeliveryInfo: settings.kitDeliveryInfo ?? "",
 	});
 	const set = <K extends keyof typeof values>(
 		key: K,
@@ -73,6 +75,8 @@ function SettingsForm({
 						whatsappUrl: nullable(values.whatsappUrl),
 						instagramUrl: nullable(values.instagramUrl),
 						contactEmail: nullable(values.contactEmail),
+						kitContents: nullable(values.kitContents),
+						kitDeliveryInfo: nullable(values.kitDeliveryInfo),
 						version: settings.version,
 					},
 				}),
@@ -108,7 +112,7 @@ function SettingsForm({
 					<Field
 						label="Mensalidade (€)"
 						error={error?.field("membershipFeeCents")}
-						hint="Vazio mostra “€[valor]”."
+						hint="Só aparece na home quando o preço do Stripe não está disponível. Vazio mostra “€[valor]”."
 					>
 						{(id, invalid) => (
 							<input
@@ -117,6 +121,38 @@ function SettingsForm({
 								className={inputClass(invalid)}
 								value={values.fee}
 								onChange={(e) => set("fee", e.target.value)}
+							/>
+						)}
+					</Field>
+					<Field
+						label="O que vem no kit"
+						full
+						error={error?.field("kitContents")}
+						hint="Aparece nas tarifas de sócio. Ex.: caneca, adesivo e cachecol."
+					>
+						{(id, invalid) => (
+							<input
+								id={id}
+								maxLength={200}
+								className={inputClass(invalid)}
+								value={values.kitContents}
+								onChange={(e) => set("kitContents", e.target.value)}
+							/>
+						)}
+					</Field>
+					<Field
+						label="Como o kit chega"
+						full
+						error={error?.field("kitDeliveryInfo")}
+						hint="Como e quando é entregue. Sem ponto final."
+					>
+						{(id, invalid) => (
+							<input
+								id={id}
+								maxLength={200}
+								className={inputClass(invalid)}
+								value={values.kitDeliveryInfo}
+								onChange={(e) => set("kitDeliveryInfo", e.target.value)}
 							/>
 						)}
 					</Field>

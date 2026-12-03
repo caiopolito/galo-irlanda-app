@@ -39,15 +39,18 @@ export function Billing() {
 	});
 	const data = billing.data;
 	const membership = data?.membership;
+	const yearly = membership?.interval === "year";
+	const day = (iso: string) =>
+		new Date(iso).toLocaleDateString("pt-BR", { timeZone: "Europe/Dublin" });
 
 	return (
 		<section id="pagamentos" className={styles.panel}>
 			<div className={styles.sectionHead}>
-				<h2 className={styles.h2}>Mensalidade</h2>
+				<h2 className={styles.h2}>{yearly ? "Anuidade" : "Mensalidade"}</h2>
 				{data?.feeCents != null && (
 					<span className={styles.amount}>
 						{formatMoney(data.feeCents, data.currency)}
-						<small>/mês</small>
+						<small>{yearly ? "/ano" : "/mês"}</small>
 					</span>
 				)}
 			</div>
@@ -63,10 +66,19 @@ export function Billing() {
 					{membership.cancelAtPeriodEnd
 						? "Assinatura termina em "
 						: "Próxima cobrança em "}
-					{new Date(membership.currentPeriodEnd).toLocaleDateString("pt-BR", {
-						timeZone: "Europe/Dublin",
-					})}
+					{day(membership.currentPeriodEnd)}
 					{data?.cardLast4 && ` no cartão final ${data.cardLast4}`}.
+				</p>
+			)}
+			{membership?.interval && (
+				<p className={styles.text}>Tarifa {yearly ? "Anual" : "Mensal"}.</p>
+			)}
+			{data?.kit && (
+				<p className={styles.text}>
+					Kit de boas-vindas:{" "}
+					{data.kit.deliveredAt
+						? `entregue em ${day(data.kit.deliveredAt)}.`
+						: "pago, aguardando a entrega."}
 				</p>
 			)}
 			{data && data.invoices.length > 0 && (

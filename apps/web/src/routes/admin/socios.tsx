@@ -12,7 +12,7 @@ import { StatusPill, type StatusTone } from "#/components/ui/StatusPill";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { inputClass } from "#/features/admin/ui/Field";
-import { formatDateTime } from "#/features/admin/ui/labels";
+import { formatDate } from "#/features/admin/ui/labels";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { Pager } from "#/features/admin/ui/Pager";
 import { api, unwrap } from "#/lib/api";
@@ -105,14 +105,19 @@ function Members() {
 										<StatusPill tone={status.tone} size="sm">
 											{status.label}
 										</StatusPill>
+										{member.interval && (
+											<div className={styles.muted}>
+												{member.interval === "year" ? "Anual" : "Mensal"}
+											</div>
+										)}
 										{member.paidUntil && (
 											<div className={styles.muted}>
-												até {formatDateTime(member.paidUntil).split(" ")[0]}
+												até {formatDate(member.paidUntil)}
 											</div>
 										)}
 									</td>
 									<td className={styles.muted}>
-										{formatDateTime(member.joinedAt).split(" ")[0]}
+										{formatDate(member.joinedAt)}
 									</td>
 									<td>
 										<AdminButton

@@ -1,29 +1,37 @@
-import { useMutation } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { Skeleton } from "#/components/feedback/Skeleton";
 import { SiteFooter } from "#/components/layout/SiteFooter";
 import { SiteHeader } from "#/components/layout/SiteHeader";
-import { Clover } from "#/components/ui/Clover";
 import { HandNote } from "#/components/ui/HandNote";
 import { externalLinks } from "#/config/links";
-import { AdminButton } from "#/features/admin/ui/AdminButton";
-import admin from "#/features/admin/ui/admin.module.css";
-import { Field, inputClass, selectClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
-import styles from "#/features/member/signup.module.css";
-import { ApiError, api, unwrap } from "#/lib/api";
-import { formatMoney } from "#/lib/money";
-import { useLeaving } from "#/lib/use-leaving";
+import { Comparison } from "#/features/membership/components/Comparison";
+import { FareCards } from "#/features/membership/components/FareCards";
+import { Steps } from "#/features/membership/components/Steps";
+import styles from "#/features/membership/membership.module.css";
+import {
+	isPlanId,
+	money,
+	PLACEHOLDER,
+	PLAN_NAMES,
+	type PlanId,
+	period,
+	pickPlan,
+} from "#/features/membership/plans";
+import { usePlans } from "#/features/membership/usePlans";
+import { api, unwrap } from "#/lib/api";
 
 interface Search {
 	ref?: string;
-	cancelado?: boolean;
+	tarifa?: PlanId;
 }
 
 export const Route = createFileRoute("/seja-socio/")({
 	validateSearch: (search: Record<string, unknown>): Search => ({
 		...(typeof search.ref === "string" ? { ref: search.ref } : {}),
-		...(search.cancelado ? { cancelado: true } : {}),
+		...(isPlanId(search.tarifa) ? { tarifa: search.tarifa } : {}),
 	}),
 	loader: () => unwrap(api.GET("/api/public/landing")),
 	head: () => ({
@@ -31,171 +39,100 @@ export const Route = createFileRoute("/seja-socio/")({
 			{ title: "Seja sócio · Galo Irlanda" },
 			{
 				name: "description",
-				content: "Vire sócio da torcida de atleticanos na Irlanda.",
+				content:
+					"Vire sócio da torcida de atleticanos na Irlanda: escolha a tarifa mensal ou anual.",
 			},
 		],
 	}),
-	component: BecomeMember,
+	component: ChooseFare,
 });
 
-function BecomeMember() {
+function ChooseFare() {
 	const content = Route.useLoaderData();
-	const { ref, cancelado } = Route.useSearch();
-	const [values, setValues] = useState({
-		fullName: "",
-		email: "",
-		cityCode: "DUB",
-		phone: "",
-	});
-	const set = (key: keyof typeof values, value: string) =>
-		setValues((v) => ({ ...v, [key]: value }));
-
-	const [leaving, leaveTo] = useLeaving();
-	const checkout = useMutation({
-		mutationFn: () =>
-			unwrap(
-				api.POST("/api/public/membership/checkout", {
-					body: {
-						...values,
-						phone: values.phone || null,
-						referralCode: ref ?? null,
-					},
-				}),
-			),
-		onSuccess: ({ checkoutUrl }) => leaveTo(checkoutUrl),
-		meta: { inlineError: true },
-	});
-	const error = checkout.error instanceof ApiError ? checkout.error : null;
-	const fee = content.settings.membershipFeeCents;
-
-	const submit = (event: FormEvent) => {
-		event.preventDefault();
-		checkout.mutate();
-	};
+	const { ref, tarifa } = Route.useSearch();
+	const plans = usePlans();
+	const [wanted, setWanted] = useState(tarifa);
+	const data = plans.data;
+	const selected = data && pickPlan(data.plans, wanted);
 
 	return (
 		<>
 			<SiteHeader external={externalLinks(content.settings)} />
 			<main className={styles.page}>
+				<Steps current={1} />
 				<section className={styles.intro}>
-					<HandNote>vem com a gente</HandNote>
-					<h1 className={styles.title}>Seja sócio da Massa.</h1>
+					<HandNote>sem taxa de bagagem</HandNote>
+					<h1 className={styles.title}>Escolha sua tarifa.</h1>
 					<p className={styles.lead}>
-						Pagou, embarcou: a carteirinha chega na hora, com número de sócio e
-						QR code para mostrar no pub parceiro.
+						Toda tarifa embarca com carteirinha, desconto nos pubs parceiros e
+						voto na torcida. Escolha o jeito de pagar, mensal ou anual, e se
+						quer levar o kit de boas-vindas.
 					</p>
-					<ul className={styles.perks}>
-						{[
-							"Desconto nos pubs parceiros em dia de jogo",
-							"Lugar guardado em jogo lotado",
-							"Voto nas decisões da torcida",
-							"A carteirinha mais bonita da Irlanda",
-						].map((perk) => (
-							<li key={perk}>
-								<Clover
-									filled
-									size={16}
-									style={{ color: "var(--color-green)" }}
-								/>
-								{perk}
-							</li>
-						))}
-					</ul>
-					<span className={styles.price}>
-						{fee === null
-							? "€[valor]"
-							: formatMoney(fee, content.settings.membershipCurrency)}
-						<small>/mês · cancele quando quiser</small>
-					</span>
 				</section>
 
-				<form className={admin.card} onSubmit={submit}>
-					{cancelado && (
-						<Notice>
-							Pagamento cancelado. Seus dados não foram salvos; é só tentar de
-							novo.
-						</Notice>
-					)}
-					{ref && (
-						<Notice tone="success">
-							Você veio por indicação de um sócio. Bem-vindo!
-						</Notice>
-					)}
-					<Field label="Nome completo" error={error?.field("fullName")}>
-						{(id, invalid) => (
-							<input
-								id={id}
-								required
-								autoComplete="name"
-								className={inputClass(invalid)}
-								value={values.fullName}
-								onChange={(e) => set("fullName", e.target.value)}
-							/>
+				{plans.isPending && <Skeleton lines={6} />}
+				{plans.isError && <LoadError query={plans} />}
+				{data && selected && (
+					<>
+						{!data.checkoutAvailable && (
+							<Notice>
+								O pagamento ainda não está configurado. Fale com a diretoria.
+							</Notice>
 						)}
-					</Field>
-					<Field
-						label="E-mail"
-						error={error?.field("email")}
-						hint="É por ele que você entra na área do sócio."
-					>
-						{(id, invalid) => (
-							<input
-								id={id}
-								type="email"
-								required
-								autoComplete="email"
-								className={inputClass(invalid)}
-								value={values.email}
-								onChange={(e) => set("email", e.target.value)}
-							/>
-						)}
-					</Field>
-					<Field label="Cidade" error={error?.field("cityCode")}>
-						{(id, invalid) => (
-							<select
-								id={id}
-								className={selectClass(invalid)}
-								value={values.cityCode}
-								onChange={(e) => set("cityCode", e.target.value)}
+						<FareCards
+							plans={data.plans}
+							currency={data.currency}
+							selected={selected.plan}
+							onSelect={setWanted}
+							kitContents={data.kitContents}
+							kitDelivery={data.kitDeliveryInfo}
+						/>
+						<div className={styles.summary}>
+							<output className={styles.summaryText}>
+								<small>Sua tarifa</small>
+								<strong>
+									{PLAN_NAMES[selected.plan]} ·{" "}
+									{money(selected.recurringCents, data.currency)}
+									{period(selected)}
+								</strong>
+							</output>
+							<Link
+								to="/seja-socio/dados"
+								search={{ tarifa: selected.plan, ref }}
+								className={styles.continue}
 							>
-								{content.cities.map((city) => (
-									<option key={city.code} value={city.code.trim()}>
-										{city.name}
-									</option>
-								))}
-							</select>
-						)}
-					</Field>
-					<Field
-						label="WhatsApp (opcional)"
-						hint="Para a diretoria falar com você."
-					>
-						{(id) => (
-							<input
-								id={id}
-								type="tel"
-								autoComplete="tel"
-								className={inputClass(false)}
-								value={values.phone}
-								onChange={(e) => set("phone", e.target.value)}
-							/>
-						)}
-					</Field>
-					{error && !error.problem.errors && (
-						<Notice tone="error">{error.summary}</Notice>
-					)}
-					<AdminButton
-						type="submit"
-						variant="primary"
-						busy={checkout.isPending || leaving}
-						busyLabel="Abrindo o pagamento…"
-					>
-						Ir para o pagamento
-					</AdminButton>
-					<span className={admin.hint}>
-						Pagamento seguro pelo Stripe. A mensalidade renova todo mês.
-					</span>
-				</form>
+								Continuar <span className={styles.long}>para seus dados</span> →
+							</Link>
+						</div>
+						<Comparison plans={data.plans} currency={data.currency} />
+					</>
+				)}
+
+				<section className={styles.questions}>
+					<div className={styles.question}>
+						<h2>Posso cancelar?</h2>
+						<p>
+							Quando quiser, na área do sócio, pelo portal do Stripe. A
+							carteirinha vale até o fim do período pago.
+						</p>
+					</div>
+					<div className={styles.question}>
+						<h2>O que vem no kit?</h2>
+						<p>
+							{data?.kitContents ?? PLACEHOLDER.kitContents} —{" "}
+							{data?.kitDeliveryInfo ?? PLACEHOLDER.kitDelivery}. O kit é uma
+							adesão paga uma vez só, na Mensal ou na Anual; depois segue a
+							cobrança normal.
+						</p>
+					</div>
+					<div className={styles.question}>
+						<h2>O pagamento é seguro?</h2>
+						<p>
+							O cartão é digitado no Stripe. Os dados do cartão nunca passam
+							pelo site da torcida.
+						</p>
+					</div>
+				</section>
 			</main>
 			<SiteFooter external={externalLinks(content.settings)} />
 		</>

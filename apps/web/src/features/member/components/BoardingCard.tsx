@@ -111,6 +111,12 @@ export function BoardingCard() {
 							<dt>Válido até</dt>
 							<dd>{isActive ? valid : "Pendente"}</dd>
 						</div>
+						{card.data.interval && (
+							<div>
+								<dt>Tarifa</dt>
+								<dd>{card.data.interval === "year" ? "Anual" : "Mensal"}</dd>
+							</div>
+						)}
 					</dl>
 				</div>
 				<div className={styles.cardStub}>
