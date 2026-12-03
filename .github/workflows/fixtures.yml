@@ -1,5 +1,6 @@
-# Sincroniza os jogos do Atlético do TheSportsDB (ADR 0020). Uma vez por dia, de manhã (Dublin e Brasília),
-# para ficar longe do limite da API gratuita. A chamada leva alguns minutos (cerca de 60 pedidos espaçados).
+# Sincroniza os jogos do Atlético do TheSportsDB (ADR 0020, 0021). Uma vez por dia, de manhã (Dublin e Brasília),
+# para ficar longe do limite da API gratuita. O sync anda em lotes: cada chamada cuida de poucas rodadas
+# (a Cloudflare corta respostas acima de ~100 s) e devolve o próximo passo, até acabar.
 name: Fixtures
 
 on:
@@ -10,12 +11,18 @@ on:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
-      - name: POST /internal/fixtures/sync
+      - name: POST /internal/fixtures/sync (por lote)
         run: |
-          curl --fail-with-body --silent --show-error --max-time 900 \
-            -X POST https://api.galoirlanda.com/internal/fixtures/sync \
-            -H "X-Internal-Secret: $INTERNAL_SECRET"
+          step=0
+          while [ -n "$step" ]; do
+            body=$(curl --fail-with-body --silent --show-error --max-time 150 \
+              --retry 2 --retry-delay 20 --retry-all-errors \
+              -X POST "https://api.galoirlanda.com/internal/fixtures/sync?step=$step" \
+              -H "X-Internal-Secret: $INTERNAL_SECRET")
+            echo "$body"
+            step=$(echo "$body" | jq -r '.nextStep // empty')
+          done
         env:
           INTERNAL_SECRET: ${{ secrets.INTERNAL_SECRET }}
