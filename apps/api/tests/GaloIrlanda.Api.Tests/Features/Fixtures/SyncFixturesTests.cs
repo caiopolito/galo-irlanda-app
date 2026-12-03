@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using GaloIrlanda.Api.Common.Http;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Features.Fixtures;
-using GaloIrlanda.Api.Integrations.TheSportsDb;
+using GaloIrlanda.Api.Integrations.Espn;
 using GaloIrlanda.Api.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,8 +11,8 @@ namespace GaloIrlanda.Api.Tests.Features.Fixtures;
 
 public sealed class SyncFixturesTests(ApiFactory api) : IAsyncLifetime
 {
-    private const int SerieA = 4351;
-    private const int CopaDoBrasil = 4725;
+    private const string SerieA = "bra.1";
+    private const string CopaDoBrasil = "bra.copa_do_brazil";
     private static readonly DateTimeOffset Kickoff = new(2026, 11, 8, 0, 30, 0, TimeSpan.Zero);
     private CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -26,41 +26,21 @@ public sealed class SyncFixturesTests(ApiFactory api) : IAsyncLifetime
 
     private static RemoteFixture Match(
         string id, string opponent = "Bahia", DateTimeOffset? at = null, FixtureStatus status = FixtureStatus.Scheduled,
-        bool home = false, string round = "38") =>
-        new($"tsdb:{id}", at ?? Kickoff, opponent, home, round, status);
+        bool home = false, string? round = null) =>
+        new($"espn:{id}", at ?? Kickoff, opponent, home, round, status);
 
-    private async Task<HttpResponseMessage> PostSyncAsync(int step)
+    private async Task<HttpResponseMessage> PostSyncAsync()
     {
         var client = api.CreateClient();
         client.DefaultRequestHeaders.Add(InternalSecretFilter.HeaderName, "segredo-de-teste");
-        return await client.PostAsync($"/internal/fixtures/sync?step={step}", null, Ct);
+        return await client.PostAsync("/internal/fixtures/sync", null, Ct);
     }
 
-    private async Task<SyncFixtures.Response> SyncStepAsync(int step)
-    {
-        var response = await PostSyncAsync(step);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<SyncFixtures.Response>(Json.Options, Ct))!;
-    }
-
-    /// <summary>Faz o que o workflow faz: repete com <c>nextStep</c> até acabar e soma os resultados.</summary>
     private async Task<SyncFixtures.Response> SyncAsync()
     {
-        SyncFixtures.Response total = new(0, null, 0, 0, 0, 0, []);
-        for (int? step = 0; step is not null;)
-        {
-            var part = await SyncStepAsync(step.Value);
-            total = total with
-            {
-                Fetched = total.Fetched + part.Fetched,
-                Created = total.Created + part.Created,
-                Updated = total.Updated + part.Updated,
-                EventsUpdated = total.EventsUpdated + part.EventsUpdated,
-                FailedCompetitions = [.. total.FailedCompetitions.Union(part.FailedCompetitions)],
-            };
-            step = part.NextStep;
-        }
-        return total;
+        var response = await PostSyncAsync();
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<SyncFixtures.Response>(Json.Options, Ct))!;
     }
 
     private static void AssertCounts(
@@ -95,62 +75,64 @@ public sealed class SyncFixturesTests(ApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Each_step_syncs_one_small_batch_and_points_to_the_next_until_the_end()
-    {
-        var batches = FixtureCompetitions.Batches;
-
-        var first = await SyncStepAsync(0);
-        var last = await SyncStepAsync(batches.Count - 1);
-
-        Assert.All(batches, b => Assert.InRange(b.Rounds.Count, 1, FixtureCompetitions.RoundsPerBatch));
-        Assert.Equal(1, first.NextStep);
-        Assert.Null(last.NextStep);
-        Assert.Equal(FixtureCompetitions.RoundsPerBatch, api.Fixtures.Calls.Count(c => c.League == batches[0].Competition.LeagueId && batches[0].Rounds.Contains(c.Round)));
-        Assert.Equal(batches[0].Rounds.Count + batches[^1].Rounds.Count, api.Fixtures.Calls.Count);
-    }
-
-    [Fact]
-    public async Task Full_walk_asks_for_every_round_of_the_enabled_competitions_once()
+    public async Task Sync_asks_for_each_enabled_competition_once_including_the_mineiro()
     {
         await SyncAsync();
 
-        var expected = FixtureCompetitions.All.Where(c => c.Enabled).Sum(c => c.Rounds.Count);
-        Assert.Equal(expected, api.Fixtures.Calls.Count);
-        Assert.Equal(expected, api.Fixtures.Calls.Distinct().Count());
-    }
-
-    [Theory]
-    [InlineData(-1)]
-    [InlineData(999)]
-    public async Task Step_outside_the_batches_is_not_found(int step)
-    {
-        var response = await PostSyncAsync(step);
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(["bra.1", "bra.copa_do_brazil", "conmebol.sudamericana", "bra.camp.mineiro"], api.Fixtures.Calls);
+        Assert.DoesNotContain("conmebol.libertadores", api.Fixtures.Calls); // desligada
     }
 
     [Fact]
-    public async Task Sync_saves_fixtures_with_the_current_season_and_only_enabled_competitions()
+    public async Task Sync_saves_the_fixtures_of_every_enabled_competition()
     {
-        api.Fixtures.Set(SerieA, "38", Match("1"));
-        api.Fixtures.Set(CopaDoBrasil, "0", Match("2", "Grêmio", round: "0"));
+        api.Fixtures.Set(SerieA, Match("1"));
+        api.Fixtures.Set(CopaDoBrasil, Match("2", "Grêmio", round: "Semifinal"));
+        api.Fixtures.Set("bra.camp.mineiro", Match("3", "Cruzeiro", round: "Fase de classificação"));
 
         var result = await SyncAsync();
 
-        AssertCounts(result, 2, 2, 0, 0);
+        AssertCounts(result, 3, 3, 0, 0);
         await using var db = api.CreateDbContext();
         var saved = await db.Fixtures.OrderBy(f => f.ExternalId).ToListAsync(Ct);
-        Assert.Equal(["Brasileirão", "Copa do Brasil"], saved.Select(f => f.Competition));
+        Assert.Equal(["Brasileirão", "Copa do Brasil", "Campeonato Mineiro"], saved.Select(f => f.Competition));
         Assert.Equal("Bahia", saved[0].Opponent);
         Assert.Equal(Kickoff, saved[0].StartsAt);
-        Assert.All(api.Fixtures.Calls, c => Assert.Equal(2026, c.Season));
-        Assert.DoesNotContain(api.Fixtures.Calls, c => c.League == 4501); // Libertadores desligada
+        Assert.Equal("Semifinal", saved[1].Round);
+    }
+
+    [Fact]
+    public async Task Brasileirao_rounds_are_numbered_by_order_within_each_year()
+    {
+        api.Fixtures.Set(SerieA,
+            Match("3", at: new(2026, 5, 1, 22, 0, 0, TimeSpan.Zero)),
+            Match("1", at: new(2026, 1, 28, 22, 0, 0, TimeSpan.Zero)),
+            Match("2", at: new(2026, 2, 4, 22, 0, 0, TimeSpan.Zero)),
+            Match("4", at: new(2027, 1, 30, 22, 0, 0, TimeSpan.Zero)));
+
+        await SyncAsync();
+
+        await using var db = api.CreateDbContext();
+        var rounds = await db.Fixtures.OrderBy(f => f.StartsAt).Select(f => f.Round).ToListAsync(Ct);
+        Assert.Equal(["1", "2", "3", "1"], rounds);
+    }
+
+    [Fact]
+    public async Task Fixtures_months_ahead_are_kept()
+    {
+        var farAway = Kickoff.AddMonths(8);
+        api.Fixtures.Set("bra.camp.mineiro", Match("9", "Cruzeiro", at: farAway));
+
+        await SyncAsync();
+
+        await using var db = api.CreateDbContext();
+        Assert.Equal(farAway, (await db.Fixtures.SingleAsync(Ct)).StartsAt);
     }
 
     [Fact]
     public async Task Sync_twice_without_changes_does_not_duplicate_or_update()
     {
-        api.Fixtures.Set(SerieA, "38", Match("1"));
+        api.Fixtures.Set(SerieA, Match("1"));
         await SyncAsync();
 
         var second = await SyncAsync();
@@ -171,13 +153,13 @@ public sealed class SyncFixturesTests(ApiFactory api) : IAsyncLifetime
     [Fact]
     public async Task Rescheduled_fixture_moves_the_linked_event_and_keeps_its_status_and_title()
     {
-        api.Fixtures.Set(SerieA, "38", Match("1"));
+        api.Fixtures.Set(SerieA, Match("1"));
         await SyncAsync();
         Fixture fixture;
         await using (var db = api.CreateDbContext()) fixture = await db.Fixtures.SingleAsync(Ct);
         var ev = await SeedLinkedEventAsync(fixture, EventStatus.Confirmed);
         var later = Kickoff.AddHours(2);
-        api.Fixtures.Set(SerieA, "38", Match("1", at: later));
+        api.Fixtures.Set(SerieA, Match("1", at: later));
 
         var result = await SyncAsync();
 
@@ -193,18 +175,18 @@ public sealed class SyncFixturesTests(ApiFactory api) : IAsyncLifetime
     [Fact]
     public async Task Postponed_fixture_postpones_the_event_and_returning_to_the_calendar_reschedules_it()
     {
-        api.Fixtures.Set(SerieA, "38", Match("1"));
+        api.Fixtures.Set(SerieA, Match("1"));
         await SyncAsync();
         Fixture fixture;
         await using (var db = api.CreateDbContext()) fixture = await db.Fixtures.SingleAsync(Ct);
         var ev = await SeedLinkedEventAsync(fixture, EventStatus.Voting);
 
-        api.Fixtures.Set(SerieA, "38", Match("1", status: FixtureStatus.Postponed));
+        api.Fixtures.Set(SerieA, Match("1", status: FixtureStatus.Postponed));
         await SyncAsync();
         await using (var db = api.CreateDbContext())
             Assert.Equal(EventStatus.Postponed, (await db.Events.SingleAsync(e => e.Id == ev.Id, Ct)).Status);
 
-        api.Fixtures.Set(SerieA, "38", Match("1", at: Kickoff.AddDays(10)));
+        api.Fixtures.Set(SerieA, Match("1", at: Kickoff.AddDays(10)));
         await SyncAsync();
         await using (var db = api.CreateDbContext())
             Assert.Equal(EventStatus.Scheduled, (await db.Events.SingleAsync(e => e.Id == ev.Id, Ct)).Status);
@@ -213,13 +195,13 @@ public sealed class SyncFixturesTests(ApiFactory api) : IAsyncLifetime
     [Fact]
     public async Task Finished_fixture_does_not_touch_a_confirmed_event_status()
     {
-        api.Fixtures.Set(SerieA, "38", Match("1"));
+        api.Fixtures.Set(SerieA, Match("1"));
         await SyncAsync();
         Fixture fixture;
         await using (var db = api.CreateDbContext()) fixture = await db.Fixtures.SingleAsync(Ct);
         var ev = await SeedLinkedEventAsync(fixture, EventStatus.Confirmed);
 
-        api.Fixtures.Set(SerieA, "38", Match("1", status: FixtureStatus.Finished));
+        api.Fixtures.Set(SerieA, Match("1", status: FixtureStatus.Finished));
         await SyncAsync();
 
         await using var check = api.CreateDbContext();
@@ -229,7 +211,7 @@ public sealed class SyncFixturesTests(ApiFactory api) : IAsyncLifetime
     [Fact]
     public async Task Failing_competition_is_reported_and_the_others_are_still_saved()
     {
-        api.Fixtures.Set(CopaDoBrasil, "0", Match("2", "Grêmio", round: "0"));
+        api.Fixtures.Set(CopaDoBrasil, Match("2", "Grêmio", round: "Semifinal"));
         api.Fixtures.FailingLeagues.Add(SerieA);
 
         var result = await SyncAsync();

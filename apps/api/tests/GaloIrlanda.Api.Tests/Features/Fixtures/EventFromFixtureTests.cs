@@ -70,9 +70,9 @@ public sealed class EventFromFixtureTests(ApiFactory api) : IAsyncLifetime
     [Fact]
     public async Task List_shows_upcoming_fixtures_with_their_event_and_can_hide_the_taken_ones()
     {
-        var past = await SeedFixtureAsync("tsdb:1", "Santos", at: api.Clock.GetUtcNow().AddDays(-10));
-        var taken = await SeedFixtureAsync("tsdb:2", "Bahia", at: api.Clock.GetUtcNow().AddDays(2));
-        var free = await SeedFixtureAsync("tsdb:3", "Vasco", at: api.Clock.GetUtcNow().AddDays(9));
+        var past = await SeedFixtureAsync("espn:1", "Santos", at: api.Clock.GetUtcNow().AddDays(-10));
+        var taken = await SeedFixtureAsync("espn:2", "Bahia", at: api.Clock.GetUtcNow().AddDays(2));
+        var free = await SeedFixtureAsync("espn:3", "Vasco", at: api.Clock.GetUtcNow().AddDays(9));
         var ev = await CreatedEventAsync(await PostAsync(Create(taken.Id)));
         var editor = await api.CreateClientAsAsync(Roles.Editor);
 
@@ -92,7 +92,7 @@ public sealed class EventFromFixtureTests(ApiFactory api) : IAsyncLifetime
     [InlineData(true, "Vasco")]
     public async Task Creating_from_a_fixture_copies_the_match_and_puts_atletico_first(bool home, string opponent)
     {
-        var fixture = await SeedFixtureAsync("tsdb:1", opponent, home);
+        var fixture = await SeedFixtureAsync("espn:1", opponent, home);
 
         var ev = await CreatedEventAsync(await PostAsync(Create(fixture.Id)));
 
@@ -108,7 +108,7 @@ public sealed class EventFromFixtureTests(ApiFactory api) : IAsyncLifetime
     [Fact]
     public async Task Creating_from_a_postponed_fixture_starts_postponed()
     {
-        var fixture = await SeedFixtureAsync("tsdb:1", status: FixtureStatus.Postponed);
+        var fixture = await SeedFixtureAsync("espn:1", status: FixtureStatus.Postponed);
 
         var ev = await CreatedEventAsync(await PostAsync(Create(fixture.Id)));
 
@@ -118,7 +118,7 @@ public sealed class EventFromFixtureTests(ApiFactory api) : IAsyncLifetime
     [Fact]
     public async Task Creating_twice_from_the_same_fixture_or_from_a_missing_one_is_rejected()
     {
-        var fixture = await SeedFixtureAsync("tsdb:1");
+        var fixture = await SeedFixtureAsync("espn:1");
         await CreatedEventAsync(await PostAsync(Create(fixture.Id)));
 
         var twice = await PostAsync(Create(fixture.Id));
@@ -135,7 +135,7 @@ public sealed class EventFromFixtureTests(ApiFactory api) : IAsyncLifetime
     [Fact]
     public async Task Linked_event_keeps_editable_fields_but_rejects_changes_to_the_match()
     {
-        var fixture = await SeedFixtureAsync("tsdb:1");
+        var fixture = await SeedFixtureAsync("espn:1");
         var ev = await CreatedEventAsync(await PostAsync(Create(fixture.Id)));
         var editor = await api.CreateClientAsAsync(Roles.Editor);
 
@@ -155,7 +155,7 @@ public sealed class EventFromFixtureTests(ApiFactory api) : IAsyncLifetime
     [Fact]
     public async Task Unlinking_frees_the_match_fields_for_manual_editing_and_the_fixture_for_the_picker()
     {
-        var fixture = await SeedFixtureAsync("tsdb:1");
+        var fixture = await SeedFixtureAsync("espn:1");
         var ev = await CreatedEventAsync(await PostAsync(Create(fixture.Id)));
         var editor = await api.CreateClientAsAsync(Roles.Editor);
 
@@ -174,7 +174,7 @@ public sealed class EventFromFixtureTests(ApiFactory api) : IAsyncLifetime
     [Fact]
     public async Task Linking_an_existing_match_takes_the_fixture_data_and_keeps_the_title()
     {
-        var fixture = await SeedFixtureAsync("tsdb:1", "Bahia", at: Kickoff.AddDays(1));
+        var fixture = await SeedFixtureAsync("espn:1", "Bahia", at: Kickoff.AddDays(1));
         var ev = await api.SeedAsync(new Event
         {
             Slug = "jogo-digitado", Kind = EventKind.Match, Title = "Galo no pub", Opponent = "[Adversário]",
@@ -194,7 +194,7 @@ public sealed class EventFromFixtureTests(ApiFactory api) : IAsyncLifetime
     [Fact]
     public async Task Linking_rejects_meetups_taken_fixtures_and_stale_versions()
     {
-        var fixture = await SeedFixtureAsync("tsdb:1");
+        var fixture = await SeedFixtureAsync("espn:1");
         var taken = await CreatedEventAsync(await PostAsync(Create(fixture.Id)));
         var meetup = await api.SeedAsync(new Event
         {
@@ -206,7 +206,7 @@ public sealed class EventFromFixtureTests(ApiFactory api) : IAsyncLifetime
             Slug = "outro-jogo", Kind = EventKind.Match, Title = "Outro", Opponent = "X", StartsAt = Kickoff,
             CityCode = "DUB", VenueNote = "Pub",
         });
-        var free = await SeedFixtureAsync("tsdb:2", "Vasco");
+        var free = await SeedFixtureAsync("espn:2", "Vasco");
         var editor = await api.CreateClientAsAsync(Roles.Editor);
 
         var asMeetup = await editor.PutAsJsonAsync($"/api/admin/events/{meetup.Id}/fixture", new LinkEventFixture.Request(free.Id, meetup.Version), Json.Options, Ct);

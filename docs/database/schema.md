@@ -143,11 +143,11 @@ CREATE TABLE venues (
 -- ===== Calendário de jogos (ADR 0020): só o sync escreve, sem audit_log =====
 CREATE TABLE fixtures (
   id           uuid PRIMARY KEY,
-  external_id  varchar(40) NOT NULL UNIQUE,         -- 'tsdb:2398567' (prefixo = provedor)
+  external_id  varchar(40) NOT NULL UNIQUE,         -- 'espn:401841339' (prefixo = provedor)
   starts_at    timestamptz NOT NULL,
   opponent     varchar(80) NOT NULL,
   is_home      boolean NOT NULL,                    -- o Atlético é o mandante?
-  competition  varchar(80) NOT NULL,                -- 'Brasileirão', 'Copa do Brasil', 'Sul-Americana'
+  competition  varchar(80) NOT NULL,                -- 'Brasileirão', 'Copa do Brasil', 'Sul-Americana', 'Campeonato Mineiro'
   round        varchar(40),                         -- rodada/fase como a fonte escreve; não interpretada
   status       text NOT NULL DEFAULT 'scheduled'
                CHECK (status IN ('scheduled','postponed','cancelled','finished')),
