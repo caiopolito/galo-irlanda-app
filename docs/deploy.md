@@ -11,6 +11,7 @@ Decisão: [ADR 0018](adr/0018-deploy-producao.md). Um ambiente só (produção),
 | E-mail | Resend, domínio `galoirlanda.com` | — |
 | Mensalidade | Stripe (**live**) | webhook em https://api.galoirlanda.com/stripe/webhook |
 | Tarefas periódicas | GitHub Actions (`cron.yml`, a cada 15 min) | `POST /internal/cron/tick` |
+| Calendário de jogos | GitHub Actions (`fixtures.yml`, todo dia 07:30 UTC) | `POST /internal/fixtures/sync` |
 
 Configuração que não é segredo fica no [`apps/api/fly.toml`](../apps/api/fly.toml) (`[env]`). Segredos ficam em `apps/api/.env.production` (gitignorado), enviados ao Fly com `fly secrets set` (só as linhas `NOME=valor` preenchidas; ver passo 5).
 
@@ -88,4 +89,5 @@ Faça o merge da branch de trabalho na `main` (PR). O workflow **Deploy** roda o
 
 ## Depois
 - **Google Wallet**: ativo desde 2026-12-02 (`GoogleWallet__IssuerId`, `GoogleWallet__ServiceAccountEmail`, `GoogleWallet__PrivateKey` no Fly; `GoogleWallet__CallbackUrl` no `fly.toml`). Avisos de salvar/remover: depois do deploy, rodar uma vez `POST /internal/google-wallet/setup` (passo 6 de [`integracoes/google-wallet.md`](integracoes/google-wallet.md)).
+- **Calendário de jogos**: o workflow **Fixtures** usa o mesmo `INTERNAL_SECRET` do cron; não há segredo novo (a chave `123` do TheSportsDB é pública). Só precisa de `TheSportsDb__ApiKey` no Fly se um dia houver chave paga. Depois do primeiro deploy, rode o workflow à mão para carregar a temporada (leva alguns minutos). Detalhes: [`integracoes/thesportsdb.md`](integracoes/thesportsdb.md).
 - **Backup** do banco (ADR 0005: `pg_dump` diário para o R2) e **observabilidade** (ADR 0007: Sentry, uptime) ainda não estão configurados.

@@ -17,7 +17,7 @@ apps/api             .NET 10, Minimal APIs, Vertical Slice — Fly.io, Postgres 
 packages/api-client  client TypeScript (openapi-fetch) gerado do OpenAPI da API
 docs/                design, ADRs, arquitetura, schema, layouts
 compose.yaml         Postgres 17 local (galo/galo/galo, porta 5432)
-.github/workflows/   deploy.yml (push na main: testes → Fly → Cloudflare) e cron.yml (tick a cada 15 min)
+.github/workflows/   deploy.yml (push na main: testes → Fly → Cloudflare), cron.yml (tick a cada 15 min) e fixtures.yml (sync diário dos jogos)
 apps/api/Dockerfile, fly.toml, .env.production (gitignorado) — produção: ver docs/deploy.md
 ```
 
@@ -62,12 +62,12 @@ Common/        Auth (Roles, Policies, CurrentUser), Http (grupos de rota, CSRF, 
                Validation (ValidationFilter), Paging, Text (Slug), OpenApi
 Data/          AppDbContext, AuditingInterceptor, EnumText, DataSetup, Migrations/
 Domain/        entidades + IEntityTypeConfiguration no mesmo arquivo
-Integrations/  Email (Resend), Storage (R2 / Local), Stripe, GoogleWallet, Cloudflare (deploy hook)
+Integrations/  Email (Resend), Storage (R2 / Local), Stripe, GoogleWallet, Cloudflare (deploy hook), TheSportsDb
 Features/      uma pasta por recurso, um arquivo por caso de uso
 ```
 
 Features existentes: Auth, Events, Posts, Photos, Cities, Venues, Milestones, Settings, Users, History, Publishing,
-Landing, Membership (Stripe Checkout + webhook), MemberArea, Members, Polls, Benefits, Documents, Health, Seed.
+Landing, Fixtures, Membership (Stripe Checkout + webhook), MemberArea, Members, Polls, Benefits, Documents, Health, Seed.
 
 ### Anatomia de um slice (seguir sempre)
 
@@ -110,7 +110,7 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 4. **Erros**: regra de negócio → `TypedResults.ValidationProblem` com chave do campo em camelCase (o front lê `error.field("nome")`). Unicidade/versão → 409 global.
 5. **Tempo**: `DateTimeOffset` em UTC, sempre via `TimeProvider` injetado (nunca `DateTime.UtcNow`/`DateTimeOffset.UtcNow`). Converter entrada com `.ToUniversalTime()`.
 6. **Duplicar antes de abstrair**: 3ª repetição → extrair (pasta da feature se só ela usa; `Common/` se várias).
-7. **Interface só em fronteira de I/O** que teste troca (`IEmailSender`, `IDeployHook`, `IObjectStorage`, `IStripeGateway`, `IGoogleWalletApi`).
+7. **Interface só em fronteira de I/O** que teste troca (`IEmailSender`, `IDeployHook`, `IObjectStorage`, `IStripeGateway`, `IGoogleWalletApi`, `IFootballFixtures`).
 8. Compila com `TreatWarningsAsErrors` e `Nullable` — não deixar warnings.
 9. Versões de pacotes só em `Directory.Packages.props`. **Não usar**: MediatR, AutoMapper, FluentAssertions 8+, ImageSharp, Swashbuckle, Carter/FastEndpoints, Hangfire/Quartz, repositório genérico, Specification, ErrorOr/OneOf.
 
@@ -129,17 +129,18 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 - Espelham `Features/`. **Todo slice novo tem teste de integração**: caminho feliz, autorização (anônimo/papel errado) e validação.
 - Um Postgres via Testcontainers para a suíte toda (`[assembly: AssemblyFixture(typeof(ApiFactory))]`), testes em série.
 - Padrão de classe: `public sealed class XxxTests(ApiFactory api) : IAsyncLifetime`, com `await api.ResetAsync()` no `InitializeAsync`.
-- Helpers do `ApiFactory`: `CreateClientAsAsync(Roles.Editor | Roles.Admin | null)`, `CreateClientWithUserAsync`, `CreateMemberClientAsync(active)`, `CreateBrowserClient()` (cookies reais), `SeedAsync(entity)`, `CreateDbContext()`, `Clock` (`FakeTimeProvider`, começa em 2026-11-01 12:00 UTC), fakes `DeployHook`, `Email`, `Storage`, `Stripe`, `GoogleWallet` (registra os `PATCH` de passe; `Fail = true` simula o Google fora do ar). O Google Wallet já vem configurado com uma chave RSA de teste (`ApiFactory.GoogleWalletKey`).
+- Helpers do `ApiFactory`: `CreateClientAsAsync(Roles.Editor | Roles.Admin | null)`, `CreateClientWithUserAsync`, `CreateMemberClientAsync(active)`, `CreateBrowserClient()` (cookies reais), `SeedAsync(entity)`, `CreateDbContext()`, `Clock` (`FakeTimeProvider`, começa em 2026-11-01 12:00 UTC), fakes `DeployHook`, `Email`, `Storage`, `Stripe`, `GoogleWallet` (registra os `PATCH` de passe; `Fail = true` simula o Google fora do ar), `Fixtures` (diz o que cada rodada devolve; `FailingLeagues` simula a fonte fora do ar). O Google Wallet já vem configurado com uma chave RSA de teste (`ApiFactory.GoogleWalletKey`).
 - Serializar com `Json.Options`; usar `TestContext.Current.CancellationToken`. Nomes de teste em inglês com underscores.
 
 ### Integrações e config
 
-Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret|PriceId` (sem eles o checkout responde 503), `Cloudflare__DeployHookUrl`, `Internal__Secret`, `Admin__BootstrapEmail`, `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets set` (só linhas `NOME=valor` preenchidas, como argumentos; ver `docs/deploy.md`). Config não secreta de produção fica no `apps/api/fly.toml` (`[env]`). Nunca colocar segredo em `appsettings*.json`.
+Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret|PriceId` (sem eles o checkout responde 503), `Cloudflare__DeployHookUrl`, `Internal__Secret`, `Admin__BootstrapEmail`, `TheSportsDb__ApiKey|MinIntervalMs|MaxAttempts` (a chave padrão `123` é pública, não é segredo), `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets set` (só linhas `NOME=valor` preenchidas, como argumentos; ver `docs/deploy.md`). Config não secreta de produção fica no `apps/api/fly.toml` (`[env]`). Nunca colocar segredo em `appsettings*.json`.
 
 - **Auth**: link mágico + cookie de sessão com tabelas próprias (sem ASP.NET Identity — ADR 0014). Papéis: `admin`, `editor`, `socio`.
 - **Sócio**: "pagou, virou sócio" — `/seja-socio` → Stripe Checkout → webhook `POST /stripe/webhook` cria o sócio (Stripe é a fonte da verdade da mensalidade).
 - **Fotos**: upload pela API, processadas com SkiaSharp em variantes 480/1024/2048 `.webp`; consentimento obrigatório, sem biometria (ADR 0010/0016).
 - **Publicação**: mutações em conteúdo público enfileiram `site_rebuild_requests`; `SiteRebuilder` dispara o deploy hook da Cloudflare (intervalo mínimo de 2 min; o cron em `/internal` pega o resto).
+- **Calendário de jogos** (`docs/integracoes/thesportsdb.md`, ADR 0020): `POST /internal/fixtures/sync` (workflow `fixtures.yml`, 1×/dia) grava os jogos do Atlético em `fixtures`; `Event.FixtureId` liga o evento ao jogo e, enquanto ligado, horário/adversário/campeonato vêm do sync (somente leitura; `UnlinkEventFixture` solta). Criar evento a partir do jogo: `CreateEvent` com `FixtureId`, título `Atlético x Adversário`. A fonte limita 30 req/min: não aumentar o ritmo do adaptador.
 - **Carteirinha**: QR assinado, verificado em `/carteirinha/$token` (ADR 0011). PDF em `/api/socio/card.pdf`.
 - **Google Wallet** (`docs/integracoes/google-wallet.md`): passe genérico com o mesmo QR, link `GET /api/socio/card/google-wallet` (JWT RS256). Mudou algo que aparece no passe (nome, mensalidade, reemissão)? Chame `MemberWallet.SyncAsync(userId)` **depois** do `SaveChangesAsync` — ele nunca lança. O Google avisa quando o sócio salva/remove o passe em `POST /google-wallet/callback` (assinatura ECv2SigningOnly verificada em `GoogleWalletCallbackVerifier`) → `members.google_wallet_saved_at` (ADR 0019). Apple Wallet ainda pendente.
 
@@ -205,6 +206,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0017 | Google Wallet: passe genérico sincronizado (detalha o 0011) | Mesmo QR da carteirinha; link = JWT RS256 assinado pela API; `MemberWallet.SyncAsync` depois do `SaveChangesAsync` quando nome, mensalidade ou carteirinha mudam; falha do Google nunca derruba o fluxo; sem pacote nem tabela novos |
 | 0018 | Primeiro deploy: produção única em galoirlanda.com | Só produção; site `galoirlanda.com` (Worker), API `api.galoirlanda.com` (Fly, CNAME sem proxy), fotos `fotos.galoirlanda.com` (R2); deploy por GitHub Actions na `main`; migrations pelo `release_command` (bundle); cron no GitHub Actions; sem deploy hook (landing é SSR); Stripe live; Google Wallet desligado |
 | 0019 | Google Wallet: avisos de salvar/remover | Callback por classe (`GoogleWallet__CallbackUrl`, registrado com `POST /internal/google-wallet/setup`); assinatura verificada na API sem Tink; `members.google_wallet_saved_at`; o `PATCH` de sincronização não depende dele |
+| 0020 | Jogos do Atlético sincronizados do TheSportsDB | Tabela `fixtures` (espelho, só o sync escreve) + `events.fixture_id`; sync diário por `/internal/fixtures/sync`; `IFootballFixtures` com fake; respeitar 30 req/min e o `retry-after`; competições em `FixtureCompetitions` (Mineiro fora); entrada manual de jogo continua, mas depreciada |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 

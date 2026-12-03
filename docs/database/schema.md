@@ -12,6 +12,7 @@ users 1─N audit_log.actor       (ON DELETE SET NULL)
 
 cities (PK code 'DUB') 1─N venues
 cities 1─N events
+fixtures 1─1 events             (events.fixture_id opcional e único; fixtures é espelho da fonte, ADR 0020)
 venues 1─N events               (venue_id opcional + venue_note livre)
 post_categories 1─N posts
 photos ── capa de events, posts, cities; foto da home em site_settings
@@ -139,6 +140,22 @@ CREATE TABLE venues (
   UNIQUE (city_code, name)
 );
 
+-- ===== Calendário de jogos (ADR 0020): só o sync escreve, sem audit_log =====
+CREATE TABLE fixtures (
+  id           uuid PRIMARY KEY,
+  external_id  varchar(40) NOT NULL UNIQUE,         -- 'tsdb:2398567' (prefixo = provedor)
+  starts_at    timestamptz NOT NULL,
+  opponent     varchar(80) NOT NULL,
+  is_home      boolean NOT NULL,                    -- o Atlético é o mandante?
+  competition  varchar(80) NOT NULL,                -- 'Brasileirão', 'Copa do Brasil', 'Sul-Americana'
+  round        varchar(40),                         -- rodada/fase como a fonte escreve; não interpretada
+  status       text NOT NULL DEFAULT 'scheduled'
+               CHECK (status IN ('scheduled','postponed','cancelled','finished')),
+  synced_at    timestamptz NOT NULL,
+  created_at, updated_at
+);
+CREATE INDEX ix_fixtures_starts_at ON fixtures (starts_at);
+
 -- ===== Eventos =====
 CREATE TABLE events (
   id              uuid PRIMARY KEY,
@@ -154,6 +171,7 @@ CREATE TABLE events (
   home_trip       text,                             -- "como voltar pra casa"
   description_md  text,
   cover_photo_id  uuid REFERENCES photos(id) ON DELETE SET NULL,
+  fixture_id      uuid REFERENCES fixtures(id) ON DELETE SET NULL,  -- jogo do calendário (ADR 0020): horário, adversário e campeonato vêm dele
   status          text NOT NULL DEFAULT 'scheduled'
                   CHECK (status IN ('scheduled','voting','confirmed','postponed','cancelled')),
   is_published    boolean NOT NULL DEFAULT false,
@@ -164,6 +182,7 @@ CREATE TABLE events (
   CONSTRAINT ck_events_place CHECK (venue_id IS NOT NULL OR venue_note IS NOT NULL)
 );
 CREATE INDEX ix_events_board ON events (starts_at) WHERE is_published;
+CREATE UNIQUE INDEX ix_events_fixture_id ON events (fixture_id) WHERE fixture_id IS NOT NULL;
 
 ALTER TABLE photos ADD CONSTRAINT fk_photos_event FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE SET NULL;
 
