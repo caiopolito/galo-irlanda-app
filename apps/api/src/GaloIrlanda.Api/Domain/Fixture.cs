@@ -11,7 +11,7 @@ namespace GaloIrlanda.Api.Domain;
 public sealed class Fixture : ITimestamped
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
-    /// <summary>Id na fonte, prefixado pelo provedor: <c>tsdb:2398567</c>.</summary>
+    /// <summary>Id na fonte, prefixado pelo provedor: <c>espn:401841339</c>.</summary>
     public required string ExternalId { get; init; }
     public DateTimeOffset StartsAt { get; set; }
     public required string Opponent { get; set; }
