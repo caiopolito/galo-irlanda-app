@@ -11,7 +11,7 @@ public static class ListMembers
 {
     public sealed record Item(
         Guid UserId, int MemberNumber, string FullName, string Email, string CityCode, DateTimeOffset JoinedAt,
-        string Status, DateTimeOffset? PaidUntil, bool PhotoTagOptIn);
+        string Status, DateTimeOffset? PaidUntil, BillingInterval? Interval, bool PhotoTagOptIn);
 
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/", Handle).WithName(nameof(ListMembers)).WithSummary("Lista os sócios");
@@ -35,12 +35,13 @@ public static class ListMembers
             {
                 m.UserId, m.MemberNumber, m.FullName, m.User.Email, m.CityCode, m.JoinedAt, m.PhotoTagOptIn,
                 Subscription = db.Subscriptions.Where(s => s.UserId == m.UserId).OrderByDescending(s => s.CreatedAt)
-                    .Select(s => new { s.Status, s.CurrentPeriodEnd }).FirstOrDefault(),
+                    .Select(s => new { s.Status, s.CurrentPeriodEnd, s.BillingInterval }).FirstOrDefault(),
             })
             .ToPagedAsync(page, ct);
 
         var items = result.Items.Select(m => new Item(m.UserId, m.MemberNumber, m.FullName, m.Email, m.CityCode.Trim(),
-            m.JoinedAt, m.Subscription?.Status ?? "none", m.Subscription?.CurrentPeriodEnd, m.PhotoTagOptIn)).ToList();
+            m.JoinedAt, m.Subscription?.Status ?? "none", m.Subscription?.CurrentPeriodEnd, m.Subscription?.BillingInterval,
+            m.PhotoTagOptIn)).ToList();
         return TypedResults.Ok(new PagedResponse<Item>(items, result.Page, result.PageSize, result.Total));
     }
 }

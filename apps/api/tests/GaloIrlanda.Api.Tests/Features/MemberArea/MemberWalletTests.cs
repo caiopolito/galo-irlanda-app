@@ -42,6 +42,7 @@ public sealed class MemberWalletTests(ApiFactory api) : IAsyncLifetime
         Assert.Equal("Maria da Silva", (string?)pass["header"]!["defaultValue"]!["value"]);
         Assert.Equal("ACTIVE", (string?)pass["state"]);
         Assert.Equal("Em dia", ModuleBody(pass, "mensalidade"));
+        Assert.Equal("Mensal", ModuleBody(pass, "tarifa"));
         Assert.True(await IsValidCardAsync((string)pass["barcode"]!["value"]!));
     }
 

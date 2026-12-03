@@ -1,9 +1,31 @@
+using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Integrations.Stripe;
 
 namespace GaloIrlanda.Api.Tests.Support;
 
 public sealed class FakeStripeGateway : IStripeGateway
 {
+    public const string Monthly = "price_teste";
+    public const string Yearly = "price_anual";
+    public const string KitMonthly = "price_kit_mensal";
+    public const string KitYearly = "price_kit_anual";
+
+    private static Dictionary<string, StripePrice> DefaultPrices() => new()
+    {
+        [Monthly] = new(500, "eur", IsRecurring: true, BillingInterval.Month, IsActive: true),
+        [Yearly] = new(5400, "eur", IsRecurring: true, BillingInterval.Year, IsActive: true),
+        [KitMonthly] = new(2000, "eur", IsRecurring: false, Interval: null, IsActive: true),
+        [KitYearly] = new(1600, "eur", IsRecurring: false, Interval: null, IsActive: true),
+    };
+
+    /// <summary>Preços "do painel do Stripe"; um id ausente falha como o Stripe fora do ar.</summary>
+    public Dictionary<string, StripePrice> Prices { get; private set; } = DefaultPrices();
+
+    public Task<StripePrice> GetPriceAsync(string priceId, CancellationToken ct) =>
+        Prices.TryGetValue(priceId, out var price)
+            ? Task.FromResult(price)
+            : Task.FromException<StripePrice>(new HttpRequestException("Stripe fora do ar"));
+
     public List<CheckoutRequest> Checkouts { get; } = [];
     public Dictionary<string, SubscriptionState> Subscriptions { get; } = [];
 
@@ -30,5 +52,6 @@ public sealed class FakeStripeGateway : IStripeGateway
         Checkouts.Clear();
         Subscriptions.Clear();
         Billing = new("4242", []);
+        Prices = DefaultPrices();
     }
 }

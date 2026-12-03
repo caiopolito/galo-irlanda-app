@@ -12,7 +12,7 @@ public static class UpdateSiteSettings
 {
     public sealed record Request(
         Guid? HeroPhotoId, int? MembershipFeeCents, string? WhatsappUrl, string? InstagramUrl, string? ContactEmail,
-        uint Version);
+        uint Version, string? KitContents = null, string? KitDeliveryInfo = null);
 
     public sealed record Response(uint Version);
 
@@ -23,6 +23,8 @@ public static class UpdateSiteSettings
             RuleFor(x => x.MembershipFeeCents).GreaterThanOrEqualTo(0);
             RuleFor(x => x.WhatsappUrl).Must(BeHttps).WithMessage("Use um link https://.");
             RuleFor(x => x.InstagramUrl).Must(BeHttps).WithMessage("Use um link https://.");
+            RuleFor(x => x.KitContents).MaximumLength(200);
+            RuleFor(x => x.KitDeliveryInfo).MaximumLength(200);
             RuleFor(x => x.ContactEmail).EmailAddress().When(x => x.ContactEmail is not null);
         }
 
@@ -47,6 +49,8 @@ public static class UpdateSiteSettings
         settings.WhatsappUrl = request.WhatsappUrl;
         settings.InstagramUrl = request.InstagramUrl;
         settings.ContactEmail = request.ContactEmail;
+        settings.KitContents = string.IsNullOrWhiteSpace(request.KitContents) ? null : request.KitContents.Trim();
+        settings.KitDeliveryInfo = string.IsNullOrWhiteSpace(request.KitDeliveryInfo) ? null : request.KitDeliveryInfo.Trim();
         settings.UpdatedBy = currentUser.Id;
         await db.SaveChangesAsync(ct);
 

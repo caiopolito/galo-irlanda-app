@@ -1,5 +1,6 @@
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
+using GaloIrlanda.Api.Features.Membership;
 using GaloIrlanda.Api.Integrations.Storage;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -51,7 +52,7 @@ public static class GetLanding
         group.MapGet("/landing", Handle).WithName(nameof(GetLanding)).WithSummary("Conteúdo da página inicial");
 
     private static async Task<Ok<Response>> Handle(
-        AppDbContext db, IObjectStorage storage, TimeProvider clock, CancellationToken ct)
+        AppDbContext db, IObjectStorage storage, PlanCatalog plans, TimeProvider clock, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
         var since = now - InProgressWindow;
@@ -108,6 +109,9 @@ public static class GetLanding
             .ToListAsync(ct);
 
         var settings = await db.SiteSettings.SingleAsync(ct);
+        // A mensalidade que vale é a do Stripe; o campo das configurações só cobre quando ele não responde.
+        var catalog = await plans.GetAsync(ct);
+        var monthly = catalog?.Find(MembershipPlan.Monthly);
 
         var wall = publicPhotos
             .Where(p => p.WallFeatured)
@@ -125,7 +129,9 @@ public static class GetLanding
             News: news.Select(n => new NewsItem(n.Slug, n.Category, n.PublishedAt, n.Title, Photo(n.CoverPhotoId))).ToList(),
             WallPhotos: wall,
             Milestones: milestones,
-            Settings: new SiteLinks(settings.MembershipFeeCents, settings.MembershipCurrency, settings.WhatsappUrl,
-                settings.InstagramUrl, settings.ContactEmail)));
+            Settings: new SiteLinks(
+                monthly is null ? settings.MembershipFeeCents : (int)monthly.RecurringCents,
+                monthly is null ? settings.MembershipCurrency : catalog!.Currency,
+                settings.WhatsappUrl, settings.InstagramUrl, settings.ContactEmail)));
     }
 }

@@ -23,6 +23,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<SiteRebuildRequest> SiteRebuildRequests => Set<SiteRebuildRequest>();
     public DbSet<Member> Members => Set<Member>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
+    public DbSet<KitOrder> KitOrders => Set<KitOrder>();
     public DbSet<StripeEvent> StripeEvents => Set<StripeEvent>();
     public DbSet<EventRsvp> EventRsvps => Set<EventRsvp>();
     public DbSet<Document> Documents => Set<Document>();

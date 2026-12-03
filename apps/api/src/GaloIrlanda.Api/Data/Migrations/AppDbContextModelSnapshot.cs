@@ -559,6 +559,79 @@ namespace GaloIrlanda.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GaloIrlanda.Api.Domain.KitOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<Guid?>("DeliveredBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("delivered_by");
+
+                    b.Property<DateTimeOffset>("PurchasedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("purchased_at");
+
+                    b.Property<string>("StripeCheckoutSessionId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("stripe_checkout_session_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kit_orders");
+
+                    b.HasIndex("CreatedBy")
+                        .HasDatabaseName("ix_kit_orders_created_by");
+
+                    b.HasIndex("DeliveredBy")
+                        .HasDatabaseName("ix_kit_orders_delivered_by");
+
+                    b.HasIndex("StripeCheckoutSessionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_kit_orders_stripe_checkout_session_id");
+
+                    b.HasIndex("UpdatedBy")
+                        .HasDatabaseName("ix_kit_orders_updated_by");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_kit_orders_user_id");
+
+                    b.ToTable("kit_orders", (string)null);
+                });
+
             modelBuilder.Entity("GaloIrlanda.Api.Domain.LoginToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1355,6 +1428,16 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("instagram_url");
 
+                    b.Property<string>("KitContents")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("kit_contents");
+
+                    b.Property<string>("KitDeliveryInfo")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("kit_delivery_info");
+
                     b.Property<string>("MembershipCurrency")
                         .IsRequired()
                         .HasColumnType("char(3)")
@@ -1442,6 +1525,12 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("BillingInterval")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("billing_interval");
+
                     b.Property<bool>("CancelAtPeriodEnd")
                         .HasColumnType("boolean")
                         .HasColumnName("cancel_at_period_end");
@@ -1495,7 +1584,10 @@ namespace GaloIrlanda.Api.Data.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_subscriptions_user_id");
 
-                    b.ToTable("subscriptions", (string)null);
+                    b.ToTable("subscriptions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_subscriptions_billing_interval", "billing_interval IN ('month', 'year')");
+                        });
                 });
 
             modelBuilder.Entity("GaloIrlanda.Api.Domain.User", b =>
@@ -1835,6 +1927,34 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_event_rsvps_users_user_id");
+                });
+
+            modelBuilder.Entity("GaloIrlanda.Api.Domain.KitOrder", b =>
+                {
+                    b.HasOne("GaloIrlanda.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_kit_orders_users_created_by");
+
+                    b.HasOne("GaloIrlanda.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("DeliveredBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_kit_orders_users_delivered_by");
+
+                    b.HasOne("GaloIrlanda.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_kit_orders_users_updated_by");
+
+                    b.HasOne("GaloIrlanda.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_kit_orders_users_user_id");
                 });
 
             modelBuilder.Entity("GaloIrlanda.Api.Domain.LoginToken", b =>
