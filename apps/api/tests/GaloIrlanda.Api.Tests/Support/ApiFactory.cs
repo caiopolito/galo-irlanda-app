@@ -7,7 +7,6 @@ using GaloIrlanda.Api.Integrations.Email;
 using GaloIrlanda.Api.Integrations.GoogleWallet;
 using GaloIrlanda.Api.Integrations.Storage;
 using GaloIrlanda.Api.Integrations.Stripe;
-using GaloIrlanda.Api.Integrations.Espn;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
@@ -40,7 +39,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public InMemoryObjectStorage Storage { get; } = new();
     public FakeStripeGateway Stripe { get; } = new();
     public FakeGoogleWalletApi GoogleWallet { get; } = new();
-    public FakeFootballFixtures Fixtures { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -73,7 +71,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Storage.Objects.Clear();
         Stripe.Reset();
         GoogleWallet.Reset();
-        Fixtures.Reset();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -98,7 +95,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IObjectStorage>(Storage);
             services.AddSingleton<IStripeGateway>(Stripe);
             services.AddSingleton<IGoogleWalletApi>(GoogleWallet);
-            services.AddSingleton<IFootballFixtures>(Fixtures);
             services.AddSingleton<IGoogleWalletKeySource, FakeGoogleWalletKeySource>();
             // O relógio falso começa em 01/11/2026 e o cookie de sessão vence em 30 dias pelo relógio do handler,
             // mas o HttpClient dos testes descarta cookies vencidos pela data real: sem isto, os testes de login

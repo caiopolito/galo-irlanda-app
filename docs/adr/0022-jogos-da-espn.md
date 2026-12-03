@@ -1,6 +1,6 @@
 # 0022. Jogos do Atlético vindos da ESPN
 
-- Status: Aceito
+- Status: Aceito (quem busca foi alterado pelo 0023)
 - Data: 2026-12-03
 
 ## Contexto

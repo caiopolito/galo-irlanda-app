@@ -8,38 +8,44 @@ using Microsoft.EntityFrameworkCore;
 namespace GaloIrlanda.Api.Features.Fixtures;
 
 /// <summary>
-/// Chamado uma vez por dia pelo GitHub Actions: busca os jogos do Atlético na fonte, grava em <c>fixtures</c> e
-/// repassa horário, adversário e adiamentos aos eventos vinculados (ADR 0020, 0022). São poucas chamadas (duas por
-/// competição), então tudo cabe numa requisição só.
+/// Chamado uma vez por dia pelo GitHub Actions, que busca o calendário na ESPN (ela bloqueia o IP do Fly.io) e
+/// entrega o JSON aqui (ADR 0022, 0023). Grava os jogos do Atlético em <c>fixtures</c> e repassa horário,
+/// adversário e adiamentos aos eventos vinculados (ADR 0020). Competição que não veio no corpo conta como falha.
 /// </summary>
 public static class SyncFixtures
 {
-    public sealed record Response(
-        int Fetched, int Created, int Updated, int EventsUpdated, string[] FailedCompetitions);
+    /// <summary>As respostas da ESPN de uma competição, na ordem de <see cref="EspnSchedule.Urls"/>.</summary>
+    public sealed record CompetitionPayload(string Slug, JsonElement[] Schedules);
+
+    public sealed record Request(List<CompetitionPayload>? Competitions);
+
+    public sealed record Response(int Fetched, int Created, int Updated, int EventsUpdated, string[] FailedCompetitions);
 
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/fixtures/sync", Handle).WithName(nameof(SyncFixtures));
 
     private static async Task<Ok<Response>> Handle(
-        IFootballFixtures source, AppDbContext db, TimeProvider clock, ILoggerFactory loggers, CancellationToken ct)
+        Request request, AppDbContext db, TimeProvider clock, ILoggerFactory loggers, CancellationToken ct)
     {
         var log = loggers.CreateLogger("Fixtures.Sync");
         var now = clock.GetUtcNow();
         int fetched = 0, created = 0, updated = 0, eventsUpdated = 0;
         var failed = new List<string>();
+        var sent = (request.Competitions ?? []).GroupBy(c => c.Slug).ToDictionary(g => g.Key, g => g.Last());
 
         foreach (var competition in FixtureCompetitions.All.Where(c => c.Enabled))
         {
             IReadOnlyList<RemoteFixture> remote;
             try
             {
-                remote = await source.GetCompetitionAsync(competition.Slug, ct);
+                if (!sent.TryGetValue(competition.Slug, out var payload))
+                    throw new InvalidOperationException("O workflow não trouxe esta competição.");
+                remote = EspnSchedule.Parse(payload.Schedules);
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException
-                                           && !ct.IsCancellationRequested)
+            catch (Exception ex) when (ex is InvalidOperationException or JsonException)
             {
                 // Uma competição fora do ar não impede as outras; o sync de amanhã tenta de novo.
-                log.LogWarning(ex, "Falha ao buscar {Competition} na ESPN.", competition.Name);
+                log.LogWarning(ex, "Sem calendário de {Competition}.", competition.Name);
                 failed.Add(competition.Name);
                 continue;
             }

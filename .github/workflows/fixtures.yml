@@ -1,5 +1,6 @@
-# Sincroniza os jogos do Atlético da ESPN (ADR 0020, 0022). Uma vez por dia, de manhã (Dublin e Brasília): são
-# poucas chamadas à fonte, então tudo cabe numa requisição só à API.
+# Sincroniza os jogos do Atlético da ESPN (ADR 0020, 0022, 0023). Uma vez por dia, de manhã (Dublin e Brasília).
+# O workflow é quem fala com a ESPN: ela responde 403 a IPs do Fly.io, mas não aos do GitHub Actions. A API diz o
+# que buscar (/sources) e recebe o JSON para gravar (/sync). O job falha se alguma competição ficar de fora.
 name: Fixtures
 
 on:
@@ -12,11 +13,44 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: POST /internal/fixtures/sync
+      - name: Buscar na ESPN e gravar via POST /internal/fixtures/sync
         run: |
-          curl --fail-with-body --silent --show-error --max-time 120 \
-            --retry 2 --retry-delay 20 --retry-all-errors \
-            -X POST https://api.galoirlanda.com/internal/fixtures/sync \
-            -H "X-Internal-Secret: $INTERNAL_SECRET"
+          set -euo pipefail
+          work=$(mktemp -d)
+          api=(--fail-with-body --silent --show-error --max-time 120 --retry 2 --retry-delay 20 --retry-all-errors
+               -H "X-Internal-Secret: $INTERNAL_SECRET")
+
+          curl "${api[@]}" -o "$work/sources.json" "$API_URL/internal/fixtures/sources"
+
+          : > "$work/competitions.ndjson"
+          jq -c '.competitions[]' "$work/sources.json" | while read -r competition; do
+            slug=$(jq -r '.slug' <<<"$competition")
+            files=()
+            n=0
+            while read -r url; do
+              n=$((n + 1))
+              file="$work/$slug-$n.json"
+              if curl --fail --silent --show-error --compressed --max-time 30 \
+                   --retry 2 --retry-delay 5 --retry-all-errors -o "$file" "$url"; then
+                files+=("$file")
+              else
+                echo "::warning::ESPN falhou em $url"
+                files=()
+                break
+              fi
+              sleep 1
+            done < <(jq -r '.urls[]' <<<"$competition")
+            # Competição que falhou fica de fora do corpo; a API a lista em failedCompetitions.
+            if [ "${#files[@]}" -gt 0 ]; then
+              jq -c -n --arg slug "$slug" '{slug: $slug, schedules: [inputs]}' "${files[@]}" >> "$work/competitions.ndjson"
+            fi
+          done
+          jq -s '{competitions: .}' "$work/competitions.ndjson" > "$work/body.json"
+
+          response=$(curl "${api[@]}" -X POST -H "Content-Type: application/json" \
+            --data-binary @"$work/body.json" "$API_URL/internal/fixtures/sync")
+          echo "$response"
+          test "$(jq '.failedCompetitions | length' <<<"$response")" -eq 0
         env:
+          API_URL: https://api.galoirlanda.com
           INTERNAL_SECRET: ${{ secrets.INTERNAL_SECRET }}
