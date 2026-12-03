@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Notice } from "#/features/admin/ui/Notice";
+import { LoadError } from "#/components/feedback/LoadError";
+import { PageLoader } from "#/components/feedback/PageLoader";
 import { Billing } from "#/features/member/components/Billing";
 import { BoardingCard } from "#/features/member/components/BoardingCard";
 import {
@@ -19,13 +20,18 @@ export const Route = createFileRoute("/socio/")({ component: MemberDashboard });
 function MemberDashboard() {
 	const me = useMemberProfile();
 
-	if (me.isPending) return <main className={styles.main}>Carregando…</main>;
+	if (me.isPending)
+		return (
+			<main className={styles.main}>
+				<PageLoader />
+			</main>
+		);
 	if (me.isError) {
 		return (
 			<main className={styles.main}>
-				<Notice tone="error">
+				<LoadError query={me}>
 					Não encontramos sua ficha de sócio. Fale com a diretoria.
-				</Notice>
+				</LoadError>
 			</main>
 		);
 	}

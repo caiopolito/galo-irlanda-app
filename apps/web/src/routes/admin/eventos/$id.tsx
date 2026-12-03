@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { PageLoader } from "#/components/feedback/PageLoader";
 import {
 	EventForm,
 	eventToForm,
@@ -10,7 +11,6 @@ import { FixtureLinkCard } from "#/features/admin/events/FixtureLinkCard";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
-import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { api, unwrap } from "#/lib/api";
 
@@ -23,7 +23,6 @@ function EditEvent() {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const me = useMe();
-	const [saved, setSaved] = useState(false);
 
 	const event = useQuery({
 		queryKey: ["events", "detail", id],
@@ -40,10 +39,8 @@ function EditEvent() {
 					body: { ...formToRequest(values), version: event.data?.version ?? 0 },
 				}),
 			),
-		onSuccess: async () => {
-			setSaved(true);
-			await refresh();
-		},
+		onSuccess: refresh,
+		meta: { success: "Alterações salvas." },
 	});
 	const setPublished = useMutation({
 		mutationFn: (publish: boolean) =>
@@ -57,6 +54,10 @@ function EditEvent() {
 						}),
 			),
 		onSuccess: refresh,
+		meta: {
+			success: (_, publish) =>
+				publish ? "Evento publicado no site." : "Evento fora do site.",
+		},
 	});
 	const remove = useMutation({
 		mutationFn: () =>
@@ -67,11 +68,12 @@ function EditEvent() {
 			await refresh();
 			await navigate({ to: "/admin/eventos" });
 		},
+		meta: { success: "Evento excluído." },
 	});
 
-	if (event.isPending) return <p>Carregando…</p>;
+	if (event.isPending) return <PageLoader />;
 	if (event.isError)
-		return <Notice tone="error">Evento não encontrado.</Notice>;
+		return <LoadError query={event}>Evento não encontrado.</LoadError>;
 
 	const isAdmin = me.data?.roles.includes("admin");
 	const published = event.data.isPublished;
@@ -88,6 +90,7 @@ function EditEvent() {
 						<AdminButton
 							variant={published ? "secondary" : "primary"}
 							busy={setPublished.isPending}
+							busyLabel={published ? "Tirando…" : "Publicando…"}
 							onClick={() => setPublished.mutate(!published)}
 						>
 							{published ? "Tirar do site" : "Publicar no site"}
@@ -96,6 +99,7 @@ function EditEvent() {
 							<AdminButton
 								variant="danger"
 								busy={remove.isPending}
+								busyLabel="Excluindo…"
 								onClick={() =>
 									confirm("Excluir este evento de vez?") && remove.mutate()
 								}
@@ -106,9 +110,6 @@ function EditEvent() {
 					</>
 				}
 			/>
-			{saved && !update.isPending && !update.isError && (
-				<Notice tone="success">Alterações salvas.</Notice>
-			)}
 			{event.data.kind === "match" && (
 				<FixtureLinkCard
 					eventId={id}

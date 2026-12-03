@@ -2,6 +2,8 @@ import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { Skeleton } from "#/components/feedback/Skeleton";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
@@ -26,6 +28,8 @@ function Milestones() {
 				title="Marcos"
 				subtitle="A seção “Escalas”. Publique só fatos conferidos em fonte oficial."
 			/>
+			{milestones.isPending && <Skeleton />}
+			{milestones.isError && <LoadError query={milestones} />}
 			{milestones.data?.map((milestone) => (
 				<MilestoneRow
 					key={`${milestone.id}-${milestone.version}`}
@@ -74,6 +78,7 @@ function MilestoneRow({
 			if (!milestone) setValues({ year: "", text: "", isPublished: false });
 			await refresh();
 		},
+		meta: { success: "Marco salvo." },
 	});
 	const remove = useMutation({
 		mutationFn: () =>
@@ -83,6 +88,7 @@ function MilestoneRow({
 				}),
 			),
 		onSuccess: refresh,
+		meta: { success: "Marco excluído." },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -141,6 +147,7 @@ function MilestoneRow({
 					type="submit"
 					variant={milestone ? "secondary" : "primary"}
 					busy={save.isPending}
+					busyLabel="Salvando…"
 				>
 					{milestone ? "Salvar" : "Adicionar"}
 				</AdminButton>
@@ -148,6 +155,7 @@ function MilestoneRow({
 					<AdminButton
 						variant="danger"
 						busy={remove.isPending}
+						busyLabel="Excluindo…"
 						onClick={() => confirm("Excluir este marco?") && remove.mutate()}
 					>
 						Excluir

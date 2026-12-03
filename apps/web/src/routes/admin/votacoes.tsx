@@ -2,6 +2,8 @@ import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { Skeleton } from "#/components/feedback/Skeleton";
 import { StatusPill } from "#/components/ui/StatusPill";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
@@ -37,6 +39,8 @@ function Polls() {
 			/>
 			<div className={styles.split}>
 				<div className={styles.page}>
+					{polls.isPending && <Skeleton lines={4} />}
+					{polls.isError && <LoadError query={polls} />}
 					{polls.data?.length === 0 && (
 						<p className={styles.empty}>Nenhuma votação ainda.</p>
 					)}
@@ -152,6 +156,7 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 			await refresh();
 			onDone();
 		},
+		meta: { success: "Votação salva." },
 	});
 	const remove = useMutation({
 		mutationFn: () =>
@@ -164,6 +169,7 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 			await refresh();
 			onDone();
 		},
+		meta: { success: "Votação excluída." },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -274,13 +280,19 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 				Publicada para os sócios
 			</label>
 			<div className={styles.actions}>
-				<AdminButton type="submit" variant="primary" busy={save.isPending}>
+				<AdminButton
+					type="submit"
+					variant="primary"
+					busy={save.isPending}
+					busyLabel="Salvando…"
+				>
 					Salvar votação
 				</AdminButton>
 				{poll && me.data?.roles.includes("admin") && (
 					<AdminButton
 						variant="danger"
 						busy={remove.isPending}
+						busyLabel="Excluindo…"
 						onClick={() =>
 							confirm("Excluir a votação e todos os votos?") && remove.mutate()
 						}

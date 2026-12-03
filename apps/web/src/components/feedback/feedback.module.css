@@ -1,0 +1,208 @@
+/* Retorno de ações e carregamento: docs/DESIGN.md → "Retorno de ações". */
+
+.spinner {
+	display: inline-block;
+	flex: none;
+	width: 1.1em;
+	height: 1.1em;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+.busy {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.busyCover {
+	position: relative;
+	display: inline-flex;
+}
+
+.busyHidden {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	opacity: 0;
+}
+
+.busyCenter {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* Faixa de carregamento no topo */
+.progress {
+	position: fixed;
+	z-index: 60;
+	top: 0;
+	right: 0;
+	left: 0;
+	height: 3px;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.progress::before {
+	position: absolute;
+	inset: 0;
+	background: var(--color-amber);
+	content: "";
+	animation: slide 1.2s ease-in-out infinite;
+}
+
+@keyframes slide {
+	0% {
+		transform: translateX(-100%) scaleX(0.4);
+	}
+	100% {
+		transform: translateX(100%) scaleX(0.8);
+	}
+}
+
+/* Avisos flutuantes */
+.toaster {
+	position: fixed;
+	z-index: 50;
+	right: 16px;
+	bottom: calc(16px + var(--toast-offset, 0px) + env(safe-area-inset-bottom));
+	left: 16px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	pointer-events: none;
+}
+
+.toast {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: min(100%, 440px);
+	padding: 4px 4px 4px 16px;
+	border: 1px solid var(--color-line-strong);
+	border-radius: var(--radius-md);
+	background: var(--color-surface);
+	box-shadow: var(--shadow-float);
+	color: var(--color-text);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	pointer-events: auto;
+	animation: rise 0.2s ease-out;
+}
+
+.toast span {
+	flex: 1;
+	padding: 8px 0;
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+.info {
+	border-color: var(--color-line-strong);
+}
+
+.success {
+	border-color: var(--color-success-line);
+	background: var(--color-success-wash);
+	color: var(--color-success);
+}
+
+.error {
+	border-color: var(--color-danger-line);
+	background: var(--color-danger-wash);
+	color: var(--color-danger-text);
+}
+
+.close {
+	flex: none;
+	width: var(--tap-min);
+	height: var(--tap-min);
+	border: 0;
+	border-radius: var(--radius-pill);
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+/* Esqueletos: herdam a cor do texto, então servem no escuro e no "papel" */
+.skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: 100%;
+	padding: 4px 0;
+}
+
+.bar {
+	display: block;
+	height: 14px;
+	border-radius: var(--radius-sm);
+	background: color-mix(in srgb, currentColor 14%, transparent);
+	animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+	50% {
+		opacity: 0.4;
+	}
+}
+
+.loadError {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 16px;
+	border: 1px solid var(--color-danger-line);
+	border-radius: 12px;
+	background: var(--color-danger-wash);
+	color: var(--color-danger-text);
+	font-size: 14px;
+}
+
+.retry {
+	min-height: var(--tap-min);
+	padding: 0 18px;
+	border: 1.5px solid currentColor;
+	border-radius: var(--radius-pill);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.retry:disabled {
+	cursor: progress;
+}
+
+.pageLoader {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	min-height: 40vh;
+	padding: 32px;
+	color: var(--color-muted);
+	font-size: 15px;
+}

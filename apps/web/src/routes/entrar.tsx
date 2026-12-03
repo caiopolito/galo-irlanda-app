@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { PageLoader } from "#/components/feedback/PageLoader";
 import { Logo } from "#/components/ui/Logo";
 import { meQueryKey } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
@@ -44,6 +45,7 @@ function RequestLink() {
 	const request = useMutation({
 		mutationFn: () =>
 			unwrap(api.POST("/api/auth/magic-link", { body: { email } })),
+		meta: { inlineError: true },
 	});
 	const error = request.error instanceof ApiError ? request.error : null;
 
@@ -82,7 +84,12 @@ function RequestLink() {
 			{error && !error.field("email") && (
 				<Notice tone="error">{error.summary}</Notice>
 			)}
-			<AdminButton type="submit" variant="primary" busy={request.isPending}>
+			<AdminButton
+				type="submit"
+				variant="primary"
+				busy={request.isPending}
+				busyLabel="Enviando o link…"
+			>
 				Enviar link de acesso
 			</AdminButton>
 		</form>
@@ -95,6 +102,7 @@ function ConsumeToken({ token }: { token: string }) {
 	const consume = useMutation({
 		mutationFn: () =>
 			unwrap(api.POST("/api/auth/magic-link/consume", { body: { token } })),
+		meta: { inlineError: true },
 		onSuccess: async (user) => {
 			await queryClient.invalidateQueries({ queryKey: meQueryKey });
 			// Quem cuida do site vai para o admin; sócio vai para a área do sócio.
@@ -128,5 +136,5 @@ function ConsumeToken({ token }: { token: string }) {
 		);
 	}
 
-	return <Notice>Entrando…</Notice>;
+	return <PageLoader />;
 }

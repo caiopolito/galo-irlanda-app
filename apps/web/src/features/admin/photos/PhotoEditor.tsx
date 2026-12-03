@@ -1,6 +1,8 @@
 import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { PageLoader } from "#/components/feedback/PageLoader";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { Field, inputClass, selectClass } from "#/features/admin/ui/Field";
@@ -29,8 +31,9 @@ export function PhotoEditor({
 			unwrap(api.GET("/api/admin/photos/{id}", { params: { path: { id } } })),
 	});
 
-	if (photo.isPending) return <p>Carregando…</p>;
-	if (photo.isError) return <Notice tone="error">Foto não encontrada.</Notice>;
+	if (photo.isPending) return <PageLoader />;
+	if (photo.isError)
+		return <LoadError query={photo}>Foto não encontrada.</LoadError>;
 	return (
 		<PhotoEditorForm
 			key={photo.data.version}
@@ -89,6 +92,7 @@ function PhotoEditorForm({
 				}),
 			),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["photos"] }),
+		meta: { success: "Foto salva." },
 	});
 	const remove = useMutation({
 		mutationFn: () => unwrap(api.DELETE("/api/admin/photos/{id}", path)),
@@ -96,6 +100,7 @@ function PhotoEditorForm({
 			await queryClient.invalidateQueries({ queryKey: ["photos"] });
 			onClose();
 		},
+		meta: { success: "Foto excluída." },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -122,9 +127,6 @@ function PhotoEditorForm({
 				className={styles.thumb}
 			/>
 			{error && <Notice tone="error">{error.summary}</Notice>}
-			{save.isSuccess && !save.isPending && (
-				<Notice tone="success">Foto salva.</Notice>
-			)}
 
 			<Field
 				label="Descrição (texto alternativo)"
@@ -274,12 +276,18 @@ function PhotoEditorForm({
 			<PhotoTags photoId={photo.id} />
 
 			<div className={styles.actions}>
-				<AdminButton type="submit" variant="primary" busy={save.isPending}>
+				<AdminButton
+					type="submit"
+					variant="primary"
+					busy={save.isPending}
+					busyLabel="Salvando…"
+				>
 					Salvar foto
 				</AdminButton>
 				<AdminButton
 					variant="danger"
 					busy={remove.isPending}
+					busyLabel="Excluindo…"
 					onClick={() =>
 						confirm("Excluir esta foto? Ela sai do site na hora.") &&
 						remove.mutate()

@@ -1,6 +1,10 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { BusyLabel } from "#/components/feedback/BusyLabel";
+import { LoadError } from "#/components/feedback/LoadError";
+import { Skeleton } from "#/components/feedback/Skeleton";
 import { api, unwrap } from "#/lib/api";
 import { formatMoney } from "#/lib/money";
+import { useLeaving } from "#/lib/use-leaving";
 import styles from "../member.module.css";
 import { memberKeys } from "../useMember";
 
@@ -27,9 +31,11 @@ export function Billing() {
 		queryKey: memberKeys.billing,
 		queryFn: () => unwrap(api.GET("/api/socio/billing")),
 	});
+	const [leaving, leaveTo] = useLeaving();
 	const portal = useMutation({
 		mutationFn: () => unwrap(api.POST("/api/socio/billing/portal")),
-		onSuccess: ({ url }) => window.location.assign(url),
+		onSuccess: ({ url }) => leaveTo(url),
+		meta: { inlineError: true },
 	});
 	const data = billing.data;
 	const membership = data?.membership;
@@ -45,6 +51,8 @@ export function Billing() {
 					</span>
 				)}
 			</div>
+			{billing.isPending && <Skeleton />}
+			{billing.isError && <LoadError query={billing} />}
 			{membership && !membership.isActive && (
 				<p className={styles.text}>
 					{STATUS[membership.status] ?? membership.status}
@@ -90,12 +98,18 @@ export function Billing() {
 				<button
 					type="button"
 					className={styles.btn}
-					disabled={portal.isPending}
+					disabled={!data || portal.isPending || leaving}
+					aria-busy={portal.isPending || leaving || undefined}
 					onClick={() => portal.mutate()}
 				>
-					{membership?.isActive
-						? "Gerenciar pagamento"
-						: "Regularizar pagamento"}
+					<BusyLabel
+						busy={portal.isPending || leaving}
+						busyLabel="Abrindo o portal…"
+					>
+						{membership && !membership.isActive
+							? "Regularizar pagamento"
+							: "Gerenciar pagamento"}
+					</BusyLabel>
 				</button>
 			</div>
 			{portal.isError && (

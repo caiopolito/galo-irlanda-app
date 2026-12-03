@@ -4,6 +4,8 @@ import {
 	Navigate,
 	Outlet,
 } from "@tanstack/react-router";
+import { LoadError } from "#/components/feedback/LoadError";
+import { PageLoader } from "#/components/feedback/PageLoader";
 import { Logo } from "#/components/ui/Logo";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { Notice } from "#/features/admin/ui/Notice";
@@ -48,10 +50,10 @@ function Icon({ d }: { d: string }) {
 function MemberShell() {
 	const me = useMe();
 
-	if (me.isPending) return <p style={{ padding: 32 }}>Carregando…</p>;
+	if (me.isPending) return <PageLoader />;
 	if (me.data === null) return <Navigate to="/entrar" />;
 	if (me.isError)
-		return <Notice tone="error">Não foi possível falar com a API.</Notice>;
+		return <LoadError query={me}>Não foi possível falar com a API.</LoadError>;
 
 	if (!me.data.roles.includes("socio")) {
 		const staff =

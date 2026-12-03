@@ -40,6 +40,15 @@
 	--color-ink-muted: #6b665c;
 	--color-ink-faint: #5c574e;
 
+	/* Retorno de ações: erro e sucesso (avisos, campos inválidos, exclusão) */
+	--color-danger: #ff8a7a;
+	--color-danger-text: #ffb4a8;
+	--color-danger-line: #6b2b24;
+	--color-danger-wash: #2a1512;
+	--color-success: #cfe3a2;
+	--color-success-line: #3d4a24;
+	--color-success-wash: #1a2112;
+
 	/* Tipografia */
 	--font-display: "Young Serif", Georgia, serif;
 	--font-body: "Figtree Variable", system-ui, sans-serif;

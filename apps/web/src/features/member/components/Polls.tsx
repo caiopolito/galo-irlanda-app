@@ -1,6 +1,9 @@
 import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { Skeleton } from "#/components/feedback/Skeleton";
+import { Spinner } from "#/components/feedback/Spinner";
 import { ApiError, api, unwrap } from "#/lib/api";
 import styles from "../member.module.css";
 import { memberKeys } from "../useMember";
@@ -48,6 +51,7 @@ function PollCard({ poll }: { poll: Poll }) {
 			setMine(optionId);
 			return queryClient.invalidateQueries({ queryKey: memberKeys.polls });
 		},
+		meta: { success: "Voto computado!", inlineError: true },
 	});
 	const canVote = poll.isOpen && !poll.hasVoted;
 	const total = poll.totalVotes ?? 0;
@@ -82,6 +86,7 @@ function PollCard({ poll }: { poll: Poll }) {
 									{option.label}
 									{isMine && " ✓ seu voto"}
 								</span>
+								{vote.isPending && vote.variables === option.id && <Spinner />}
 								{option.votes != null && <span>{percent}%</span>}
 							</span>
 						</>
@@ -135,6 +140,12 @@ export function Polls() {
 			id="votacao"
 			style={{ display: "flex", flexDirection: "column", gap: 16 }}
 		>
+			{!polls.data && (
+				<div className={styles.paperPanel}>
+					<span className={styles.eyebrow}>Votação da torcida</span>
+					{polls.isError ? <LoadError query={polls} /> : <Skeleton lines={4} />}
+				</div>
+			)}
 			{polls.data?.length === 0 && (
 				<div className={styles.paperPanel}>
 					<span className={styles.eyebrow}>Votação da torcida</span>

@@ -31,6 +31,7 @@ function NewEvent() {
 			await queryClient.invalidateQueries({ queryKey: ["events"] });
 			await navigate({ to: "/admin/eventos/$id", params: { id: created.id } });
 		},
+		meta: { success: "Evento criado." },
 	});
 
 	return (

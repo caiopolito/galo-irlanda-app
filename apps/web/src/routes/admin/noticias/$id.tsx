@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { PageLoader } from "#/components/feedback/PageLoader";
 import { useMe } from "#/features/admin/hooks/useMe";
 import {
 	PostForm,
@@ -12,7 +14,6 @@ import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { Field, inputClass } from "#/features/admin/ui/Field";
 import { formatDateTime, POST_STATUS } from "#/features/admin/ui/labels";
-import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { api, unwrap } from "#/lib/api";
 import { fromZonedInput } from "#/lib/time";
@@ -26,7 +27,6 @@ function EditPost() {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const me = useMe();
-	const [message, setMessage] = useState<string | null>(null);
 	const [scheduleAt, setScheduleAt] = useState("");
 
 	const post = useQuery({
@@ -34,10 +34,7 @@ function EditPost() {
 		queryFn: () =>
 			unwrap(api.GET("/api/admin/posts/{id}", { params: { path: { id } } })),
 	});
-	const done = (text: string) => async () => {
-		setMessage(text);
-		await queryClient.invalidateQueries({ queryKey: ["posts"] });
-	};
+	const refresh = () => queryClient.invalidateQueries({ queryKey: ["posts"] });
 	const path = { params: { path: { id } } };
 
 	const update = useMutation({
@@ -51,7 +48,8 @@ function EditPost() {
 					},
 				}),
 			),
-		onSuccess: done("Alterações salvas."),
+		onSuccess: refresh,
+		meta: { success: "Alterações salvas." },
 	});
 	const publish = useMutation({
 		mutationFn: (publishAt: string | null) =>
@@ -61,15 +59,21 @@ function EditPost() {
 					body: { publishAt },
 				}),
 			),
-		onSuccess: done("Notícia publicada."),
+		onSuccess: refresh,
+		meta: {
+			success: (_, publishAt) =>
+				publishAt ? "Notícia agendada." : "Notícia publicada.",
+		},
 	});
 	const unpublish = useMutation({
 		mutationFn: () => unwrap(api.POST("/api/admin/posts/{id}/unpublish", path)),
-		onSuccess: done("Notícia voltou para rascunho."),
+		onSuccess: refresh,
+		meta: { success: "Notícia voltou para rascunho." },
 	});
 	const archive = useMutation({
 		mutationFn: () => unwrap(api.POST("/api/admin/posts/{id}/archive", path)),
-		onSuccess: done("Notícia arquivada: saiu do site."),
+		onSuccess: refresh,
+		meta: { success: "Notícia arquivada: saiu do site." },
 	});
 	const remove = useMutation({
 		mutationFn: () => unwrap(api.DELETE("/api/admin/posts/{id}", path)),
@@ -77,11 +81,12 @@ function EditPost() {
 			await queryClient.invalidateQueries({ queryKey: ["posts"] });
 			await navigate({ to: "/admin/noticias" });
 		},
+		meta: { success: "Notícia excluída." },
 	});
 
-	if (post.isPending) return <p>Carregando…</p>;
+	if (post.isPending) return <PageLoader />;
 	if (post.isError)
-		return <Notice tone="error">Notícia não encontrada.</Notice>;
+		return <LoadError query={post}>Notícia não encontrada.</LoadError>;
 
 	const { status, publishedAt } = post.data;
 	const scheduled =
@@ -104,6 +109,7 @@ function EditPost() {
 						<AdminButton
 							variant="danger"
 							busy={remove.isPending}
+							busyLabel="Excluindo…"
 							onClick={() =>
 								confirm(
 									"Excluir esta notícia de vez? Para só tirar do site, arquive.",
@@ -115,10 +121,6 @@ function EditPost() {
 					)
 				}
 			/>
-			{message && <Notice tone="success">{message}</Notice>}
-			{(publish.error || unpublish.error || archive.error || remove.error) && (
-				<Notice tone="error">Não foi possível concluir a ação.</Notice>
-			)}
 
 			<section className={styles.card}>
 				<h2 className={styles.cardTitle}>Publicação</h2>
@@ -126,7 +128,9 @@ function EditPost() {
 					{status !== "published" || scheduled ? (
 						<AdminButton
 							variant="primary"
-							busy={publish.isPending}
+							busy={publish.isPending && publish.variables === null}
+							disabled={publish.isPending}
+							busyLabel="Publicando…"
 							onClick={() => publish.mutate(null)}
 						>
 							Publicar agora
@@ -134,6 +138,7 @@ function EditPost() {
 					) : (
 						<AdminButton
 							busy={unpublish.isPending}
+							busyLabel="Voltando…"
 							onClick={() => unpublish.mutate()}
 						>
 							Voltar para rascunho
@@ -142,6 +147,7 @@ function EditPost() {
 					{status !== "archived" && (
 						<AdminButton
 							busy={archive.isPending}
+							busyLabel="Arquivando…"
 							onClick={() => archive.mutate()}
 						>
 							Arquivar
@@ -162,8 +168,9 @@ function EditPost() {
 					</Field>
 					<div className={styles.field} style={{ justifyContent: "flex-end" }}>
 						<AdminButton
-							disabled={!scheduleAt}
-							busy={publish.isPending}
+							disabled={!scheduleAt || publish.isPending}
+							busy={publish.isPending && publish.variables !== null}
+							busyLabel="Agendando…"
 							onClick={() =>
 								publish.mutate(fromZonedInput(scheduleAt, "dublin"))
 							}

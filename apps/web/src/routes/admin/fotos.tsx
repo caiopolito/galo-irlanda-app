@@ -1,6 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	keepPreviousData,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type ChangeEvent, useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { Skeleton } from "#/components/feedback/Skeleton";
+import { Spinner } from "#/components/feedback/Spinner";
 import { StatusPill } from "#/components/ui/StatusPill";
 import { PhotoEditor } from "#/features/admin/photos/PhotoEditor";
 import styles from "#/features/admin/ui/admin.module.css";
@@ -19,7 +27,10 @@ function Photos() {
 	const [onlyWall, setOnlyWall] = useState(false);
 	const [selected, setSelected] = useState<string | null>(null);
 
+	const [progress, setProgress] = useState({ current: 0, total: 0 });
+
 	const photos = useQuery({
+		placeholderData: keepPreviousData,
 		queryKey: ["photos", onlyWall, page],
 		queryFn: () =>
 			unwrap(
@@ -32,12 +43,23 @@ function Photos() {
 	const upload = useMutation({
 		mutationFn: async (files: File[]) => {
 			const uploaded = [];
-			for (const file of files) uploaded.push(await uploadPhoto(file));
+			for (const [index, file] of files.entries()) {
+				setProgress({ current: index + 1, total: files.length });
+				uploaded.push(await uploadPhoto(file));
+			}
 			return uploaded;
 		},
-		onSuccess: async (uploaded) => {
-			await queryClient.invalidateQueries({ queryKey: ["photos"] });
+		onSuccess: (uploaded) => {
 			if (uploaded.length === 1) setSelected(uploaded[0].id);
+		},
+		// Mesmo com erro no meio do lote, as que subiram precisam aparecer.
+		onSettled: () => queryClient.invalidateQueries({ queryKey: ["photos"] }),
+		meta: {
+			success: (_, files) => {
+				const count = (files as File[]).length;
+				return count === 1 ? "Foto enviada." : `${count} fotos enviadas.`;
+			},
+			inlineError: true,
 		},
 	});
 	const onFiles = (event: ChangeEvent<HTMLInputElement>) => {
@@ -53,7 +75,14 @@ function Photos() {
 				subtitle="Fotos chegam privadas. Para ir ao site: descrição + consentimento de quem aparece."
 				actions={
 					<label className={cx(styles.button, styles.primary)}>
-						{upload.isPending ? "Enviando…" : "Enviar fotos"}
+						{upload.isPending ? (
+							<>
+								<Spinner />
+								Enviando {progress.current} de {progress.total}…
+							</>
+						) : (
+							"Enviar fotos"
+						)}
 						<input
 							type="file"
 							accept="image/jpeg,image/png,image/webp"
@@ -65,6 +94,14 @@ function Photos() {
 					</label>
 				}
 			/>
+			{upload.isPending && (
+				<progress
+					className={styles.uploadProgress}
+					max={progress.total}
+					value={progress.current - 1}
+					aria-label="Envio das fotos"
+				/>
+			)}
 			{upload.isError && (
 				<Notice tone="error">
 					{upload.error instanceof ApiError
@@ -86,7 +123,12 @@ function Photos() {
 
 			<div className={styles.split}>
 				<div className={styles.page}>
-					<div className={styles.photoGrid}>
+					{photos.isPending && <Skeleton />}
+					{photos.isError && <LoadError query={photos} />}
+					<div
+						className={styles.photoGrid}
+						aria-busy={photos.isPlaceholderData}
+					>
 						{photos.data?.items.map((photo) => (
 							<button
 								key={photo.id}

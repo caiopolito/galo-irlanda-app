@@ -1,7 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { ProgressBar } from "#/components/feedback/ProgressBar";
+import { Toaster } from "#/components/feedback/Toaster";
+import { createQueryClient } from "#/lib/query-client";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
@@ -27,12 +30,7 @@ export const Route = createRootRoute({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-	const [queryClient] = useState(
-		() =>
-			new QueryClient({
-				defaultOptions: { queries: { staleTime: 30_000, retry: false } },
-			}),
-	);
+	const [queryClient] = useState(createQueryClient);
 
 	return (
 		<html lang="pt-BR">
@@ -41,7 +39,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			</head>
 			<body>
 				<QueryClientProvider client={queryClient}>
+					<ProgressBar />
 					{children}
+					<Toaster />
 				</QueryClientProvider>
 				<Scripts />
 			</body>

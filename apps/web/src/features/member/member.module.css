@@ -102,6 +102,13 @@
 	color: var(--color-amber);
 }
 
+/* No celular, os avisos sobem para não cobrir a barra fixa de baixo. */
+@media (max-width: 959px) {
+	:root:has(.bottomNav) {
+		--toast-offset: 80px;
+	}
+}
+
 .main {
 	display: flex;
 	flex-direction: column;
@@ -268,6 +275,7 @@
 	flex: 1;
 	align-items: center;
 	justify-content: center;
+	gap: 8px;
 	min-height: 48px;
 	padding: 0 20px;
 	border: 1.5px solid var(--color-line-strong);
@@ -284,6 +292,25 @@
 .btn:disabled {
 	opacity: 0.5;
 	cursor: not-allowed;
+}
+
+.btn[aria-busy="true"],
+.answerChip[aria-busy="true"] {
+	opacity: 1;
+	cursor: progress;
+}
+
+.btn:active:not(:disabled),
+.answerChip:active:not(:disabled),
+button.pollOption:active:not(:disabled),
+.untag:active:not(:disabled) {
+	transform: scale(0.97);
+}
+
+.answerChip:disabled,
+.untag:disabled,
+button.pollOption:disabled {
+	cursor: progress;
 }
 
 .btnLight {

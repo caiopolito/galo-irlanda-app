@@ -2,6 +2,8 @@ import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { SkeletonRows } from "#/components/feedback/Skeleton";
 import { StatusPill } from "#/components/ui/StatusPill";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
@@ -27,7 +29,9 @@ function Users() {
 				subtitle="Quem pode editar o site. Editores cuidam do conteúdo; admins também gerenciam pessoas."
 			/>
 			{users.isError && (
-				<Notice tone="error">Só admins veem esta página.</Notice>
+				<LoadError query={users}>
+					Não deu pra carregar. Só admins veem esta página.
+				</LoadError>
 			)}
 			<div className={styles.tableWrap}>
 				<table className={styles.table}>
@@ -40,6 +44,7 @@ function Users() {
 						</tr>
 					</thead>
 					<tbody>
+						{users.isPending && <SkeletonRows columns={4} />}
 						{users.data?.map((user) => (
 							<UserRow key={user.id} user={user} />
 						))}
@@ -58,7 +63,7 @@ function UserRow({ user }: { user: Schemas["ListUsersItem"] }) {
 	const path = { params: { path: { id: user.id } } };
 
 	const roles = useMutation({
-		mutationFn: (next: string[]) =>
+		mutationFn: ({ next }: { role: string; next: string[] }) =>
 			unwrap(
 				api.PUT("/api/admin/users/{id}/roles", {
 					...path,
@@ -66,6 +71,7 @@ function UserRow({ user }: { user: Schemas["ListUsersItem"] }) {
 				}),
 			),
 		onSuccess: refresh,
+		meta: { success: "Papéis atualizados.", inlineError: true },
 	});
 	const status = useMutation({
 		mutationFn: (disable: boolean) =>
@@ -75,13 +81,19 @@ function UserRow({ user }: { user: Schemas["ListUsersItem"] }) {
 					: api.POST("/api/admin/users/{id}/enable", path),
 			),
 		onSuccess: refresh,
+		meta: {
+			success: (_, disable) =>
+				disable ? "Conta desativada." : "Conta reativada.",
+			inlineError: true,
+		},
 	});
 	const toggleRole = (role: string) =>
-		roles.mutate(
-			user.roles.includes(role)
+		roles.mutate({
+			role,
+			next: user.roles.includes(role)
 				? user.roles.filter((r) => r !== role)
 				: [...user.roles, role],
-		);
+		});
 	const error = [roles.error, status.error].find(
 		(e) => e instanceof ApiError,
 	) as ApiError | undefined;
@@ -106,7 +118,8 @@ function UserRow({ user }: { user: Schemas["ListUsersItem"] }) {
 						<AdminButton
 							key={role}
 							selected={user.roles.includes(role)}
-							busy={roles.isPending}
+							busy={roles.isPending && roles.variables.role === role}
+							disabled={roles.isPending}
 							onClick={() => toggleRole(role)}
 						>
 							{user.roles.includes(role) ? "✓ " : ""}
@@ -152,6 +165,7 @@ function InviteForm() {
 			setValues({ email: "", displayName: "", role: "editor" });
 			await queryClient.invalidateQueries({ queryKey: ["users"] });
 		},
+		meta: { success: "Convite enviado.", inlineError: true },
 	});
 	const error = invite.error instanceof ApiError ? invite.error : null;
 
@@ -168,7 +182,6 @@ function InviteForm() {
 				mágico.
 			</p>
 			{error && <Notice tone="error">{error.summary}</Notice>}
-			{invite.isSuccess && <Notice tone="success">Convite enviado.</Notice>}
 			<div className={styles.form}>
 				<Field label="Nome" error={error?.field("displayName")}>
 					{(id, invalid) => (
@@ -210,7 +223,12 @@ function InviteForm() {
 				</Field>
 			</div>
 			<div className={styles.actions}>
-				<AdminButton type="submit" variant="primary" busy={invite.isPending}>
+				<AdminButton
+					type="submit"
+					variant="primary"
+					busy={invite.isPending}
+					busyLabel="Enviando…"
+				>
 					Enviar convite
 				</AdminButton>
 			</div>

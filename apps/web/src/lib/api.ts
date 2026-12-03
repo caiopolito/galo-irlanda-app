@@ -42,6 +42,13 @@ export class ApiError extends Error {
 	}
 }
 
+/** Mensagem para o aviso de uma ação que falhou. */
+export function errorMessage(error: unknown) {
+	if (!(error instanceof ApiError))
+		return "Não deu pra falar com a gente agora. Confira a internet e tente de novo.";
+	return Object.values(error.problem.errors ?? {})[0]?.[0] ?? error.summary;
+}
+
 /** Desembrulha a resposta do openapi-fetch: devolve `data` ou lança `ApiError`. */
 export async function unwrap<T>(
 	request: Promise<{ data?: T; error?: unknown; response: Response }>,

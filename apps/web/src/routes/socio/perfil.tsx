@@ -2,6 +2,8 @@ import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { PageLoader } from "#/components/feedback/PageLoader";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import admin from "#/features/admin/ui/admin.module.css";
 import { Field, inputClass, selectClass } from "#/features/admin/ui/Field";
@@ -17,6 +19,8 @@ function Profile() {
 	return (
 		<main className={styles.main} style={{ maxWidth: 640 }}>
 			<h1 className={styles.h2Big}>Seu perfil</h1>
+			{me.isPending && <PageLoader />}
+			{me.isError && <LoadError query={me} />}
 			{me.data && <ProfileForm key={me.data.version} me={me.data} />}
 			<Sessions />
 		</main>
@@ -43,6 +47,7 @@ function ProfileForm({ me }: { me: Schemas["GetMemberDashboardResponse"] }) {
 				}),
 			),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["socio"] }),
+		meta: { success: "Perfil salvo." },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -60,7 +65,6 @@ function ProfileForm({ me }: { me: Schemas["GetMemberDashboardResponse"] }) {
 	return (
 		<form className={admin.card} onSubmit={submit}>
 			{error && <Notice tone="error">{error.summary}</Notice>}
-			{save.isSuccess && <Notice tone="success">Perfil salvo.</Notice>}
 			<p className={admin.muted} style={{ margin: 0 }}>
 				E-mail de acesso: <strong>{me.email}</strong>
 			</p>
@@ -116,7 +120,12 @@ function ProfileForm({ me }: { me: Schemas["GetMemberDashboardResponse"] }) {
 				/>
 				Pode me marcar nas fotos da torcida
 			</label>
-			<AdminButton type="submit" variant="primary" busy={save.isPending}>
+			<AdminButton
+				type="submit"
+				variant="primary"
+				busy={save.isPending}
+				busyLabel="Salvando…"
+			>
 				Salvar perfil
 			</AdminButton>
 		</form>
@@ -143,8 +152,21 @@ function Sessions() {
 		<section className={admin.card}>
 			<h2 className={admin.cardTitle}>Sessão</h2>
 			<div className={admin.actions}>
-				<AdminButton onClick={() => leave.mutate(false)}>Sair</AdminButton>
-				<AdminButton variant="ghost" onClick={() => leave.mutate(true)}>
+				<AdminButton
+					busy={leave.isPending && leave.variables === false}
+					disabled={leave.isPending}
+					busyLabel="Saindo…"
+					onClick={() => leave.mutate(false)}
+				>
+					Sair
+				</AdminButton>
+				<AdminButton
+					variant="ghost"
+					busy={leave.isPending && leave.variables === true}
+					disabled={leave.isPending}
+					busyLabel="Saindo…"
+					onClick={() => leave.mutate(true)}
+				>
 					Sair de todos os aparelhos
 				</AdminButton>
 			</div>
