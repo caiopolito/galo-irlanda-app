@@ -91,6 +91,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/events/{id}/fixture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Vincula o evento a um jogo do calendário */
+        put: operations["LinkEventFixture"];
+        post?: never;
+        /** Desvincula o evento do jogo do calendário */
+        delete: operations["UnlinkEventFixture"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/posts/categories": {
         parameters: {
             query?: never;
@@ -488,6 +506,23 @@ export interface paths {
         put?: never;
         /** Regenera o site público agora */
         post: operations["RebuildNow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/fixtures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista os jogos do calendário */
+        get: operations["ListFixtures"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1165,6 +1200,8 @@ export interface components {
             /** Format: int32 */
             spotsTaken: number;
             publish: boolean;
+            /** Format: uuid */
+            fixtureId?: null | string;
         };
         CreateEventResponse: {
             /** Format: uuid */
@@ -1244,6 +1281,8 @@ export interface components {
         EventKind: "match" | "meetup";
         /** @enum {unknown} */
         EventStatus: "scheduled" | "voting" | "confirmed" | "postponed" | "cancelled";
+        /** @enum {unknown} */
+        FixtureStatus: "scheduled" | "postponed" | "cancelled" | "finished";
         GetBillingInvoice: {
             /** Format: date-time */
             date: string;
@@ -1287,10 +1326,15 @@ export interface components {
             capacity: null | number;
             /** Format: int32 */
             spotsTaken: number;
+            /** Format: uuid */
+            fixtureId: null | string;
             /** Format: date-time */
             updatedAt: string;
             /** Format: uint32 */
             version: number;
+        };
+        GetGoogleWalletLinkResponse: {
+            url: string;
         };
         GetHealthResponse: {
             status: string;
@@ -1384,9 +1428,6 @@ export interface components {
             qrSvg: string;
             googleWallet: boolean;
             googleWalletSaved: boolean;
-        };
-        GetGoogleWalletLinkResponse: {
-            url: string;
         };
         GetMemberDashboardResponse: {
             fullName: string;
@@ -1514,6 +1555,18 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        LinkEventFixtureRequest: {
+            /** Format: uuid */
+            fixtureId: string;
+            /** Format: uint32 */
+            version: number;
+        };
+        LinkEventFixtureResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uint32 */
+            version: number;
+        };
         ListBenefitsItem: {
             /** Format: uuid */
             id: string;
@@ -1563,6 +1616,19 @@ export interface components {
             place: string;
             status: components["schemas"]["EventStatus"];
             isPublished: boolean;
+        };
+        ListFixturesItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startsAt: string;
+            opponent: string;
+            isHome: boolean;
+            competition: string;
+            round: null | string;
+            status: components["schemas"]["FixtureStatus"];
+            /** Format: uuid */
+            eventId: null | string;
         };
         ListMemberBenefitsItem: {
             /** Format: uuid */
@@ -1824,6 +1890,15 @@ export interface components {
         };
         PagedResponseOfListEventsItem: {
             items: components["schemas"]["ListEventsItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
+        PagedResponseOfListFixturesItem: {
+            items: components["schemas"]["ListFixturesItem"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -2359,6 +2434,84 @@ export interface operations {
         };
     };
     UnpublishEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LinkEventFixture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkEventFixtureRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkEventFixtureResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UnlinkEventFixture: {
         parameters: {
             query?: never;
             header?: never;
@@ -3511,6 +3664,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RebuildNowResponse"];
+                };
+            };
+        };
+    };
+    ListFixtures: {
+        parameters: {
+            query?: {
+                Page?: number;
+                PageSize?: number;
+                scope?: string;
+                freeOnly?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResponseOfListFixturesItem"];
                 };
             };
         };

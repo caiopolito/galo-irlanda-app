@@ -6,6 +6,7 @@ import {
 	eventToForm,
 	formToRequest,
 } from "#/features/admin/events/EventForm";
+import { FixtureLinkCard } from "#/features/admin/events/FixtureLinkCard";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
@@ -108,8 +109,15 @@ function EditEvent() {
 			{saved && !update.isPending && !update.isError && (
 				<Notice tone="success">Alterações salvas.</Notice>
 			)}
+			{event.data.kind === "match" && (
+				<FixtureLinkCard
+					eventId={id}
+					version={event.data.version}
+					fixtureId={event.data.fixtureId}
+				/>
+			)}
 			<EventForm
-				key={event.data.version}
+				key={`${event.data.version}-${event.data.fixtureId}`}
 				initial={eventToForm(event.data)}
 				isNew={false}
 				saving={update.isPending}

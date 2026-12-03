@@ -26,6 +26,7 @@ public static class GetEvent
         bool IsPublished,
         int? Capacity,
         int SpotsTaken,
+        Guid? FixtureId,
         DateTimeOffset UpdatedAt,
         uint Version);
 
@@ -38,7 +39,7 @@ public static class GetEvent
             .Where(e => e.Id == id)
             .Select(e => new Response(e.Id, e.Slug, e.Kind, e.Title, e.StartsAt, e.CityCode, e.VenueId, e.VenueNote,
                 e.Opponent, e.Competition, e.HomeTrip, e.DescriptionMd, e.CoverPhotoId, e.Status, e.IsPublished,
-                e.Capacity, e.SpotsTaken, e.UpdatedAt, e.Version))
+                e.Capacity, e.SpotsTaken, e.FixtureId, e.UpdatedAt, e.Version))
             .FirstOrDefaultAsync(ct);
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);

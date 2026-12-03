@@ -20,7 +20,11 @@ function NewEvent() {
 		mutationFn: (values: typeof emptyEvent) =>
 			unwrap(
 				api.POST("/api/admin/events", {
-					body: { ...formToRequest(values), publish: values.publish },
+					body: {
+						...formToRequest(values),
+						publish: values.publish,
+						fixtureId: values.fixtureId || null,
+					},
 				}),
 			),
 		onSuccess: async (created) => {

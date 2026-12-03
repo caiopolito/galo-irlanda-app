@@ -3,6 +3,7 @@ using GaloIrlanda.Api.Common.Text;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
+using GaloIrlanda.Api.Features.Fixtures;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,7 +26,9 @@ public static class CreateEvent
         EventStatus Status,
         int? Capacity,
         int SpotsTaken,
-        bool Publish);
+        bool Publish,
+        /// <summary>Jogo do calendário: horário, adversário e competição vêm dele e o título nasce "Atlético x Adversário".</summary>
+        Guid? FixtureId = null);
 
     public sealed record Response(Guid Id, string Slug, uint Version);
 
@@ -72,12 +75,22 @@ public static class CreateEvent
             !await db.Photos.AnyAsync(p => p.Id == photoId && p.DeletedAt == null, ct))
             return Invalid("coverPhotoId", "Foto não encontrada.");
 
-        var startsAt = request.StartsAt.ToUniversalTime();
+        Fixture? fixture = null;
+        if (request.FixtureId is { } fixtureId)
+        {
+            fixture = await db.Fixtures.FirstOrDefaultAsync(f => f.Id == fixtureId, ct);
+            if (fixture is null) return Invalid("fixtureId", "Jogo não encontrado no calendário.");
+            if (await db.Events.AnyAsync(e => e.FixtureId == fixtureId, ct))
+                return Invalid("fixtureId", "Esse jogo já tem um evento.");
+        }
+
+        var startsAt = fixture?.StartsAt ?? request.StartsAt.ToUniversalTime();
+        var title = fixture is null ? request.Title.Trim() : EventFromFixture.Title(fixture.Opponent);
         var ev = new Event
         {
-            Slug = Slug.From($"{startsAt:yyyy-MM-dd} {request.Title}"),
-            Kind = request.Kind,
-            Title = request.Title.Trim(),
+            Slug = Slug.From($"{startsAt:yyyy-MM-dd} {title}"),
+            Kind = fixture is null ? request.Kind : EventKind.Match,
+            Title = title,
             StartsAt = startsAt,
             CityCode = cityCode,
             VenueId = request.VenueId,
@@ -92,6 +105,11 @@ public static class CreateEvent
             SpotsTaken = request.SpotsTaken,
             IsPublished = request.Publish,
         };
+        if (fixture is not null)
+        {
+            ev.FixtureId = fixture.Id;
+            EventFromFixture.Apply(ev, fixture);
+        }
         db.Events.Add(ev);
         await db.SaveChangesAsync(ct);
 

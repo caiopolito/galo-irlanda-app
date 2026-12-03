@@ -338,6 +338,10 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("description_md");
 
+                    b.Property<Guid?>("FixtureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("fixture_id");
+
                     b.Property<string>("HomeTrip")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
@@ -416,6 +420,11 @@ namespace GaloIrlanda.Api.Data.Migrations
                     b.HasIndex("CreatedBy")
                         .HasDatabaseName("ix_events_created_by");
 
+                    b.HasIndex("FixtureId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_events_fixture_id")
+                        .HasFilter("fixture_id IS NOT NULL");
+
                     b.HasIndex("Slug")
                         .IsUnique()
                         .HasDatabaseName("ix_events_slug");
@@ -476,6 +485,77 @@ namespace GaloIrlanda.Api.Data.Migrations
                     b.ToTable("event_rsvps", null, t =>
                         {
                             t.HasCheckConstraint("ck_event_rsvps_answer", "answer IN ('going', 'maybe', 'not_going')");
+                        });
+                });
+
+            modelBuilder.Entity("GaloIrlanda.Api.Domain.Fixture", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Competition")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("competition");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ExternalId")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("external_id");
+
+                    b.Property<bool>("IsHome")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_home");
+
+                    b.Property<string>("Opponent")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("opponent");
+
+                    b.Property<string>("Round")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("round");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("SyncedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("synced_at");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fixtures");
+
+                    b.HasIndex("ExternalId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_fixtures_external_id");
+
+                    b.HasIndex("StartsAt")
+                        .HasDatabaseName("ix_fixtures_starts_at");
+
+                    b.ToTable("fixtures", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_fixtures_status", "status IN ('scheduled', 'postponed', 'cancelled', 'finished')");
                         });
                 });
 
@@ -1713,6 +1793,12 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_events_users_created_by");
 
+                    b.HasOne("GaloIrlanda.Api.Domain.Fixture", "Fixture")
+                        .WithMany()
+                        .HasForeignKey("FixtureId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_events_fixtures_fixture_id");
+
                     b.HasOne("GaloIrlanda.Api.Domain.User", null)
                         .WithMany()
                         .HasForeignKey("UpdatedBy")
@@ -1728,6 +1814,8 @@ namespace GaloIrlanda.Api.Data.Migrations
                     b.Navigation("City");
 
                     b.Navigation("CoverPhoto");
+
+                    b.Navigation("Fixture");
 
                     b.Navigation("Venue");
                 });

@@ -1,6 +1,6 @@
 # API — Vertical Slice Architecture
 
-Como o código de `apps/api` é organizado. Decisões de base: [ADR 0003](../adr/0003-backend-dotnet-vsa-enxuta.md), [0014](../adr/0014-auth-tabelas-proprias.md), [0015](../adr/0015-convencoes-modelo-de-dados.md). Integração com o Google Wallet: [0017](../adr/0017-google-wallet-passe-sincronizado.md). Banco: [`docs/database/schema.md`](../database/schema.md).
+Como o código de `apps/api` é organizado. Decisões de base: [ADR 0003](../adr/0003-backend-dotnet-vsa-enxuta.md), [0014](../adr/0014-auth-tabelas-proprias.md), [0015](../adr/0015-convencoes-modelo-de-dados.md). Integração com o Google Wallet: [0017](../adr/0017-google-wallet-passe-sincronizado.md). Calendário de jogos: [0020](../adr/0020-jogos-sincronizados-thesportsdb.md). Banco: [`docs/database/schema.md`](../database/schema.md).
 
 ## Estrutura
 
@@ -24,6 +24,7 @@ apps/api/
 │       ├── Posts/ Photos/ Cities/ Venues/ Milestones/ Settings/ Users/ Auth/
 │       ├── History/             histórico de alterações
 │       ├── Publishing/          regeração do site público
+│       ├── Fixtures/            calendário de jogos do Atlético: sync diário (TheSportsDB) e lista para o admin
 │       ├── Landing/             GET /api/public/landing (cruza recursos)
 │       ├── Membership/          adesão pelo Stripe Checkout + webhook
 │       ├── MemberArea/          área do sócio: carteirinha (QR, PDF, Google Wallet), RSVP, votos...

@@ -75,6 +75,10 @@ Admin__BootstrapEmail=voce@exemplo.com npm run dev:api
 
 Sem o Stripe configurado, o checkout responde 503. Para testar a área do sócio assim mesmo, dá para tornar um usuário local sócio direto no banco (papel `socio` + linhas em `members` e `subscriptions`).
 
+### Calendário de jogos
+
+Os jogos do Atlético (Brasileirão, Copa do Brasil e Sul-Americana) entram sozinhos pelo TheSportsDB, uma vez por dia. Configuração e limites: [`docs/integracoes/thesportsdb.md`](docs/integracoes/thesportsdb.md).
+
 ### Google Wallet
 
 Carteirinha no Google Wallet (passe sincronizado com a mensalidade). Configuração e modo demo: [`docs/integracoes/google-wallet.md`](docs/integracoes/google-wallet.md). Sem `GoogleWallet__*`, o botão fica "em breve".
@@ -87,6 +91,6 @@ cd apps/api && dotnet ef migrations add NomeDaMudanca --project src/GaloIrlanda.
 
 ## Produção
 
-Site em https://galoirlanda.com (Cloudflare Workers), API em https://api.galoirlanda.com (Fly.io), banco no Neon, fotos no R2, e-mail pelo Resend, mensalidade no Stripe (live). Push na `main` → GitHub Actions testa e publica; cron a cada 15 min. Contas, segredos e primeiro deploy: [`docs/deploy.md`](docs/deploy.md) ([ADR 0018](docs/adr/0018-deploy-producao.md)).
+Site em https://galoirlanda.com (Cloudflare Workers), API em https://api.galoirlanda.com (Fly.io), banco no Neon, fotos no R2, e-mail pelo Resend, mensalidade no Stripe (live). Push na `main` → GitHub Actions testa e publica; cron a cada 15 min e sync diário do calendário de jogos. Contas, segredos e primeiro deploy: [`docs/deploy.md`](docs/deploy.md) ([ADR 0018](docs/adr/0018-deploy-producao.md)).
 
 Configuração não secreta no `apps/api/fly.toml`; segredos (`ConnectionStrings__Db`, `ADMIN_BOOTSTRAP_EMAIL`, `Email__ResendApiKey`, `Internal__Secret`, `Stripe__*`, `Storage__R2*`, `GoogleWallet__*`) no `apps/api/.env.production` (gitignorado), importados com `fly secrets set`.

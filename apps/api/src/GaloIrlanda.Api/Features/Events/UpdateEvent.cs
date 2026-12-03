@@ -76,6 +76,12 @@ public static class UpdateEvent
             !await db.Photos.AnyAsync(p => p.Id == photoId && p.DeletedAt == null, ct))
             return Invalid("coverPhotoId", "Foto não encontrada.");
 
+        // Jogo do calendário: horário, adversário e competição são da fonte (ADR 0020); para mexer, desvincule.
+        if (ev.FixtureId is not null &&
+            (request.Kind != EventKind.Match || request.StartsAt.ToUniversalTime() != ev.StartsAt ||
+             request.Opponent != ev.Opponent || request.Competition != ev.Competition))
+            return Invalid("startsAt", "Este jogo vem do calendário. Desvincule para editar horário, adversário ou competição.");
+
         // Concorrência otimista: se outra pessoa salvou antes, o SaveChanges lança e vira 409.
         db.Entry(ev).Property(e => e.Version).OriginalValue = request.Version;
 
