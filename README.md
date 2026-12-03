@@ -77,7 +77,7 @@ Sem o Stripe configurado, o checkout responde 503. Para testar a área do sócio
 
 ### Calendário de jogos
 
-Os jogos do Atlético (Brasileirão, Copa do Brasil e Sul-Americana) entram sozinhos pelo TheSportsDB, uma vez por dia. Configuração e limites: [`docs/integracoes/thesportsdb.md`](docs/integracoes/thesportsdb.md).
+Os jogos do Atlético (Brasileirão, Copa do Brasil, Sul-Americana e Campeonato Mineiro) entram sozinhos pela API pública da ESPN, uma vez por dia. Configuração e limites: [`docs/integracoes/espn.md`](docs/integracoes/espn.md).
 
 ### Google Wallet
 

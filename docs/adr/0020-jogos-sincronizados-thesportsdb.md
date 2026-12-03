@@ -1,6 +1,6 @@
 # 0020. Jogos do Atlético sincronizados do TheSportsDB
 
-- Status: Aceito
+- Status: Aceito (fonte substituída por 0022)
 - Data: 2026-12-02
 
 ## Contexto

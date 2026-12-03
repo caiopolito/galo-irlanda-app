@@ -1,6 +1,6 @@
 # 0021. Sync de jogos em lotes
 
-- Status: Aceito
+- Status: Substituído por 0022
 - Data: 2026-12-03
 
 ## Contexto
