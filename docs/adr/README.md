@@ -25,7 +25,8 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0019](0019-google-wallet-avisos-de-salvar-e-remover.md) | Google Wallet: avisos de salvar e remover o passe | Aceito |
 | [0020](0020-jogos-sincronizados-thesportsdb.md) | Jogos do Atlético sincronizados do TheSportsDB | Aceito (fonte substituída por 0022) |
 | [0021](0021-sync-de-jogos-em-lotes.md) | Sync de jogos em lotes (a Cloudflare corta respostas acima de ~100 s) | Substituído por 0022 |
-| [0022](0022-jogos-da-espn.md) | Jogos do Atlético vindos da ESPN (substitui a fonte do 0020 e o 0021) | Aceito |
+| [0022](0022-jogos-da-espn.md) | Jogos do Atlético vindos da ESPN (substitui a fonte do 0020 e o 0021) | Aceito (quem busca: 0023) |
+| [0023](0023-espn-buscada-pelo-workflow.md) | ESPN buscada pelo workflow do GitHub Actions, porque bloqueia o IP do Fly.io | Aceito |
 
 ## Modelo
 
