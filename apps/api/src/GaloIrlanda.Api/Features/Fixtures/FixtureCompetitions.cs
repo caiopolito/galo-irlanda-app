@@ -7,8 +7,17 @@ namespace GaloIrlanda.Api.Features.Fixtures;
 /// </summary>
 public sealed record FixtureCompetition(string Name, int LeagueId, IReadOnlyList<string> Rounds, bool Enabled = true);
 
+/// <summary>Um pedaço do sync: algumas rodadas de uma competição, pequeno o bastante para uma requisição só.</summary>
+public sealed record FixtureBatch(FixtureCompetition Competition, IReadOnlyList<string> Rounds);
+
 public static class FixtureCompetitions
 {
+    /// <summary>
+    /// Rodadas por requisição. Com 4 s entre pedidos, 10 rodadas levam uns 40 s; a Cloudflare corta a resposta
+    /// em ~100 s (524), então o sync inteiro não cabe numa chamada só.
+    /// </summary>
+    public const int RoundsPerBatch = 10;
+
     private static readonly string[] Knockout = ["16", "32", "125", "150", "160", "170", "200"];
 
     public static readonly IReadOnlyList<FixtureCompetition> All =
@@ -18,5 +27,12 @@ public static class FixtureCompetitions
         new("Sul-Americana", 4724, ["1", "2", "3", "4", "5", "6", .. Knockout]),
         // O Galo não jogou a Libertadores de 2026; é só ligar quando voltar.
         new("Libertadores", 4501, ["1", "2", "3", "4", "5", "6", .. Knockout], Enabled: false),
+    ];
+
+    /// <summary>As competições ligadas, em lotes na ordem em que o sync os percorre (<c>step</c> = posição).</summary>
+    public static IReadOnlyList<FixtureBatch> Batches { get; } =
+    [
+        .. All.Where(c => c.Enabled)
+            .SelectMany(c => c.Rounds.Chunk(RoundsPerBatch).Select(rounds => new FixtureBatch(c, rounds))),
     ];
 }

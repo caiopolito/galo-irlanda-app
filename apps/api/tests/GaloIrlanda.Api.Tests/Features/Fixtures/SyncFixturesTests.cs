@@ -29,13 +29,38 @@ public sealed class SyncFixturesTests(ApiFactory api) : IAsyncLifetime
         bool home = false, string round = "38") =>
         new($"tsdb:{id}", at ?? Kickoff, opponent, home, round, status);
 
-    private async Task<SyncFixtures.Response> SyncAsync()
+    private async Task<HttpResponseMessage> PostSyncAsync(int step)
     {
         var client = api.CreateClient();
         client.DefaultRequestHeaders.Add(InternalSecretFilter.HeaderName, "segredo-de-teste");
-        var response = await client.PostAsync("/internal/fixtures/sync", null, Ct);
+        return await client.PostAsync($"/internal/fixtures/sync?step={step}", null, Ct);
+    }
+
+    private async Task<SyncFixtures.Response> SyncStepAsync(int step)
+    {
+        var response = await PostSyncAsync(step);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<SyncFixtures.Response>(Json.Options, Ct))!;
+    }
+
+    /// <summary>Faz o que o workflow faz: repete com <c>nextStep</c> até acabar e soma os resultados.</summary>
+    private async Task<SyncFixtures.Response> SyncAsync()
+    {
+        SyncFixtures.Response total = new(0, null, 0, 0, 0, 0, []);
+        for (int? step = 0; step is not null;)
+        {
+            var part = await SyncStepAsync(step.Value);
+            total = total with
+            {
+                Fetched = total.Fetched + part.Fetched,
+                Created = total.Created + part.Created,
+                Updated = total.Updated + part.Updated,
+                EventsUpdated = total.EventsUpdated + part.EventsUpdated,
+                FailedCompetitions = [.. total.FailedCompetitions.Union(part.FailedCompetitions)],
+            };
+            step = part.NextStep;
+        }
+        return total;
     }
 
     private static void AssertCounts(
@@ -67,6 +92,41 @@ public sealed class SyncFixturesTests(ApiFactory api) : IAsyncLifetime
         var response = await api.CreateClient().PostAsync("/internal/fixtures/sync", null, Ct);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Each_step_syncs_one_small_batch_and_points_to_the_next_until_the_end()
+    {
+        var batches = FixtureCompetitions.Batches;
+
+        var first = await SyncStepAsync(0);
+        var last = await SyncStepAsync(batches.Count - 1);
+
+        Assert.All(batches, b => Assert.InRange(b.Rounds.Count, 1, FixtureCompetitions.RoundsPerBatch));
+        Assert.Equal(1, first.NextStep);
+        Assert.Null(last.NextStep);
+        Assert.Equal(FixtureCompetitions.RoundsPerBatch, api.Fixtures.Calls.Count(c => c.League == batches[0].Competition.LeagueId && batches[0].Rounds.Contains(c.Round)));
+        Assert.Equal(batches[0].Rounds.Count + batches[^1].Rounds.Count, api.Fixtures.Calls.Count);
+    }
+
+    [Fact]
+    public async Task Full_walk_asks_for_every_round_of_the_enabled_competitions_once()
+    {
+        await SyncAsync();
+
+        var expected = FixtureCompetitions.All.Where(c => c.Enabled).Sum(c => c.Rounds.Count);
+        Assert.Equal(expected, api.Fixtures.Calls.Count);
+        Assert.Equal(expected, api.Fixtures.Calls.Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(999)]
+    public async Task Step_outside_the_batches_is_not_found(int step)
+    {
+        var response = await PostSyncAsync(step);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
