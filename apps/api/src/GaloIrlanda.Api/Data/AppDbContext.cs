@@ -14,6 +14,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<City> Cities => Set<City>();
     public DbSet<Venue> Venues => Set<Venue>();
     public DbSet<Event> Events => Set<Event>();
+    public DbSet<Fixture> Fixtures => Set<Fixture>();
     public DbSet<PostCategory> PostCategories => Set<PostCategory>();
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<Milestone> Milestones => Set<Milestone>();

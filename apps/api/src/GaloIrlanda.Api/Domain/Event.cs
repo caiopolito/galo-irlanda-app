@@ -24,6 +24,9 @@ public sealed class Event : AuditableEntity, IPublicContent
     public string? DescriptionMd { get; set; }
     public Guid? CoverPhotoId { get; set; }
     public Photo? CoverPhoto { get; set; }
+    /// <summary>Partida de origem (ADR 0020): enquanto houver, horário, adversário e competição vêm do sync.</summary>
+    public Guid? FixtureId { get; set; }
+    public Fixture? Fixture { get; set; }
     public EventStatus Status { get; set; } = EventStatus.Scheduled;
     public bool IsPublished { get; set; }
     public int? Capacity { get; set; }
@@ -57,6 +60,8 @@ internal sealed class EventConfiguration : IEntityTypeConfiguration<Event>
         b.Property(e => e.Version).IsRowVersion();
         b.HasOne(e => e.City).WithMany().HasForeignKey(e => e.CityCode).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(e => e.Venue).WithMany().HasForeignKey(e => e.VenueId).OnDelete(DeleteBehavior.Restrict);
+        b.HasIndex(e => e.FixtureId).IsUnique().HasFilter("fixture_id IS NOT NULL");
+        b.HasOne(e => e.Fixture).WithMany().HasForeignKey(e => e.FixtureId).OnDelete(DeleteBehavior.SetNull);
         b.HasOne(e => e.CoverPhoto).WithMany().HasForeignKey(e => e.CoverPhotoId).OnDelete(DeleteBehavior.SetNull);
         b.ToTable(t =>
         {

@@ -13,6 +13,8 @@ public static class EventsModule
         ListEvents.Map(admin);
         PublishEvent.Map(admin);
         DeleteEvent.Map(admin);
+        LinkEventFixture.Map(admin);
+        UnlinkEventFixture.Map(admin);
 
         var @public = groups.Public.MapGroup("/events").WithTags("Público");
         ListUpcomingEvents.Map(@public);

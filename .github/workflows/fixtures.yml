@@ -1,0 +1,21 @@
+# Sincroniza os jogos do Atlético do TheSportsDB (ADR 0020). Uma vez por dia, de manhã (Dublin e Brasília),
+# para ficar longe do limite da API gratuita. A chamada leva alguns minutos (cerca de 60 pedidos espaçados).
+name: Fixtures
+
+on:
+  schedule:
+    - cron: "30 7 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: POST /internal/fixtures/sync
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 900 \
+            -X POST https://api.galoirlanda.com/internal/fixtures/sync \
+            -H "X-Internal-Secret: $INTERNAL_SECRET"
+        env:
+          INTERNAL_SECRET: ${{ secrets.INTERNAL_SECRET }}
