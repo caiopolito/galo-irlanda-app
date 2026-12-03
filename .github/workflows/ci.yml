@@ -1,0 +1,35 @@
+# Checagens obrigatórias: rodam em toda PR para a main e são reaproveitadas pelo deploy.yml (ADR 0024).
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: API · testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # Testcontainers sobe o Postgres no Docker do próprio runner.
+      - run: dotnet test apps/api/GaloIrlanda.slnx
+
+  web-checks:
+    name: Web · Biome, tipos e testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check:web
+      - run: npm run test:web

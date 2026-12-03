@@ -82,6 +82,7 @@ Faça o merge da branch de trabalho na `main` (PR). O workflow **Deploy** roda o
 - GitHub → Actions → **Cron** → *Run workflow*: termina verde.
 
 ## Dia a dia
+- A `main` só aceita PR com os checks verdes (ruleset, [ADR 0024](adr/0024-checks-obrigatorios-em-pr.md)): `CI` roda na PR e de novo antes do deploy.
 - Push/merge na `main` → deploy automático. Deploy manual: Actions → **Deploy** → *Run workflow*, ou `fly deploy` em `apps/api`.
 - Mudou um segredo: edite `.env.production` e, em `apps/api`, rode as duas linhas `$pairs = ...` e `fly secrets set @pairs` do passo 5 (sem `--stage`: aplica e reinicia as máquinas).
 - Logs: `fly logs -a galo-irlanda-api`; Cloudflare → Workers → `galo-irlanda-web` → Logs.

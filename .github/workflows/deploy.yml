@@ -12,33 +12,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  api-tests:
-    name: API · testes
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 10.0.x
-      # Testcontainers sobe o Postgres no Docker do próprio runner.
-      - run: dotnet test apps/api/GaloIrlanda.slnx
-
-  web-checks:
-    name: Web · Biome, tipos e testes
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run check:web
-      - run: npm run test:web
+  # Os mesmos testes que travam o merge na PR (ADR 0024).
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
 
   deploy-api:
     name: API · Fly.io
-    needs: [api-tests, web-checks]
+    needs: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

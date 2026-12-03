@@ -17,7 +17,7 @@ apps/api             .NET 10, Minimal APIs, Vertical Slice — Fly.io, Postgres 
 packages/api-client  client TypeScript (openapi-fetch) gerado do OpenAPI da API
 docs/                design, ADRs, arquitetura, schema, layouts
 compose.yaml         Postgres 17 local (galo/galo/galo, porta 5432)
-.github/workflows/   deploy.yml (push na main: testes → Fly → Cloudflare), cron.yml (tick a cada 15 min) e fixtures.yml (sync diário dos jogos)
+.github/workflows/   ci.yml (testes e checagens: PR para a main e reaproveitado pelo deploy), deploy.yml (push na main: ci → Fly → Cloudflare), cron.yml (tick a cada 15 min) e fixtures.yml (sync diário dos jogos)
 apps/api/Dockerfile, fly.toml, .env.production (gitignorado) — produção: ver docs/deploy.md
 ```
 
