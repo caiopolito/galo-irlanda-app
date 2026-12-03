@@ -1,10 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { SkeletonRows } from "#/components/feedback/Skeleton";
 import { StatusPill, type StatusTone } from "#/components/ui/StatusPill";
 import styles from "#/features/admin/ui/admin.module.css";
 import { formatDateTime, POST_STATUS } from "#/features/admin/ui/labels";
-import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { Pager } from "#/features/admin/ui/Pager";
 import { api, unwrap } from "#/lib/api";
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/admin/noticias/")({
 function PostsList() {
 	const [page, setPage] = useState(1);
 	const posts = useQuery({
+		placeholderData: keepPreviousData,
 		queryKey: ["posts", page],
 		queryFn: () =>
 			unwrap(
@@ -39,9 +41,11 @@ function PostsList() {
 				}
 			/>
 			{posts.isError && (
-				<Notice tone="error">Não foi possível carregar as notícias.</Notice>
+				<LoadError query={posts}>
+					Não foi possível carregar as notícias.
+				</LoadError>
 			)}
-			<div className={styles.tableWrap}>
+			<div className={styles.tableWrap} aria-busy={posts.isPlaceholderData}>
 				<table className={styles.table}>
 					<thead>
 						<tr>
@@ -52,6 +56,7 @@ function PostsList() {
 						</tr>
 					</thead>
 					<tbody>
+						{posts.isPending && <SkeletonRows columns={4} />}
 						{posts.data?.items.map((post) => {
 							const scheduled =
 								post.status === "published" &&

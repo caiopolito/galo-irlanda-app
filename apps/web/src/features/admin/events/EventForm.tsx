@@ -431,7 +431,12 @@ export function EventForm({
 			</section>
 
 			<div className={styles.actions}>
-				<AdminButton type="submit" variant="primary" busy={saving}>
+				<AdminButton
+					type="submit"
+					variant="primary"
+					busy={saving}
+					busyLabel="Salvando…"
+				>
 					{isNew ? "Criar evento" : "Salvar alterações"}
 				</AdminButton>
 				{extraActions}

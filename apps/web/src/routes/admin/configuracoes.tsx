@@ -2,6 +2,8 @@ import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { PageLoader } from "#/components/feedback/PageLoader";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { Field, inputClass } from "#/features/admin/ui/Field";
@@ -26,6 +28,8 @@ function Settings() {
 				title="Configurações"
 				subtitle="Foto da home, mensalidade e links que aparecem no site."
 			/>
+			{settings.isPending && <PageLoader />}
+			{settings.isError && <LoadError query={settings} />}
 			{settings.data && (
 				<SettingsForm key={settings.data.version} settings={settings.data} />
 			)}
@@ -74,6 +78,7 @@ function SettingsForm({
 				}),
 			),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["settings"] }),
+		meta: { success: "Configurações salvas." },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -85,7 +90,6 @@ function SettingsForm({
 	return (
 		<form className={styles.page} onSubmit={submit}>
 			{error && <Notice tone="error">{error.summary}</Notice>}
-			{save.isSuccess && <Notice tone="success">Configurações salvas.</Notice>}
 			<section className={styles.card}>
 				<div className={styles.form}>
 					<Field
@@ -156,7 +160,12 @@ function SettingsForm({
 				</div>
 			</section>
 			<div className={styles.actions}>
-				<AdminButton type="submit" variant="primary" busy={save.isPending}>
+				<AdminButton
+					type="submit"
+					variant="primary"
+					busy={save.isPending}
+					busyLabel="Salvando…"
+				>
 					Salvar configurações
 				</AdminButton>
 			</div>

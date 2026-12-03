@@ -1,7 +1,9 @@
 import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { SkeletonRows } from "#/components/feedback/Skeleton";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { Field, inputClass } from "#/features/admin/ui/Field";
@@ -25,6 +27,7 @@ function Documents() {
 				subtitle="Estatuto, atas e regras. Só sócios logados baixam; publique para aparecer."
 			/>
 			<UploadForm />
+			{documents.isError && <LoadError query={documents} />}
 			<div className={styles.tableWrap}>
 				<table className={styles.table}>
 					<thead>
@@ -36,6 +39,7 @@ function Documents() {
 						</tr>
 					</thead>
 					<tbody>
+						{documents.isPending && <SkeletonRows columns={4} />}
 						{documents.data?.map((doc) => (
 							<DocumentRow key={`${doc.id}-${doc.version}`} doc={doc} />
 						))}
@@ -50,6 +54,7 @@ function Documents() {
 }
 
 function UploadForm() {
+	const form = useRef<HTMLFormElement>(null);
 	const queryClient = useQueryClient();
 	const [title, setTitle] = useState("");
 	const [file, setFile] = useState<File | null>(null);
@@ -71,10 +76,12 @@ function UploadForm() {
 				);
 		},
 		onSuccess: async () => {
+			form.current?.reset();
 			setTitle("");
 			setFile(null);
 			await queryClient.invalidateQueries({ queryKey: ["documents"] });
 		},
+		meta: { success: "Documento enviado.", inlineError: true },
 	});
 	const error = upload.error instanceof ApiError ? upload.error : null;
 
@@ -84,7 +91,7 @@ function UploadForm() {
 	};
 
 	return (
-		<form className={styles.card} onSubmit={submit}>
+		<form ref={form} className={styles.card} onSubmit={submit}>
 			<h2 className={styles.cardTitle}>Enviar documento</h2>
 			{error && (
 				<Notice tone="error">
@@ -125,6 +132,7 @@ function UploadForm() {
 					type="submit"
 					variant="primary"
 					busy={upload.isPending}
+					busyLabel="Enviando…"
 					disabled={!file}
 				>
 					Enviar
@@ -157,6 +165,7 @@ function DocumentRow({ doc }: { doc: Schemas["ManageDocumentsItem"] }) {
 				}),
 			),
 		onSuccess: refresh,
+		meta: { success: "Documento salvo." },
 	});
 	const remove = useMutation({
 		mutationFn: () =>
@@ -166,6 +175,7 @@ function DocumentRow({ doc }: { doc: Schemas["ManageDocumentsItem"] }) {
 				}),
 			),
 		onSuccess: refresh,
+		meta: { success: "Documento excluído." },
 	});
 
 	return (
@@ -208,12 +218,17 @@ function DocumentRow({ doc }: { doc: Schemas["ManageDocumentsItem"] }) {
 			</td>
 			<td>
 				<div className={styles.actions}>
-					<AdminButton busy={save.isPending} onClick={() => save.mutate()}>
+					<AdminButton
+						busy={save.isPending}
+						busyLabel="Salvando…"
+						onClick={() => save.mutate()}
+					>
 						Salvar
 					</AdminButton>
 					<AdminButton
 						variant="danger"
 						busy={remove.isPending}
+						busyLabel="Excluindo…"
 						onClick={() =>
 							confirm("Excluir este documento?") && remove.mutate()
 						}

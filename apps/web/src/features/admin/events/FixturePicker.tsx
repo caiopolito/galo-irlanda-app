@@ -53,11 +53,14 @@ export function FixturePicker({
 					id={id}
 					className={selectClass(false)}
 					value={value}
+					disabled={fixtures.isPending}
 					onChange={(e) =>
 						onChange(items.find((item) => item.id === e.target.value) ?? null)
 					}
 				>
-					<option value="">Nenhum: digitar à mão</option>
+					<option value="">
+						{fixtures.isPending ? "Carregando jogos…" : "Nenhum: digitar à mão"}
+					</option>
 					{items.map((item) => (
 						<option key={item.id} value={item.id}>
 							{fixtureLabel(item)}

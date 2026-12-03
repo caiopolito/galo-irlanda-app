@@ -24,6 +24,7 @@ function NewPost() {
 			await queryClient.invalidateQueries({ queryKey: ["posts"] });
 			await navigate({ to: "/admin/noticias/$id", params: { id: created.id } });
 		},
+		meta: { success: "Rascunho salvo." },
 	});
 
 	return (

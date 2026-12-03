@@ -1,6 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	keepPreviousData,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { SkeletonRows } from "#/components/feedback/Skeleton";
 import { StatusPill, type StatusTone } from "#/components/ui/StatusPill";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
@@ -26,6 +33,7 @@ function Members() {
 	const [search, setSearch] = useState("");
 	const [page, setPage] = useState(1);
 	const members = useQuery({
+		placeholderData: keepPreviousData,
 		queryKey: ["members", search, page],
 		queryFn: () =>
 			unwrap(
@@ -42,6 +50,7 @@ function Members() {
 				}),
 			),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["members"] }),
+		meta: { success: "Carteirinha reemitida." },
 	});
 
 	return (
@@ -50,6 +59,7 @@ function Members() {
 				title="Sócios"
 				subtitle="Quem pagou virou sócio. A situação da mensalidade vem do Stripe."
 			/>
+			{members.isError && <LoadError query={members} />}
 			<input
 				className={inputClass(false)}
 				placeholder="Buscar por nome, e-mail ou número"
@@ -60,7 +70,7 @@ function Members() {
 				}}
 				style={{ maxWidth: 420 }}
 			/>
-			<div className={styles.tableWrap}>
+			<div className={styles.tableWrap} aria-busy={members.isPlaceholderData}>
 				<table className={styles.table}>
 					<thead>
 						<tr>
@@ -73,6 +83,7 @@ function Members() {
 						</tr>
 					</thead>
 					<tbody>
+						{members.isPending && <SkeletonRows columns={6} />}
 						{members.data?.items.map((member) => {
 							const status = STATUS[member.status] ?? {
 								label: member.status,
@@ -106,6 +117,11 @@ function Members() {
 									<td>
 										<AdminButton
 											variant="ghost"
+											busy={
+												reissue.isPending && reissue.variables === member.userId
+											}
+											busyLabel="Reemitindo…"
+											disabled={reissue.isPending}
 											onClick={() =>
 												confirm(
 													`Reemitir a carteirinha de ${member.fullName}? O QR antigo deixa de valer.`,

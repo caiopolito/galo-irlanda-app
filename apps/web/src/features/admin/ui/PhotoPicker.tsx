@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { Skeleton } from "#/components/feedback/Skeleton";
 import { api, photoUrl, unwrap } from "#/lib/api";
 import { cx } from "#/lib/cx";
 import { AdminButton } from "./AdminButton";
@@ -71,6 +73,8 @@ export function PhotoPicker({
 							em Fotos.
 						</p>
 					)}
+					{photos.isPending && <Skeleton />}
+					{photos.isError && <LoadError query={photos} />}
 					<div className={styles.photoGrid}>
 						{options.map((photo) => (
 							<button

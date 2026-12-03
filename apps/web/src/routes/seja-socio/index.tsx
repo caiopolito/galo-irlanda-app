@@ -13,6 +13,7 @@ import { Notice } from "#/features/admin/ui/Notice";
 import styles from "#/features/member/signup.module.css";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { formatMoney } from "#/lib/money";
+import { useLeaving } from "#/lib/use-leaving";
 
 interface Search {
 	ref?: string;
@@ -49,6 +50,7 @@ function BecomeMember() {
 	const set = (key: keyof typeof values, value: string) =>
 		setValues((v) => ({ ...v, [key]: value }));
 
+	const [leaving, leaveTo] = useLeaving();
 	const checkout = useMutation({
 		mutationFn: () =>
 			unwrap(
@@ -60,9 +62,8 @@ function BecomeMember() {
 					},
 				}),
 			),
-		onSuccess: ({ checkoutUrl }) => {
-			window.location.assign(checkoutUrl);
-		},
+		onSuccess: ({ checkoutUrl }) => leaveTo(checkoutUrl),
+		meta: { inlineError: true },
 	});
 	const error = checkout.error instanceof ApiError ? checkout.error : null;
 	const fee = content.settings.membershipFeeCents;
@@ -186,7 +187,8 @@ function BecomeMember() {
 					<AdminButton
 						type="submit"
 						variant="primary"
-						busy={checkout.isPending}
+						busy={checkout.isPending || leaving}
+						busyLabel="Abrindo o pagamento…"
 					>
 						Ir para o pagamento
 					</AdminButton>

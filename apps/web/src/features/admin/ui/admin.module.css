@@ -82,7 +82,7 @@
 }
 
 .error {
-	color: #ff8a7a;
+	color: var(--color-danger);
 	font-size: 12px;
 	font-weight: 600;
 }
@@ -115,7 +115,7 @@
 }
 
 .invalid {
-	border-color: #ff8a7a;
+	border-color: var(--color-danger);
 }
 
 .checkbox {
@@ -162,6 +162,21 @@
 	cursor: not-allowed;
 }
 
+.button[aria-busy="true"] {
+	opacity: 0.8;
+	cursor: progress;
+}
+
+.button:active:not(:disabled) {
+	transform: scale(0.97);
+}
+
+/* Lista mostrando a página anterior enquanto a nova não chega */
+.tableWrap[aria-busy="true"],
+.photoGrid[aria-busy="true"] {
+	opacity: 0.55;
+}
+
 .primary {
 	background: var(--color-amber);
 	color: var(--color-ink);
@@ -183,9 +198,9 @@
 }
 
 .danger {
-	border-color: #6b2b24;
+	border-color: var(--color-danger-line);
 	background: transparent;
-	color: #ff8a7a;
+	color: var(--color-danger);
 }
 
 .ghost {
@@ -202,15 +217,15 @@
 }
 
 .noticeError {
-	border: 1px solid #6b2b24;
-	background: #2a1512;
-	color: #ffb4a8;
+	border: 1px solid var(--color-danger-line);
+	background: var(--color-danger-wash);
+	color: var(--color-danger-text);
 }
 
 .noticeSuccess {
-	border: 1px solid #3d4a24;
-	background: #1a2112;
-	color: #cfe3a2;
+	border: 1px solid var(--color-success-line);
+	background: var(--color-success-wash);
+	color: var(--color-success);
 }
 
 .noticeInfo {
@@ -317,6 +332,12 @@
 	font-size: 13px;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+.uploadProgress {
+	width: 100%;
+	height: 8px;
+	accent-color: var(--color-amber);
 }
 
 /* Painel lateral e diálogo */

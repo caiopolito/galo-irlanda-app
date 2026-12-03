@@ -37,6 +37,7 @@ export function FixtureLinkCard({
 			setChosen("");
 			await refresh();
 		},
+		meta: { success: "Evento vinculado ao calendário." },
 	});
 	const unlink = useMutation({
 		mutationFn: () =>
@@ -46,6 +47,7 @@ export function FixtureLinkCard({
 				}),
 			),
 		onSuccess: refresh,
+		meta: { success: "Evento desvinculado." },
 	});
 	const error = link.error ?? unlink.error;
 	const apiError = error instanceof ApiError ? error : null;
@@ -68,6 +70,7 @@ export function FixtureLinkCard({
 					<AdminButton
 						variant="secondary"
 						busy={unlink.isPending}
+						busyLabel="Desvinculando…"
 						onClick={() => unlink.mutate()}
 					>
 						Desvincular do calendário
@@ -85,6 +88,7 @@ export function FixtureLinkCard({
 						variant="primary"
 						disabled={chosen === ""}
 						busy={link.isPending}
+						busyLabel="Vinculando…"
 						onClick={() => link.mutate()}
 					>
 						Vincular

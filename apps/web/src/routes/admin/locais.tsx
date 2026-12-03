@@ -2,6 +2,8 @@ import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { SkeletonRows } from "#/components/feedback/Skeleton";
 import { StatusPill } from "#/components/ui/StatusPill";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
@@ -32,6 +34,7 @@ function Venues() {
 					</AdminButton>
 				}
 			/>
+			{venues.isError && <LoadError query={venues} />}
 			<div className={styles.split}>
 				<div className={styles.tableWrap}>
 					<table className={styles.table}>
@@ -43,6 +46,7 @@ function Venues() {
 							</tr>
 						</thead>
 						<tbody>
+							{venues.isPending && <SkeletonRows columns={3} />}
 							{venues.data?.map((venue) => (
 								<tr key={venue.id}>
 									<td>
@@ -162,6 +166,7 @@ function VenueForm({
 			await queryClient.invalidateQueries({ queryKey: ["venues"] });
 			onDone();
 		},
+		meta: { success: "Local salvo." },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -293,7 +298,12 @@ function VenueForm({
 				</label>
 			)}
 			<div className={styles.actions}>
-				<AdminButton type="submit" variant="primary" busy={save.isPending}>
+				<AdminButton
+					type="submit"
+					variant="primary"
+					busy={save.isPending}
+					busyLabel="Salvando…"
+				>
 					Salvar local
 				</AdminButton>
 			</div>

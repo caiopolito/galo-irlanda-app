@@ -1,10 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { SkeletonRows } from "#/components/feedback/Skeleton";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { formatDateTime } from "#/features/admin/ui/labels";
-import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { Pager } from "#/features/admin/ui/Pager";
 import { api, unwrap } from "#/lib/api";
@@ -53,6 +54,7 @@ function History() {
 	const [entityType, setEntityType] = useState<string | undefined>();
 	const [page, setPage] = useState(1);
 	const history = useQuery({
+		placeholderData: keepPreviousData,
 		queryKey: ["history", entityType, page],
 		queryFn: () =>
 			unwrap(
@@ -86,9 +88,11 @@ function History() {
 				))}
 			</div>
 			{history.isError && (
-				<Notice tone="error">Só admins veem o histórico.</Notice>
+				<LoadError query={history}>
+					Não deu pra carregar o histórico. Só admins veem esta página.
+				</LoadError>
 			)}
-			<div className={styles.tableWrap}>
+			<div className={styles.tableWrap} aria-busy={history.isPlaceholderData}>
 				<table className={styles.table}>
 					<thead>
 						<tr>
@@ -99,6 +103,7 @@ function History() {
 						</tr>
 					</thead>
 					<tbody>
+						{history.isPending && <SkeletonRows columns={4} />}
 						{history.data?.items.map((item) => (
 							<tr key={item.id}>
 								<td className={styles.muted} style={{ whiteSpace: "nowrap" }}>

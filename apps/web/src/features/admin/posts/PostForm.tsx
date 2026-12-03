@@ -157,7 +157,12 @@ export function PostForm({
 				</div>
 			</section>
 			<div className={styles.actions}>
-				<AdminButton type="submit" variant="primary" busy={saving}>
+				<AdminButton
+					type="submit"
+					variant="primary"
+					busy={saving}
+					busyLabel="Salvando…"
+				>
 					{submitLabel}
 				</AdminButton>
 				{extraActions}

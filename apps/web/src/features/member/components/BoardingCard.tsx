@@ -1,6 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { BusyLabel } from "#/components/feedback/BusyLabel";
+import { LoadError } from "#/components/feedback/LoadError";
+import { Skeleton } from "#/components/feedback/Skeleton";
 import { Logo } from "#/components/ui/Logo";
 import { api, apiBaseUrl, unwrap } from "#/lib/api";
+import { showToast } from "#/lib/feedback/toast-store";
+import { useLeaving } from "#/lib/use-leaving";
 import styles from "../member.module.css";
 import { memberKeys } from "../useMember";
 
@@ -16,12 +21,21 @@ export function BoardingCard() {
 		queryFn: () => unwrap(api.GET("/api/socio/card")),
 	});
 	// O link é um JWT assinado na hora: busca no clique e vai direto para o Google Wallet.
+	const [leaving, leaveTo] = useLeaving();
 	const googleWallet = useMutation({
 		mutationFn: () => unwrap(api.GET("/api/socio/card/google-wallet")),
-		onSuccess: ({ url }) => window.location.assign(url),
+		onSuccess: ({ url }) => leaveTo(url),
+		meta: { inlineError: true },
 	});
+	const opening = googleWallet.isPending || leaving;
 	if (!card.data)
-		return <div className={styles.card} style={{ minHeight: 260 }} />;
+		return (
+			<div className={styles.card} style={{ minHeight: 260 }}>
+				<div className={styles.cardMain}>
+					{card.isError ? <LoadError query={card} /> : <Skeleton lines={6} />}
+				</div>
+			</div>
+		);
 
 	const { fullName, memberNumber, validUntil, isActive, qrSvg } = card.data;
 	const walletReady = card.data.googleWallet && !isApple();
@@ -114,10 +128,13 @@ export function BoardingCard() {
 					<button
 						type="button"
 						className={walletClass}
-						disabled={googleWallet.isPending}
+						disabled={opening}
+						aria-busy={opening || undefined}
 						onClick={() => googleWallet.mutate()}
 					>
-						{googleWallet.isPending ? "Abrindo…" : walletLabel}
+						<BusyLabel busy={opening} busyLabel="Abrindo…">
+							{walletLabel}
+						</BusyLabel>
 					</button>
 				) : (
 					<button
@@ -129,7 +146,11 @@ export function BoardingCard() {
 						Adicionar à Wallet (em breve)
 					</button>
 				)}
-				<a href={`${apiBaseUrl}/api/socio/card.pdf`} className={styles.btn}>
+				<a
+					href={`${apiBaseUrl}/api/socio/card.pdf`}
+					className={styles.btn}
+					onClick={() => showToast("info", "Gerando seu PDF, já já ele baixa.")}
+				>
 					Baixar PDF
 				</a>
 			</div>

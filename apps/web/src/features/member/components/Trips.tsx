@@ -1,5 +1,8 @@
 import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { LoadError } from "#/components/feedback/LoadError";
+import { Skeleton } from "#/components/feedback/Skeleton";
+import { Spinner } from "#/components/feedback/Spinner";
 import { FlapTile } from "#/components/ui/FlapTile";
 import { api, apiBaseUrl, unwrap } from "#/lib/api";
 import { formatDayMonth, formatTime, formatWeekdayShort } from "#/lib/time";
@@ -26,7 +29,27 @@ function useRsvp() {
 			),
 		onSuccess: () =>
 			queryClient.invalidateQueries({ queryKey: memberKeys.events }),
+		meta: { success: "Presença anotada." },
 	});
+}
+
+/**
+ * Resposta a mostrar num evento: a escolhida já aparece marcada enquanto a API grava; se der erro,
+ * volta para a anterior.
+ */
+function useAnswer() {
+	const rsvp = useRsvp();
+	return {
+		answer: rsvp.mutate,
+		saving: rsvp.isPending,
+		of: (id: string, saved: Answer | null | undefined) => {
+			const sending = rsvp.isPending && rsvp.variables.id === id;
+			return {
+				current: sending ? rsvp.variables.answer : saved,
+				sending,
+			};
+		},
+	};
 }
 
 function useEvents() {
@@ -39,8 +62,17 @@ function useEvents() {
 /** "Seu próximo embarque" com o horário duplo e a pergunta "Você vai?". */
 export function NextTrip() {
 	const events = useEvents();
-	const rsvp = useRsvp();
+	const rsvp = useAnswer();
 	const next = events.data?.next;
+
+	if (!events.data) {
+		return (
+			<div className={styles.panel}>
+				<span className={styles.eyebrow}>Seu próximo embarque</span>
+				{events.isError ? <LoadError query={events} /> : <Skeleton lines={5} />}
+			</div>
+		);
+	}
 
 	if (!next) {
 		return (
@@ -54,6 +86,7 @@ export function NextTrip() {
 	}
 
 	const start = new Date(next.startsAt);
+	const mine = rsvp.of(next.id, next.myAnswer);
 	return (
 		<div className={styles.panel}>
 			<span className={styles.eyebrow}>Seu próximo embarque</span>
@@ -85,21 +118,20 @@ export function NextTrip() {
 					<button
 						key={option.value}
 						type="button"
-						aria-pressed={next.myAnswer === option.value}
-						className={`${styles.rsvpOption} ${next.myAnswer === option.value ? styles.rsvpSelected : ""}`}
-						disabled={rsvp.isPending}
-						onClick={() => rsvp.mutate({ id: next.id, answer: option.value })}
+						aria-pressed={mine.current === option.value}
+						aria-busy={
+							(mine.sending && mine.current === option.value) || undefined
+						}
+						className={`${styles.rsvpOption} ${mine.current === option.value ? styles.rsvpSelected : ""}`}
+						disabled={rsvp.saving}
+						onClick={() => rsvp.answer({ id: next.id, answer: option.value })}
 					>
 						{option.label}
-						{next.myAnswer === option.value && " ✓"}
+						{mine.current === option.value &&
+							(mine.sending ? <Spinner /> : " ✓")}
 					</button>
 				))}
 			</fieldset>
-			{rsvp.isError && (
-				<span className={styles.muted}>
-					Não deu para salvar. As vagas podem ter acabado.
-				</span>
-			)}
 		</div>
 	);
 }
@@ -107,7 +139,7 @@ export function NextTrip() {
 /** "Meus embarques": todos os próximos eventos com a resposta do sócio. */
 export function MyTrips() {
 	const events = useEvents();
-	const rsvp = useRsvp();
+	const rsvp = useAnswer();
 	const calendarUrl =
 		`${apiBaseUrl || (typeof window !== "undefined" ? window.location.origin : "")}/api/public/events.ics`.replace(
 			/^https?:/,
@@ -122,15 +154,18 @@ export function MyTrips() {
 					Sincronizar com meu calendário
 				</a>
 			</div>
+			{events.isPending && <Skeleton lines={4} />}
+			{events.isError && <LoadError query={events} />}
 			{events.data?.events.length === 0 && (
 				<p className={styles.text}>Nenhum evento marcado.</p>
 			)}
 			<ul className={styles.trips}>
 				{events.data?.events.map((event) => {
 					const start = new Date(event.startsAt);
+					const mine = rsvp.of(event.id, event.myAnswer);
 					return (
 						<li key={event.id} className={styles.trip}>
-							<FlapTile size="sm" accent={event.myAnswer === "going"}>
+							<FlapTile size="sm" accent={mine.current === "going"}>
 								{formatWeekdayShort(start, "dublin")}{" "}
 								{formatDayMonth(start, "dublin")}
 							</FlapTile>
@@ -149,14 +184,24 @@ export function MyTrips() {
 									<button
 										key={option.value}
 										type="button"
-										aria-pressed={event.myAnswer === option.value}
-										className={`${styles.answerChip} ${event.myAnswer === option.value ? styles.answerChipOn : ""}`}
-										disabled={rsvp.isPending}
+										aria-pressed={mine.current === option.value}
+										aria-busy={
+											(mine.sending && mine.current === option.value) ||
+											undefined
+										}
+										className={`${styles.answerChip} ${mine.current === option.value ? styles.answerChipOn : ""}`}
+										disabled={rsvp.saving}
 										onClick={() =>
-											rsvp.mutate({ id: event.id, answer: option.value })
+											rsvp.answer({ id: event.id, answer: option.value })
 										}
 									>
 										{option.value === "not_going" ? "Não vou" : option.label}
+										{mine.sending && mine.current === option.value && (
+											<>
+												{" "}
+												<Spinner />
+											</>
+										)}
 									</button>
 								))}
 							</div>

@@ -2,6 +2,8 @@ import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { Skeleton } from "#/components/feedback/Skeleton";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { Field, inputClass, textareaClass } from "#/features/admin/ui/Field";
@@ -24,6 +26,8 @@ function Cities() {
 				title="Cidades"
 				subtitle="Os “portões” da seção “Três portões, uma Massa só.”"
 			/>
+			{cities.isPending && <Skeleton />}
+			{cities.isError && <LoadError query={cities} />}
 			{cities.data?.map((city) => (
 				<CityCard key={`${city.code}-${city.version}`} city={city} />
 			))}
@@ -57,6 +61,7 @@ function CityCard({ city }: { city: Schemas["ListCitiesItem"] }) {
 				}),
 			),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cities"] }),
+		meta: { success: "Cidade salva." },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -128,10 +133,14 @@ function CityCard({ city }: { city: Schemas["ListCitiesItem"] }) {
 				</label>
 			</div>
 			<div className={styles.actions}>
-				<AdminButton type="submit" variant="primary" busy={save.isPending}>
+				<AdminButton
+					type="submit"
+					variant="primary"
+					busy={save.isPending}
+					busyLabel="Salvando…"
+				>
 					Salvar
 				</AdminButton>
-				{save.isSuccess && <span className={styles.muted}>Salvo.</span>}
 			</div>
 		</form>
 	);
@@ -156,6 +165,7 @@ function NewCity() {
 			setValues({ code: "", name: "" });
 			await queryClient.invalidateQueries({ queryKey: ["cities"] });
 		},
+		meta: { success: "Cidade adicionada." },
 	});
 	const error = create.error instanceof ApiError ? create.error : null;
 
@@ -201,7 +211,11 @@ function NewCity() {
 				</Field>
 			</div>
 			<div className={styles.actions}>
-				<AdminButton type="submit" busy={create.isPending}>
+				<AdminButton
+					type="submit"
+					busy={create.isPending}
+					busyLabel="Adicionando…"
+				>
 					Adicionar cidade
 				</AdminButton>
 			</div>

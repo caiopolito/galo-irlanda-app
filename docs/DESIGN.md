@@ -73,6 +73,23 @@ Cada jogo é um "voo" de volta pra BH. O site usa a linguagem de aeroporto (pain
 - Tamanhos com `clamp()`, grids `repeat(auto-fit, minmax(...))`, `flex-wrap`.
 - **Mobile (≤ 480 px)**: painel de partidas vira cartões empilhados; cidades e benefícios viram carrossel horizontal; linha do tempo vertical; área do sócio ganha barra de navegação fixa embaixo (Carteirinha · Jogos · Votações · Perfil).
 
+### Retorno de ações (regra: quem clicou sabe o que está acontecendo)
+
+| Situação | O que aparece | Componente |
+|---|---|---|
+| Troca de página, primeira carga ou ação enviada (acima de 150 ms) | Faixa âmbar animada no topo | `ProgressBar` (global) |
+| Botão trabalhando | Rodinha, botão travado; texto ("Excluindo…") quando ajuda | `AdminButton busy busyLabel`, `BusyLabel` |
+| Ação deu certo ou falhou | Aviso flutuante no rodapé (sucesso 4 s, erro 8 s; no celular, acima da barra fixa) | `Toaster` |
+| Conteúdo chegando | Esqueleto no lugar; nunca mostrar "nada por aqui" antes da resposta | `Skeleton`, `SkeletonRows` |
+| Tela inteira carregando | Rodinha; depois de 4 s, "A API tá acordando…" | `PageLoader` |
+| Falha ao carregar | Mensagem com "Tentar de novo" | `LoadError` |
+| Troca de página numa lista | A lista anterior fica esmaecida até a nova chegar | `keepPreviousData` + `aria-busy` |
+| Presença (RSVP) | A escolha já aparece marcada enquanto grava; volta se der erro | `Trips.tsx` |
+
+Os componentes ficam em `components/feedback/`. Erro e sucesso usam os tokens `--color-danger*` e
+`--color-success*` de `tokens.css`. Com `prefers-reduced-motion`, as animações param; texto e
+estado continuam.
+
 ## Estrutura das páginas
 
 ### Landing pública (A)

@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { LoadError } from "#/components/feedback/LoadError";
+import { Skeleton } from "#/components/feedback/Skeleton";
 import { api, apiBaseUrl, photoUrl, unwrap } from "#/lib/api";
 import styles from "../member.module.css";
 import { memberKeys } from "../useMember";
@@ -8,7 +10,7 @@ export function Benefits() {
 		queryKey: memberKeys.benefits,
 		queryFn: () => unwrap(api.GET("/api/socio/benefits")),
 	});
-	if (!benefits.data?.length) return null;
+	if (benefits.data?.length === 0) return null;
 
 	return (
 		<section
@@ -16,8 +18,10 @@ export function Benefits() {
 			style={{ display: "flex", flexDirection: "column", gap: 16 }}
 		>
 			<h2 className={styles.h2}>Seus benefícios</h2>
+			{benefits.isPending && <Skeleton />}
+			{benefits.isError && <LoadError query={benefits} />}
 			<div className={styles.benefits}>
-				{benefits.data.map((benefit) => (
+				{benefits.data?.map((benefit) => (
 					<div key={benefit.id} className={styles.benefit}>
 						<span
 							className={`${styles.benefitHeadline} ${benefit.highlight ? styles.benefitHighlight : ""}`}
@@ -52,6 +56,7 @@ export function TaggedPhotos() {
 			),
 		onSuccess: () =>
 			queryClient.invalidateQueries({ queryKey: memberKeys.photos }),
+		meta: { success: "Marcação removida." },
 	});
 
 	return (
@@ -64,6 +69,8 @@ export function TaggedPhotos() {
 					<span className={styles.muted}>{photos.data.total} no total</span>
 				)}
 			</div>
+			{photos.isPending && <Skeleton />}
+			{photos.isError && <LoadError query={photos} />}
 			{photos.data?.total === 0 ? (
 				<p className={styles.text}>
 					Nenhuma ainda. Quando a diretoria marcar você numa foto, ela aparece
@@ -81,9 +88,12 @@ export function TaggedPhotos() {
 							<button
 								type="button"
 								className={styles.untag}
+								disabled={untag.isPending}
 								onClick={() => untag.mutate(photo.id)}
 							>
-								Tirar minha marcação
+								{untag.isPending && untag.variables === photo.id
+									? "Tirando…"
+									: "Tirar minha marcação"}
 							</button>
 						</div>
 					))}
@@ -102,6 +112,8 @@ export function Documents() {
 	return (
 		<section className={styles.panel}>
 			<h2 className={styles.h2}>Documentos</h2>
+			{documents.isPending && <Skeleton />}
+			{documents.isError && <LoadError query={documents} />}
 			{documents.data?.length === 0 ? (
 				<p className={styles.text}>Nenhum documento publicado ainda.</p>
 			) : (

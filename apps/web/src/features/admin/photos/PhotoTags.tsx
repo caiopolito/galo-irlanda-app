@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Skeleton } from "#/components/feedback/Skeleton";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { inputClass } from "#/features/admin/ui/Field";
@@ -44,17 +45,20 @@ export function PhotoTags({ photoId }: { photoId: string }) {
 			),
 		onSuccess: (tagged) =>
 			queryClient.setQueryData(["photos", "tags", photoId], tagged),
+		meta: { success: "Marcação salva." },
 	});
 	const current = tags.data?.map((t) => t.userId) ?? [];
 
 	return (
 		<div className={styles.field}>
 			<span className={styles.label}>Sócios na foto</span>
+			{tags.isPending && <Skeleton lines={1} />}
 			<div className={styles.badges}>
 				{tags.data?.map((tag) => (
 					<AdminButton
 						key={tag.userId}
 						variant="secondary"
+						disabled={save.isPending}
 						onClick={() =>
 							save.mutate(current.filter((id) => id !== tag.userId))
 						}
@@ -72,12 +76,14 @@ export function PhotoTags({ photoId }: { photoId: string }) {
 				value={search}
 				onChange={(e) => setSearch(e.target.value)}
 			/>
+			{candidates.isLoading && <span className={styles.hint}>Procurando…</span>}
 			{candidates.data?.items
 				.filter((m) => !current.includes(m.userId))
 				.map((member) => (
 					<AdminButton
 						key={member.userId}
 						variant="ghost"
+						disabled={save.isPending}
 						onClick={() => {
 							save.mutate([...current, member.userId]);
 							setSearch("");

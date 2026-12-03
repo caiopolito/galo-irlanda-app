@@ -1,11 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { SkeletonRows } from "#/components/feedback/Skeleton";
 import { StatusPill } from "#/components/ui/StatusPill";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { EVENT_KIND, EVENT_STATUS } from "#/features/admin/ui/labels";
-import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { Pager } from "#/features/admin/ui/Pager";
 import { api, unwrap } from "#/lib/api";
@@ -26,6 +27,7 @@ function EventsList() {
 	const [scope, setScope] = useState<Scope>("upcoming");
 	const [page, setPage] = useState(1);
 	const events = useQuery({
+		placeholderData: keepPreviousData,
 		queryKey: ["events", scope, page],
 		queryFn: () =>
 			unwrap(
@@ -67,9 +69,11 @@ function EventsList() {
 			</div>
 
 			{events.isError && (
-				<Notice tone="error">Não foi possível carregar os eventos.</Notice>
+				<LoadError query={events}>
+					Não foi possível carregar os eventos.
+				</LoadError>
 			)}
-			<div className={styles.tableWrap}>
+			<div className={styles.tableWrap} aria-busy={events.isPlaceholderData}>
 				<table className={styles.table}>
 					<thead>
 						<tr>
@@ -81,6 +85,7 @@ function EventsList() {
 						</tr>
 					</thead>
 					<tbody>
+						{events.isPending && <SkeletonRows columns={5} />}
 						{events.data?.items.map((event) => {
 							const start = new Date(event.startsAt);
 							return (

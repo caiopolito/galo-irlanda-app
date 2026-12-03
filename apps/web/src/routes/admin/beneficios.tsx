@@ -2,6 +2,8 @@ import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { LoadError } from "#/components/feedback/LoadError";
+import { Skeleton } from "#/components/feedback/Skeleton";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { Field, inputClass } from "#/features/admin/ui/Field";
@@ -24,6 +26,8 @@ function Benefits() {
 				title="Benefícios"
 				subtitle="Os cards de “Seus benefícios” na área do sócio."
 			/>
+			{benefits.isPending && <Skeleton />}
+			{benefits.isError && <LoadError query={benefits} />}
 			{benefits.data?.map((benefit) => (
 				<BenefitRow
 					key={`${benefit.id}-${benefit.version}`}
@@ -91,6 +95,7 @@ function BenefitRow({
 				});
 			await refresh();
 		},
+		meta: { success: "Benefício salvo." },
 	});
 	const remove = useMutation({
 		mutationFn: () =>
@@ -100,6 +105,7 @@ function BenefitRow({
 				}),
 			),
 		onSuccess: refresh,
+		meta: { success: "Benefício excluído." },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -189,6 +195,7 @@ function BenefitRow({
 					type="submit"
 					variant={benefit ? "secondary" : "primary"}
 					busy={save.isPending}
+					busyLabel="Salvando…"
 				>
 					{benefit ? "Salvar" : "Adicionar"}
 				</AdminButton>
@@ -196,6 +203,7 @@ function BenefitRow({
 					<AdminButton
 						variant="danger"
 						busy={remove.isPending}
+						busyLabel="Excluindo…"
 						onClick={() =>
 							confirm("Excluir este benefício?") && remove.mutate()
 						}
