@@ -14,6 +14,7 @@ import { Notice } from "#/features/admin/ui/Notice";
 import { PhotoPicker } from "#/features/admin/ui/PhotoPicker";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { formatDualTime, fromZonedInput, toZonedInput } from "#/lib/time";
+import { type FixtureItem, FixturePicker } from "./FixturePicker";
 
 const OTHER_PLACE = "__outro__";
 
@@ -33,11 +34,13 @@ export interface EventFormValues {
 	capacity: string;
 	spotsTaken: string;
 	publish: boolean;
+	/** Jogo do calendário: horário, adversário e campeonato vêm dele (ADR 0020). */
+	fixtureId: string;
 }
 
 export const emptyEvent: EventFormValues = {
 	kind: "match",
-	title: "Galo × ",
+	title: "Atlético x ",
 	startsAt: "",
 	cityCode: "DUB",
 	venueId: "",
@@ -51,6 +54,7 @@ export const emptyEvent: EventFormValues = {
 	capacity: "",
 	spotsTaken: "0",
 	publish: false,
+	fixtureId: "",
 };
 
 export function eventToForm(
@@ -72,6 +76,7 @@ export function eventToForm(
 		capacity: event.capacity?.toString() ?? "",
 		spotsTaken: event.spotsTaken.toString(),
 		publish: event.isPublished,
+		fixtureId: event.fixtureId ?? "",
 	};
 }
 
@@ -134,6 +139,29 @@ export function EventForm({
 		(v) => v.cityCode.trim() === values.cityCode && v.isActive,
 	);
 
+	const linked = values.fixtureId !== "";
+	// Na criação o título nasce "Atlético x Adversário" no servidor; depois dá para editar.
+	const titleLocked = linked && isNew;
+
+	const pickFixture = (fixture: FixtureItem | null) =>
+		setValues((current) =>
+			fixture === null
+				? { ...current, fixtureId: "" }
+				: {
+						...current,
+						fixtureId: fixture.id,
+						kind: "match",
+						title: `Atlético x ${fixture.opponent}`,
+						startsAt: toZonedInput(fixture.startsAt, "dublin"),
+						opponent: fixture.opponent,
+						competition: fixture.competition,
+						status:
+							fixture.status === "postponed" || fixture.status === "cancelled"
+								? fixture.status
+								: current.status,
+					},
+		);
+
 	const submit = (event: FormEvent) => {
 		event.preventDefault();
 		onSubmit(values);
@@ -151,11 +179,20 @@ export function EventForm({
 			<section className={styles.card}>
 				<h2 className={styles.cardTitle}>O que e quando</h2>
 				<div className={styles.form}>
+					{isNew && (
+						<FixturePicker
+							label="Jogo do calendário"
+							hint="Escolha o jogo e o horário, adversário e campeonato vêm prontos. Encontros e jogos fora do calendário: deixe em branco."
+							value={values.fixtureId}
+							onChange={pickFixture}
+						/>
+					)}
 					<Field label="Tipo">
 						{(id) => (
 							<select
 								id={id}
 								className={selectClass(false)}
+								disabled={linked}
 								value={values.kind}
 								onChange={(e) =>
 									set("kind", e.target.value as Schemas["EventKind"])
@@ -179,6 +216,7 @@ export function EventForm({
 								id={id}
 								required
 								maxLength={120}
+								disabled={titleLocked}
 								className={inputClass(invalid)}
 								value={values.title}
 								onChange={(e) => set("title", e.target.value)}
@@ -191,6 +229,7 @@ export function EventForm({
 								{(id, invalid) => (
 									<input
 										id={id}
+										disabled={linked}
 										className={inputClass(invalid)}
 										value={values.opponent}
 										onChange={(e) => set("opponent", e.target.value)}
@@ -201,6 +240,7 @@ export function EventForm({
 								{(id) => (
 									<input
 										id={id}
+										disabled={linked}
 										className={inputClass(false)}
 										placeholder="Brasileirão, Libertadores…"
 										value={values.competition}
@@ -220,6 +260,7 @@ export function EventForm({
 								id={id}
 								type="datetime-local"
 								required
+								disabled={linked}
 								className={inputClass(invalid)}
 								value={values.startsAt}
 								onChange={(e) => set("startsAt", e.target.value)}
