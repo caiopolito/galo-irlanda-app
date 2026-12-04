@@ -10,13 +10,14 @@ import { useAccount } from "#/features/account/useAccount";
 import { useMe } from "#/features/admin/hooks/useMe";
 import admin from "#/features/admin/ui/admin.module.css";
 import styles from "#/features/member/member.module.css";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/account")({
 	// Só no navegador: depende do cookie de sessão.
 	ssr: false,
 	head: () => ({
 		meta: [
-			{ title: "Sua conta · Galo Irlanda" },
+			{ title: m.acc_page_title() },
 			{ name: "robots", content: "noindex" },
 		],
 	}),
@@ -29,7 +30,7 @@ function AccountPage() {
 	if (me.isPending) return <PageLoader />;
 	if (me.data === null) return <SignInRedirect />;
 	if (me.isError)
-		return <LoadError query={me}>Não foi possível falar com a API.</LoadError>;
+		return <LoadError query={me}>{m.api_unreachable()}</LoadError>;
 
 	return (
 		<>
@@ -44,22 +45,23 @@ function Account() {
 
 	return (
 		<main className={styles.main} style={{ maxWidth: 640 }}>
-			<h1 className={styles.h2Big}>Sua conta</h1>
+			<h1 className={styles.h2Big}>{m.acc_title()}</h1>
 			{account.isPending && <PageLoader />}
 			{account.isError && <LoadError query={account} />}
 			{account.data && (
 				<>
 					<section className={admin.card}>
-						<h2 className={admin.cardTitle}>Sócio</h2>
+						<h2 className={admin.cardTitle}>{m.acc_member()}</h2>
 						{account.data.memberNumber === null ? (
 							<p className={admin.muted} style={{ margin: 0 }}>
-								Sua conta ainda não é de sócio.{" "}
-								<Link to="/join">Seja sócio</Link>
+								{m.me_not_member()} <Link to="/join">{m.become_member()}</Link>
 							</p>
 						) : (
 							<p className={admin.muted} style={{ margin: 0 }}>
-								Sócio nº {String(account.data.memberNumber).padStart(4, "0")}.{" "}
-								<Link to="/member">Ir para a área do sócio</Link>
+								{m.acc_member_number({
+									number: String(account.data.memberNumber).padStart(4, "0"),
+								})}{" "}
+								<Link to="/member">{m.acc_to_member_area()}</Link>
 							</p>
 						)}
 					</section>

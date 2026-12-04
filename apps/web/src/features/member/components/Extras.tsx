@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoadError } from "#/components/feedback/LoadError";
 import { Skeleton } from "#/components/feedback/Skeleton";
 import { api, apiBaseUrl, photoUrl, unwrap } from "#/lib/api";
+import { localePath } from "#/lib/locale";
+import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
 import { memberKeys } from "../useMember";
 
@@ -15,12 +17,12 @@ export function Benefits() {
 			id="benefits"
 			style={{ display: "flex", flexDirection: "column", gap: 16 }}
 		>
-			<h2 className={styles.h2}>Seus benefícios</h2>
+			<h2 className={styles.h2}>{m.me_your_benefits()}</h2>
 			{benefits.isPending && <Skeleton />}
 			{benefits.isError && <LoadError query={benefits} />}
 			{/* A seção fica mesmo vazia: o menu "Benefícios" precisa ter para onde ir. */}
 			{benefits.data?.length === 0 && (
-				<p className={styles.text}>Nenhum benefício cadastrado ainda.</p>
+				<p className={styles.text}>{m.me_no_benefits()}</p>
 			)}
 			<div className={styles.benefits}>
 				{benefits.data?.map((benefit) => (
@@ -58,7 +60,7 @@ export function TaggedPhotos() {
 			),
 		onSuccess: () =>
 			queryClient.invalidateQueries({ queryKey: memberKeys.photos }),
-		meta: { success: "Marcação removida." },
+		meta: { success: m.me_tag_removed() },
 	});
 
 	return (
@@ -66,18 +68,17 @@ export function TaggedPhotos() {
 			style={{ display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}
 		>
 			<div className={styles.sectionHead}>
-				<h2 className={styles.h2}>Fotos em que você aparece</h2>
+				<h2 className={styles.h2}>{m.me_photos()}</h2>
 				{photos.data && (
-					<span className={styles.muted}>{photos.data.total} no total</span>
+					<span className={styles.muted}>
+						{m.me_photos_total({ count: photos.data.total })}
+					</span>
 				)}
 			</div>
 			{photos.isPending && <Skeleton />}
 			{photos.isError && <LoadError query={photos} />}
 			{photos.data?.total === 0 ? (
-				<p className={styles.text}>
-					Nenhuma ainda. Quando a diretoria marcar você numa foto, ela aparece
-					aqui. Não quer ser marcado? Desligue no perfil.
-				</p>
+				<p className={styles.text}>{m.me_no_photos()}</p>
 			) : (
 				<div className={styles.photos}>
 					{photos.data?.photos.map((photo) => (
@@ -94,8 +95,8 @@ export function TaggedPhotos() {
 								onClick={() => untag.mutate(photo.id)}
 							>
 								{untag.isPending && untag.variables === photo.id
-									? "Tirando…"
-									: "Tirar minha marcação"}
+									? m.me_untagging()
+									: m.me_untag()}
 							</button>
 						</div>
 					))}
@@ -113,11 +114,11 @@ export function Documents() {
 
 	return (
 		<section className={styles.panel}>
-			<h2 className={styles.h2}>Documentos</h2>
+			<h2 className={styles.h2}>{m.me_documents()}</h2>
 			{documents.isPending && <Skeleton />}
 			{documents.isError && <LoadError query={documents} />}
 			{documents.data?.length === 0 ? (
-				<p className={styles.text}>Nenhum documento publicado ainda.</p>
+				<p className={styles.text}>{m.me_no_documents()}</p>
 			) : (
 				<ul className={styles.docs}>
 					{documents.data?.map((doc) => (
@@ -142,7 +143,9 @@ export function Invite({
 	referrals: number;
 }) {
 	const origin = typeof window !== "undefined" ? window.location.origin : "";
-	const message = `Bora ser sócio do Galo Irlanda? A torcida de atleticanos na Irlanda. ${origin}/join?ref=${referralCode}`;
+	const message = m.me_invite_message({
+		url: `${origin}${localePath(`/join?ref=${referralCode}`)}`,
+	});
 
 	return (
 		<section className={styles.invite}>
@@ -154,14 +157,11 @@ export function Invite({
 					maxWidth: 620,
 				}}
 			>
-				<h2 className={styles.h2}>
-					Conhece outro atleticano perdido na Irlanda?
-				</h2>
+				<h2 className={styles.h2}>{m.me_invite_title()}</h2>
 				<p className={styles.text}>
-					Mande o convite. Se ele virar sócio, a primeira pint é por conta da
-					Massa.
-					{referrals > 0 &&
-						` Você já trouxe ${referrals} ${referrals === 1 ? "sócio" : "sócios"}!`}
+					{m.me_invite_text()}
+					{referrals === 1 && ` ${m.me_brought_one({ count: referrals })}`}
+					{referrals > 1 && ` ${m.me_brought_many({ count: referrals })}`}
 				</p>
 			</div>
 			<a
@@ -170,7 +170,7 @@ export function Invite({
 				rel="noreferrer"
 				className={`${styles.btn} ${styles.btnAmber}`}
 			>
-				Mandar convite no WhatsApp
+				{m.me_invite_send()}
 			</a>
 		</section>
 	);

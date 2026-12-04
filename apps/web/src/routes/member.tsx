@@ -15,13 +15,14 @@ import { useMe } from "#/features/admin/hooks/useMe";
 import { Notice } from "#/features/admin/ui/Notice";
 import styles from "#/features/member/member.module.css";
 import { useActiveSection } from "#/lib/scroll/use-active-section";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/member")({
 	// Área do sócio roda só no navegador: depende do cookie de sessão.
 	ssr: false,
 	head: () => ({
 		meta: [
-			{ title: "Área do sócio · Galo Irlanda" },
+			{ title: m.me_page_title() },
 			{ name: "robots", content: "noindex" },
 		],
 	}),
@@ -29,36 +30,40 @@ export const Route = createFileRoute("/member")({
 });
 
 const TOP_NAV = [
-	{ hash: undefined, label: "Painel" },
-	{ hash: "matches", label: "Meus jogos" },
-	{ hash: "billing", label: "Pagamentos" },
-	{ hash: "polls", label: "Votações" },
-	{ hash: "benefits", label: "Benefícios" },
+	{ id: "home", hash: undefined, label: m.me_nav_home },
+	{ id: "matches", hash: "matches", label: m.me_nav_matches },
+	{ id: "billing", hash: "billing", label: m.me_nav_payments },
+	{ id: "polls", hash: "polls", label: m.me_nav_polls },
+	{ id: "benefits", hash: "benefits", label: m.me_nav_benefits },
 ] as const;
 
 const BOTTOM_NAV = [
 	{
 		to: "/member",
 		hash: undefined,
-		label: "Carteirinha",
+		id: "card",
+		label: m.me_tab_card,
 		icon: "M5 6h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM14 6v13",
 	},
 	{
 		to: "/member",
 		hash: "matches",
-		label: "Jogos",
+		id: "matches",
+		label: m.me_tab_matches,
 		icon: "M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3 10h18M8 3v4M16 3v4",
 	},
 	{
 		to: "/member",
 		hash: "polls",
-		label: "Votações",
+		id: "polls",
+		label: m.me_nav_polls,
 		icon: "M5 20V10M12 20V4M19 20v-7",
 	},
 	{
 		to: "/account",
 		hash: undefined,
-		label: "Perfil",
+		id: "profile",
+		label: m.me_tab_profile,
 		icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6",
 	},
 ] as const;
@@ -95,7 +100,7 @@ function MemberShell() {
 	if (me.isPending) return <PageLoader />;
 	if (me.data === null) return <SignInRedirect />;
 	if (me.isError)
-		return <LoadError query={me}>Não foi possível falar com a API.</LoadError>;
+		return <LoadError query={me}>{m.api_unreachable()}</LoadError>;
 
 	if (!me.data.roles.includes("socio")) {
 		const staff =
@@ -105,11 +110,11 @@ function MemberShell() {
 				<SimpleHeader />
 				<main className={styles.main}>
 					<Notice>
-						Sua conta ainda não é de sócio. <Link to="/join">Seja sócio</Link>
+						{m.me_not_member()} <Link to="/join">{m.become_member()}</Link>
 						{staff && (
 							<>
 								{" "}
-								ou volte para o <Link to="/admin">admin</Link>
+								{m.me_or_back()} <Link to="/admin">{m.me_admin()}</Link>
 							</>
 						)}
 						.
@@ -124,17 +129,17 @@ function MemberShell() {
 			<header className={styles.header}>
 				<div className={styles.headerInner}>
 					<Brand />
-					<nav aria-label="Área do sócio" className={styles.topNav}>
+					<nav aria-label={m.member_area()} className={styles.topNav}>
 						{TOP_NAV.map((item) => (
 							<SectionLink
 								page="/member"
-								key={item.label}
+								key={item.id}
 								section={item.hash}
 								active={topSection === (item.hash ?? null)}
 								className={styles.topNavLink}
 								activeClassName={styles.topNavLinkActive}
 							>
-								{item.label}
+								{item.label()}
 							</SectionLink>
 						))}
 					</nav>
@@ -142,29 +147,29 @@ function MemberShell() {
 				</div>
 			</header>
 			<Outlet />
-			<nav aria-label="Área do sócio" className={styles.bottomNav}>
+			<nav aria-label={m.member_area()} className={styles.bottomNav}>
 				{BOTTOM_NAV.map((item) =>
 					item.to === "/member" ? (
 						<SectionLink
 							page="/member"
-							key={item.label}
+							key={item.id}
 							section={item.hash}
 							active={bottomSection === (item.hash ?? null)}
 							className={styles.bottomNavLink}
 							activeClassName={styles.bottomNavLinkActive}
 						>
 							<Icon d={item.icon} />
-							{item.label}
+							{item.label()}
 						</SectionLink>
 					) : (
 						<Link
-							key={item.label}
+							key={item.id}
 							to={item.to}
 							activeProps={{ className: styles.bottomNavLinkActive }}
 							className={styles.bottomNavLink}
 						>
 							<Icon d={item.icon} />
-							{item.label}
+							{item.label()}
 						</Link>
 					),
 				)}

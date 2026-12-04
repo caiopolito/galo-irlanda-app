@@ -1,4 +1,5 @@
 import { createApiClient } from "@galo/api-client";
+import { getLocale } from "#/lib/locale";
 import { m } from "#/paraglide/messages.js";
 
 const isServer = typeof window === "undefined";
@@ -11,6 +12,14 @@ export const apiBaseUrl =
 	import.meta.env.VITE_API_URL ?? (isServer ? "http://localhost:5137" : "");
 
 export const api = createApiClient(apiBaseUrl, { withCredentials: !isServer });
+
+// A API responde no idioma da tela, não no do navegador (ADR 0031).
+api.use({
+	onRequest({ request }) {
+		request.headers.set("Accept-Language", getLocale());
+		return request;
+	},
+});
 
 export interface Problem {
 	title?: string;
@@ -65,7 +74,7 @@ export async function uploadPhoto(file: File) {
 			method: "POST",
 			body,
 			credentials: "include",
-			headers: { "X-Galo-Csrf": "1" },
+			headers: { "X-Galo-Csrf": "1", "Accept-Language": getLocale() },
 		},
 	);
 	if (!response.ok)

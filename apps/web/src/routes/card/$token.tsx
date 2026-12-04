@@ -1,11 +1,19 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Logo } from "#/components/ui/Logo";
 import styles from "#/features/member/signup.module.css";
 import { api, unwrap } from "#/lib/api";
-import { intlLocale } from "#/lib/locale";
+import { getLocale, intlLocale, localePath } from "#/lib/locale";
 import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/card/$token")({
+	// Sempre em inglês, porque quem confere é o pub (ADR 0032). QR já impresso aponta para sem o /en.
+	beforeLoad: ({ params }) => {
+		if (getLocale() !== "en")
+			throw redirect({
+				href: localePath(`/card/${params.token}`, "en"),
+				statusCode: 301,
+			});
+	},
 	loader: ({ params }) =>
 		unwrap(
 			api.GET("/api/public/card/{token}", {

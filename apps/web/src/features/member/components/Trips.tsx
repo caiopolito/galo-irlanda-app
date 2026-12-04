@@ -6,15 +6,16 @@ import { Spinner } from "#/components/feedback/Spinner";
 import { FlapTile } from "#/components/ui/FlapTile";
 import { api, apiBaseUrl, unwrap } from "#/lib/api";
 import { formatDayMonth, formatTime, formatWeekdayShort } from "#/lib/time";
+import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
 import { memberKeys } from "../useMember";
 
 type Answer = Schemas["RsvpAnswer"];
 
-const ANSWERS: { value: Answer; label: string }[] = [
-	{ value: "going", label: "Vou" },
-	{ value: "maybe", label: "Talvez" },
-	{ value: "not_going", label: "Dessa vez não" },
+const ANSWERS: { value: Answer; label: () => string }[] = [
+	{ value: "going", label: m.me_going },
+	{ value: "maybe", label: m.me_maybe },
+	{ value: "not_going", label: m.me_not_this_time },
 ];
 
 function useRsvp() {
@@ -29,7 +30,7 @@ function useRsvp() {
 			),
 		onSuccess: () =>
 			queryClient.invalidateQueries({ queryKey: memberKeys.events }),
-		meta: { success: "Presença anotada." },
+		meta: { success: m.me_rsvp_saved() },
 	});
 }
 
@@ -68,7 +69,7 @@ export function NextTrip() {
 	if (!events.data) {
 		return (
 			<div className={styles.panel}>
-				<span className={styles.eyebrow}>Seu próximo embarque</span>
+				<span className={styles.eyebrow}>{m.me_next_trip()}</span>
 				{events.isError ? <LoadError query={events} /> : <Skeleton lines={5} />}
 			</div>
 		);
@@ -77,10 +78,8 @@ export function NextTrip() {
 	if (!next) {
 		return (
 			<div className={styles.panel}>
-				<span className={styles.eyebrow}>Seu próximo embarque</span>
-				<p className={styles.text}>
-					Nenhum jogo marcado ainda. Fica de olho no grupo!
-				</p>
+				<span className={styles.eyebrow}>{m.me_next_trip()}</span>
+				<p className={styles.text}>{m.me_no_next()}</p>
 			</div>
 		);
 	}
@@ -89,7 +88,7 @@ export function NextTrip() {
 	const mine = rsvp.of(next.id, next.myAnswer);
 	return (
 		<div className={styles.panel}>
-			<span className={styles.eyebrow}>Seu próximo embarque</span>
+			<span className={styles.eyebrow}>{m.me_next_trip()}</span>
 			<h2 className={styles.h2Big}>{next.title}</h2>
 			<div className={styles.clocks}>
 				<div className={styles.clock}>
@@ -109,11 +108,11 @@ export function NextTrip() {
 			</div>
 			<p className={styles.text}>
 				{next.place} · {next.cityName}.{" "}
-				{next.going > 0 && `${next.going} atleticanos confirmados.`}
+				{next.going > 0 && m.me_confirmed({ count: next.going })}
 			</p>
-			<span className={styles.eyebrow}>Você vai?</span>
+			<span className={styles.eyebrow}>{m.me_you_going()}</span>
 			<fieldset className={styles.rsvp}>
-				<legend className="sr-only">Presença</legend>
+				<legend className="sr-only">{m.me_attendance()}</legend>
 				{ANSWERS.map((option) => (
 					<button
 						key={option.value}
@@ -126,7 +125,7 @@ export function NextTrip() {
 						disabled={rsvp.saving}
 						onClick={() => rsvp.answer({ id: next.id, answer: option.value })}
 					>
-						{option.label}
+						{option.label()}
 						{mine.current === option.value &&
 							(mine.sending ? <Spinner /> : " ✓")}
 					</button>
@@ -149,15 +148,15 @@ export function MyTrips() {
 	return (
 		<section id="matches" className={styles.deepPanel}>
 			<div className={styles.sectionHead}>
-				<h2 className={styles.h2}>Meus embarques</h2>
+				<h2 className={styles.h2}>{m.me_my_trips()}</h2>
 				<a href={calendarUrl} className={styles.link}>
-					Sincronizar com meu calendário
+					{m.me_sync_calendar()}
 				</a>
 			</div>
 			{events.isPending && <Skeleton lines={4} />}
 			{events.isError && <LoadError query={events} />}
 			{events.data?.events.length === 0 && (
-				<p className={styles.text}>Nenhum evento marcado.</p>
+				<p className={styles.text}>{m.me_no_events()}</p>
 			)}
 			<ul className={styles.trips}>
 				{events.data?.events.map((event) => {
@@ -178,7 +177,7 @@ export function MyTrips() {
 							<div
 								className={styles.tripAnswer}
 								role="radiogroup"
-								aria-label={`Presença em ${event.title}`}
+								aria-label={m.me_attendance_at({ title: event.title })}
 							>
 								{ANSWERS.map((option) => (
 									<button
@@ -195,7 +194,9 @@ export function MyTrips() {
 											rsvp.answer({ id: event.id, answer: option.value })
 										}
 									>
-										{option.value === "not_going" ? "Não vou" : option.label}
+										{option.value === "not_going"
+											? m.me_not_going()
+											: option.label()}
 										{mine.sending && mine.current === option.value && (
 											<>
 												{" "}

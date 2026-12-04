@@ -1,5 +1,6 @@
 import { useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useChooseLocale } from "#/features/account/useChooseLocale";
 import {
 	chosenLocale,
 	getLocale,
@@ -13,6 +14,7 @@ import styles from "./LocaleSuggestion.module.css";
 export function LocaleSuggestion() {
 	const href = useLocation({ select: (location) => location.href });
 	const [show, setShow] = useState(false);
+	const choose = useChooseLocale();
 
 	useEffect(() => {
 		setShow(
@@ -29,7 +31,7 @@ export function LocaleSuggestion() {
 			<a
 				className={styles.yes}
 				href={localePath(href, "en")}
-				onClick={() => rememberLocale("en")}
+				onClick={(event) => choose(event, "en")}
 			>
 				Switch to English
 			</a>

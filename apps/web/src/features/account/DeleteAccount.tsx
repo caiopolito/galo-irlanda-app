@@ -8,6 +8,7 @@ import admin from "#/features/admin/ui/admin.module.css";
 import { Field, inputClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 import { forgetSession } from "./session";
 
 /** Excluir a conta (ADR 0028): primeiro os avisos, depois o e-mail digitado como confirmação. */
@@ -16,16 +17,16 @@ export function DeleteAccount({ email }: { email: string }) {
 
 	return (
 		<section className={admin.card}>
-			<h2 className={admin.cardTitle}>Excluir conta</h2>
+			<h2 className={admin.cardTitle}>{m.acc_delete_title()}</h2>
 			<p className={admin.muted} style={{ margin: 0 }}>
-				Apaga seus dados do site. Não dá pra desfazer.
+				{m.acc_delete_lead()}
 			</p>
 			{open ? (
 				<Confirmation email={email} onCancel={() => setOpen(false)} />
 			) : (
 				<div className={admin.actions}>
 					<AdminButton variant="danger" onClick={() => setOpen(true)}>
-						Excluir minha conta
+						{m.acc_delete_mine()}
 					</AdminButton>
 				</div>
 			)}
@@ -60,7 +61,7 @@ function Confirmation({
 			await navigate({ to: "/" });
 			forgetSession(queryClient);
 		},
-		meta: { success: "Conta excluída. Até uma próxima!", inlineError: true },
+		meta: { success: m.acc_deleted(), inlineError: true },
 	});
 	const error = remove.error instanceof ApiError ? remove.error : null;
 
@@ -73,11 +74,11 @@ function Confirmation({
 				<Notice>
 					{check.data.blocker}{" "}
 					<Link to="/member" hash="billing">
-						Ir para a mensalidade
+						{m.acc_to_fee()}
 					</Link>
 				</Notice>
 				<div className={admin.actions}>
-					<AdminButton onClick={onCancel}>Voltar</AdminButton>
+					<AdminButton onClick={onCancel}>{m.acc_back()}</AdminButton>
 				</div>
 			</>
 		);
@@ -89,28 +90,18 @@ function Confirmation({
 
 	return (
 		<form onSubmit={submit} style={{ display: "contents" }}>
-			{check.data.losesPaidTime && (
-				<Notice>
-					Você ainda tem tempo pago na assinatura. Excluindo agora, ele se
-					perde.
-				</Notice>
-			)}
-			{check.data.pendingKit && (
-				<Notice>
-					Seu kit ainda não foi entregue. Excluindo agora, ele sai da lista de
-					entregas: combine com a diretoria antes.
-				</Notice>
-			)}
+			{check.data.losesPaidTime && <Notice>{m.acc_loses_time()}</Notice>}
+			{check.data.pendingKit && <Notice>{m.acc_pending_kit()}</Notice>}
 			<label className={admin.checkbox}>
 				<input
 					type="checkbox"
 					checked={keepForNewsletter}
 					onChange={(e) => setKeep(e.target.checked)}
 				/>
-				Manter meu nome e e-mail para receber novidades
+				{m.acc_keep_news()}
 			</label>
 			<Field
-				label={`Para confirmar, digite ${email}`}
+				label={m.acc_type_email({ email })}
 				error={error?.field("confirmEmail")}
 			>
 				{(id, invalid) => (
@@ -133,12 +124,12 @@ function Confirmation({
 					type="submit"
 					variant="danger"
 					busy={remove.isPending}
-					busyLabel="Excluindo…"
+					busyLabel={m.acc_deleting()}
 				>
-					Excluir de vez
+					{m.acc_delete_for_good()}
 				</AdminButton>
 				<AdminButton variant="ghost" onClick={onCancel}>
-					Desistir
+					{m.acc_never_mind()}
 				</AdminButton>
 			</div>
 		</form>

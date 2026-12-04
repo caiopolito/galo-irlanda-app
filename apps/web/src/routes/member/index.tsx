@@ -15,6 +15,7 @@ import { MyTrips, NextTrip } from "#/features/member/components/Trips";
 import styles from "#/features/member/member.module.css";
 import { useMemberProfile } from "#/features/member/useMember";
 import { useHashScroll } from "#/lib/scroll/use-hash-scroll";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/member/")({
 	component: MemberDashboard,
@@ -33,9 +34,7 @@ function MemberDashboard() {
 	if (me.isError) {
 		return (
 			<main className={styles.main}>
-				<LoadError query={me}>
-					Não encontramos sua ficha de sócio. Fale com a diretoria.
-				</LoadError>
+				<LoadError query={me}>{m.me_profile_missing()}</LoadError>
 			</main>
 		);
 	}
@@ -61,9 +60,7 @@ function MemberDashboard() {
 				referralCode={me.data.referralCode}
 				referrals={me.data.referrals}
 			/>
-			<p className={styles.legal}>
-				Torcida independente. Sem vínculo oficial com o Clube Atlético Mineiro.
-			</p>
+			<p className={styles.legal}>{m.me_legal()}</p>
 		</main>
 	);
 }
