@@ -13,6 +13,7 @@ export function SiteFooter({
 		{ href: external.whatsappGroup, label: "WhatsApp" },
 		{ href: links.partnerPubs, label: "Pubs parceiros" },
 		{ href: external.contact, label: "Contato" },
+		{ href: "/privacidade", label: "Privacidade" },
 	];
 
 	return (

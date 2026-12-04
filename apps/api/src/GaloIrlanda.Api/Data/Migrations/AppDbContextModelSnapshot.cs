@@ -685,7 +685,6 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnName("card_key_version");
 
                     b.Property<string>("CityCode")
-                        .IsRequired()
                         .HasColumnType("char(3)")
                         .HasColumnName("city_code");
 
@@ -833,6 +832,38 @@ namespace GaloIrlanda.Api.Data.Migrations
                         {
                             t.HasCheckConstraint("ck_milestones_year", "year BETWEEN 1900 AND 2100");
                         });
+                });
+
+            modelBuilder.Entity("GaloIrlanda.Api.Domain.NewsletterSubscriber", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ConsentedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("consented_at");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("citext")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_newsletter_subscribers");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_newsletter_subscribers_email");
+
+                    b.ToTable("newsletter_subscribers", (string)null);
                 });
 
             modelBuilder.Entity("GaloIrlanda.Api.Domain.Photo", b =>
@@ -1597,6 +1628,10 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("CityCode")
+                        .HasColumnType("char(3)")
+                        .HasColumnName("city_code");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -1616,9 +1651,23 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("erased_at");
 
+                    b.Property<string>("FullName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("full_name");
+
                     b.Property<DateTimeOffset?>("LastLoginAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_login_at");
+
+                    b.Property<DateTimeOffset?>("NewsletterConsentedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("newsletter_consented_at");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("phone");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1637,6 +1686,9 @@ namespace GaloIrlanda.Api.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_users");
+
+                    b.HasIndex("CityCode")
+                        .HasDatabaseName("ix_users_city_code");
 
                     b.HasIndex("Email")
                         .IsUnique()
@@ -1973,7 +2025,6 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .WithMany()
                         .HasForeignKey("CityCode")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_members_cities_city_code");
 
                     b.HasOne("GaloIrlanda.Api.Domain.User", null)
@@ -2209,6 +2260,15 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_subscriptions_users_user_id");
+                });
+
+            modelBuilder.Entity("GaloIrlanda.Api.Domain.User", b =>
+                {
+                    b.HasOne("GaloIrlanda.Api.Domain.City", null)
+                        .WithMany()
+                        .HasForeignKey("CityCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_users_cities_city_code");
                 });
 
             modelBuilder.Entity("GaloIrlanda.Api.Domain.UserRole", b =>

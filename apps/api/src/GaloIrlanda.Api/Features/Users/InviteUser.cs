@@ -3,6 +3,7 @@ using GaloIrlanda.Api.Common.Auth;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
+using GaloIrlanda.Api.Features.Account;
 using GaloIrlanda.Api.Integrations.Email;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -48,6 +49,7 @@ public static class InviteUser
         {
             user = new User { Email = request.Email.Trim(), DisplayName = request.DisplayName.Trim() };
             db.Users.Add(user);
+            await NewsletterContacts.AbsorbAsync(db, user, ct);
             UserAudit.Add(db, currentUser.Id, user.Id, "invite", now);
         }
 

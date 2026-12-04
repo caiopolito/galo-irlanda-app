@@ -115,10 +115,17 @@ O cabeçalho do site, o da área do sócio e o das telas sem acesso usam a mesma
 Um componente só (`AccountMenu`) no cabeçalho do site, na área do sócio e no admin:
 
 - **Visitante**: "Entrar" (no celular, o ícone de pessoa).
-- **Logado**: círculo com a inicial que abre o menu: nome e e-mail, "Área do sócio" e "Meu perfil" (sócios) ou "Seja sócio", "Painel admin" (editor/admin) e "Sair". Fecha com Esc, clique fora ou troca de página.
+- **Logado**: círculo com a inicial que abre o menu: nome e e-mail, "Área do sócio" (sócios), "Meu perfil", "Seja sócio" (quem não é), "Painel admin" (editor/admin) e "Sair". Fecha com Esc, clique fora ou troca de página.
 - Enquanto a sessão não é conhecida (inclusive no SSR), um espaço do mesmo tamanho: nada pula.
 
 O cabeçalho do site fica fixo no topo. Os links de seção apontam para `/#secao` (funcionam de qualquer página), seguem a ordem da página (Jogos, Pubs, Da Torcida, Fotos) e a seção à vista fica marcada pela rolagem; "Da Torcida" e "Fotos" continuam na página mesmo vazias. Na área do sócio, o cabeçalho fica fixo no topo (desktop; no celular há a barra de baixo) e a marcação acompanha a rolagem: no topo, "Painel"; depois cada seção na ordem da página (o menu segue a mesma ordem), inclusive as lado a lado e as do fim; a clicada fica marcada até a pessoa rolar.
+
+### Sua conta e privacidade
+
+- `/conta` (qualquer pessoa logada; `/socio/perfil` redireciona para cá): situação de sócio, dados (como chamar, nome completo, telefone obrigatório, cidade opcional, novidades por e-mail; marcação em fotos para sócios), sessão e **excluir conta** (avisos, caixa desmarcada "manter meu nome e e-mail para novidades", e-mail digitado como confirmação).
+- `/privacidade` (link no rodapé e na adesão): o que guardamos e os direitos; contato `privacy@galoirlanda.com`.
+- `/descadastrar?token=…`: sai das novidades sem login, com um botão.
+- Admin → Usuários: todas as contas, com telefone e quem aceita novidades; exporta a lista em CSV.
 
 ### Seja sócio (planos)
 

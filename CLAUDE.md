@@ -67,7 +67,7 @@ Features/      uma pasta por recurso, um arquivo por caso de uso
 ```
 
 Features existentes: Auth, Events, Posts, Photos, Cities, Venues, Milestones, Settings, Users, History, Publishing,
-Landing, Fixtures, Membership (planos, Stripe Checkout + webhook), Kits (entrega), MemberArea, Members, Polls, Benefits, Documents, Health, Seed.
+Landing, Fixtures, Membership (planos, Stripe Checkout + webhook), Kits (entrega), Account (perfil, exclusão, novidades), MemberArea, Members, Polls, Benefits, Documents, Health, Seed.
 
 ### Anatomia de um slice (seguir sempre)
 
@@ -97,6 +97,7 @@ public static class CreateThing            // verbo + substantivo; nada de "Thin
 | `Admin` | `/api/admin/{recurso}` | policy `editor` (editor/admin); exclusões e usuários: `.RequireAuthorization(Policies.Admin)`. Toda mutação dispara `TriggerSiteRebuildFilter` |
 | `Public` | `/api/public/{recurso}` | anônimo |
 | `Member` | `/api/socio/...` | policy `socio` |
+| `Account` | `/api/conta/...` | qualquer usuário logado (ADR 0026) |
 | `Auth` | `/api/auth/*` | anônimo, rate limit |
 | `Internal` | `/internal/*` | header `X-Internal-Secret`, fora do OpenAPI |
 
@@ -156,9 +157,10 @@ routes/         rotas por arquivo (TanStack Router). routeTree.gen.ts é gerado 
   admin.tsx + admin/*      painel (ssr: false). eventos/ e noticias/ com index, novo, $id
   socio.tsx + socio/*      área do sócio (ssr: false)
   seja-socio/ (index = tarifa, dados, obrigado), carteirinha/$token.tsx
+  conta.tsx (perfil de qualquer conta, ssr: false), privacidade.tsx, descadastrar.tsx
 components/     layout/ (SiteHeader, SiteFooter, NotFound), ui/ (Button, Logo, Crest, Clover, FlapTile, StatusPill...),
                 boarding-pass/
-features/       landing/ (componentes por seção + board-status), admin/ (ui/, hooks/useMe, forms), member/, membership/ (tarifas), account/ (menu da conta)
+features/       landing/ (componentes por seção + board-status), admin/ (ui/, hooks/useMe, forms), member/, membership/ (tarifas), account/ (menu da conta, perfil, exclusão)
 lib/            api.ts (client, ApiError, unwrap, uploadPhoto, photoUrl), time.ts, money.ts, cx.ts, use-now.ts
 config/links.ts links externos
 styles/tokens.css   tokens de design (CSS custom properties)
@@ -214,9 +216,9 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0023 | ESPN buscada pelo workflow | A ESPN dá 403 ao IP do Fly.io: o `fixtures.yml` busca (`/sources` diz o quê) e envia o JSON ao `/sync`; a API só interpreta. Não chamar a ESPN de dentro da API |
 | 0024 | Checks obrigatórios em PR | `ci.yml` roda na PR e no deploy |
 | 0025 | Planos de sócio e kit (complementa o 0008) | Preços lidos do Stripe (um id por preço); `subscriptions.billing_interval`; `kit_orders` separado da assinatura; assinatura em aberto não abre outra; quem volta reaproveita o cliente do Stripe |
-| 0026 | Contas sem pagamento (ainda não implementado) | Conta = usuário sem papel; cadastro confirmado por link (`signup_requests`), Turnstile, perfil em `users`, endpoints em `/api/conta`; checkout sem login recusa e-mail já cadastrado |
+| 0026 | Contas sem pagamento (perfil e `/api/conta` feitos; cadastro aberto, Turnstile e checkout pendentes) | Conta = usuário sem papel; cadastro confirmado por link (`signup_requests`), Turnstile, perfil em `users`, endpoints em `/api/conta`; checkout sem login recusa e-mail já cadastrado |
 | 0027 | WhatsApp só para contas (ainda não implementado) | A API pública não envia o link; `GET /api/conta/whatsapp` |
-| 0028 | Novidades e exclusão de conta (ainda não implementado) | Consentimento separado e desmarcado; exclusão anonimiza; `newsletter_subscribers`; `/privacidade` com `privacy@galoirlanda.com` |
+| 0028 | Novidades e exclusão de conta | Consentimento separado e desmarcado; exclusão anonimiza; `newsletter_subscribers`; `/privacidade` com `privacy@galoirlanda.com` |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 

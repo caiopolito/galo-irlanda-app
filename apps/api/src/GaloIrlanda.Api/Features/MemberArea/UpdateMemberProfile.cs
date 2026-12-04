@@ -46,6 +46,9 @@ public static class UpdateMemberProfile
         member.Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
         member.CityCode = cityCode;
         member.PhotoTagOptIn = request.PhotoTagOptIn;
+        // O perfil mora no usuário; esta rota segue valendo para o site anterior durante o deploy (ADR 0026).
+        var user = await db.Users.SingleAsync(u => u.Id == userId, ct);
+        (user.FullName, user.Phone, user.CityCode) = (member.FullName, member.Phone, member.CityCode);
         if (!request.PhotoTagOptIn)
         {
             db.PhotoTags.RemoveRange(await db.PhotoTags.Where(t => t.UserId == userId).ToListAsync(ct));

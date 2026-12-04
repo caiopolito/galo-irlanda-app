@@ -56,7 +56,7 @@ const BOTTOM_NAV = [
 		icon: "M5 20V10M12 20V4M19 20v-7",
 	},
 	{
-		to: "/socio/perfil",
+		to: "/conta",
 		hash: undefined,
 		label: "Perfil",
 		icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6",

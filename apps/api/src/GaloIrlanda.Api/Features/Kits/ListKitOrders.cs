@@ -36,7 +36,7 @@ public static class ListKitOrders
                 join member in members on order.UserId equals member.UserId
                 orderby order.DeliveredAt != null, order.PurchasedAt, order.Id
                 select new Item(
-                    order.Id, member.MemberNumber, member.FullName, member.User.Email, member.Phone, member.CityCode.Trim(),
+                    order.Id, member.MemberNumber, member.FullName, member.User.Email, member.Phone, member.CityCode!.Trim(),
                     order.PurchasedAt, order.DeliveredAt,
                     db.Users.Where(u => u.Id == order.DeliveredBy).Select(u => u.DisplayName).FirstOrDefault(),
                     order.Version))

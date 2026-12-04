@@ -39,7 +39,7 @@ public static class ListMembers
             })
             .ToPagedAsync(page, ct);
 
-        var items = result.Items.Select(m => new Item(m.UserId, m.MemberNumber, m.FullName, m.Email, m.CityCode.Trim(),
+        var items = result.Items.Select(m => new Item(m.UserId, m.MemberNumber, m.FullName, m.Email, m.CityCode?.Trim() ?? "",
             m.JoinedAt, m.Subscription?.Status ?? "none", m.Subscription?.CurrentPeriodEnd, m.Subscription?.BillingInterval,
             m.PhotoTagOptIn)).ToList();
         return TypedResults.Ok(new PagedResponse<Item>(items, result.Page, result.PageSize, result.Total));

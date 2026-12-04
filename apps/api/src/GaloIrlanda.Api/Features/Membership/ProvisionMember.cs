@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using GaloIrlanda.Api.Common.Auth;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
+using GaloIrlanda.Api.Features.Account;
 using GaloIrlanda.Api.Integrations.Email;
 using GaloIrlanda.Api.Integrations.Stripe;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +38,7 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
         {
             user = new User { Email = input.Email, DisplayName = FirstName(input.FullName) };
             db.Users.Add(user);
+            await NewsletterContacts.AbsorbAsync(db, user, ct);
         }
 
         var cityCode = await db.Cities.AnyAsync(c => c.Code == input.CityCode, ct) ? input.CityCode : "DUB";
@@ -59,6 +61,11 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
             };
             db.Members.Add(member);
         }
+
+        // Dados que a conta já tem não são sobrescritos (ADR 0026).
+        user.FullName ??= input.FullName;
+        user.Phone ??= string.IsNullOrEmpty(input.Phone) ? null : input.Phone;
+        user.CityCode ??= cityCode;
 
         if (user.Roles.All(r => r.Role != Roles.Socio))
             user.Roles.Add(new UserRole { UserId = user.Id, Role = Roles.Socio, GrantedAt = now });

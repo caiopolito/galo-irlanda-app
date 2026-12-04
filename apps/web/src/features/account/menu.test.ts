@@ -9,11 +9,15 @@ describe("menu da conta", () => {
 	});
 
 	it("convida quem não é sócio", () => {
-		expect(labels([])).toEqual(["Seja sócio"]);
+		expect(labels([])).toEqual(["Meu perfil", "Seja sócio"]);
 	});
 
 	it("mostra o painel só para a equipe", () => {
-		expect(labels(["admin"])).toEqual(["Seja sócio", "Painel admin"]);
+		expect(labels(["admin"])).toEqual([
+			"Meu perfil",
+			"Seja sócio",
+			"Painel admin",
+		]);
 		expect(labels(["editor", "socio"])).toContain("Painel admin");
 		expect(labels(["socio"])).not.toContain("Painel admin");
 	});

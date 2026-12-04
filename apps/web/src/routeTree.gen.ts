@@ -11,7 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ContaRouteImport } from './routes/conta'
+import { Route as DescadastrarRouteImport } from './routes/descadastrar'
 import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as SocioRouteImport } from './routes/socio'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminBeneficiosRouteImport } from './routes/admin/beneficios'
@@ -49,9 +52,24 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContaRoute = ContaRouteImport.update({
+  id: '/conta',
+  path: '/conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DescadastrarRoute = DescadastrarRouteImport.update({
+  id: '/descadastrar',
+  path: '/descadastrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EntrarRoute = EntrarRouteImport.update({
   id: '/entrar',
   path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SocioRoute = SocioRouteImport.update({
@@ -188,7 +206,10 @@ const AdminNoticiasNovoRoute = AdminNoticiasNovoRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/conta': typeof ContaRoute
+  '/descadastrar': typeof DescadastrarRoute
   '/entrar': typeof EntrarRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/socio': typeof SocioRouteWithChildren
   '/admin/beneficios': typeof AdminBeneficiosRoute
   '/admin/cidades': typeof AdminCidadesRoute
@@ -218,7 +239,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/conta': typeof ContaRoute
+  '/descadastrar': typeof DescadastrarRoute
   '/entrar': typeof EntrarRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/admin/beneficios': typeof AdminBeneficiosRoute
   '/admin/cidades': typeof AdminCidadesRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
@@ -249,7 +273,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/conta': typeof ContaRoute
+  '/descadastrar': typeof DescadastrarRoute
   '/entrar': typeof EntrarRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/socio': typeof SocioRouteWithChildren
   '/admin/beneficios': typeof AdminBeneficiosRoute
   '/admin/cidades': typeof AdminCidadesRoute
@@ -282,7 +309,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/conta'
+    | '/descadastrar'
     | '/entrar'
+    | '/privacidade'
     | '/socio'
     | '/admin/beneficios'
     | '/admin/cidades'
@@ -312,7 +342,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/conta'
+    | '/descadastrar'
     | '/entrar'
+    | '/privacidade'
     | '/admin/beneficios'
     | '/admin/cidades'
     | '/admin/configuracoes'
@@ -342,7 +375,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/conta'
+    | '/descadastrar'
     | '/entrar'
+    | '/privacidade'
     | '/socio'
     | '/admin/beneficios'
     | '/admin/cidades'
@@ -374,7 +410,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  ContaRoute: typeof ContaRoute
+  DescadastrarRoute: typeof DescadastrarRoute
   EntrarRoute: typeof EntrarRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   SocioRoute: typeof SocioRouteWithChildren
   CarteirinhaTokenRoute: typeof CarteirinhaTokenRoute
   SejaSocioDadosRoute: typeof SejaSocioDadosRoute
@@ -398,11 +437,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conta': {
+      id: '/conta'
+      path: '/conta'
+      fullPath: '/conta'
+      preLoaderRoute: typeof ContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/descadastrar': {
+      id: '/descadastrar'
+      path: '/descadastrar'
+      fullPath: '/descadastrar'
+      preLoaderRoute: typeof DescadastrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/entrar': {
       id: '/entrar'
       path: '/entrar'
       fullPath: '/entrar'
       preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/socio': {
@@ -651,7 +711,10 @@ const SocioRouteWithChildren = SocioRoute._addFileChildren(SocioRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  ContaRoute: ContaRoute,
+  DescadastrarRoute: DescadastrarRoute,
   EntrarRoute: EntrarRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   SocioRoute: SocioRouteWithChildren,
   CarteirinhaTokenRoute: CarteirinhaTokenRoute,
   SejaSocioDadosRoute: SejaSocioDadosRoute,
