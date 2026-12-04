@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Integrations.AppleWallet;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
 using SkiaSharp;
 
@@ -14,12 +15,14 @@ namespace GaloIrlanda.Api.Features.MemberArea;
 
 /// <summary>
 /// Carteirinha no Apple Wallet (ADR 0037): o <c>.pkpass</c> que o iPhone abre direto do Safari. Mesmo QR e
-/// mesmos dados do passe do Google (<see cref="MemberWallet"/>), no idioma da pessoa. Por enquanto o passe é
-/// estático: carteirinha reemitida ou mensalidade mudada pedem adicionar de novo.
+/// mesmos dados do passe do Google (<see cref="MemberWallet"/>), no idioma da pessoa. Com
+/// <c>AppleWallet:WebServiceUrl</c>, o iPhone se registra e o passe se atualiza (<see cref="AppleWalletUpdates"/>).
 /// </summary>
 public sealed class AppleWalletPass(
-    MemberCard card, AppleWalletSigner signer, IOptions<AppleWalletOptions> options, IConfiguration configuration)
+    MemberCard card, AppleWalletSigner signer, IOptions<AppleWalletOptions> options, IConfiguration configuration,
+    IDataProtectionProvider dataProtection)
 {
+    private readonly IDataProtector _tokens = dataProtection.CreateProtector("GaloIrlanda.AppleWalletPass");
     public const string ContentType = "application/vnd.apple.pkpass";
 
     /// <summary>Data de validade no fuso de Dublin (ADR 0009). Imagem sem tzdata: cai para UTC em vez de quebrar.</summary>
@@ -30,6 +33,26 @@ public sealed class AppleWalletPass(
     private static readonly Lazy<IReadOnlyDictionary<string, byte[]>> Images = new(RenderImages);
 
     public bool IsEnabled => options.Value.IsConfigured;
+
+    public string? PassTypeId => options.Value.PassTypeId;
+
+    /// <summary>
+    /// <c>authenticationToken</c> do passe: assinado como o QR, então não precisa ser guardado. Não muda com a
+    /// reemissão: o passe salvo recebe o QR novo, como o do Google.
+    /// </summary>
+    public string AuthenticationToken(Guid userId) => _tokens.Protect(userId.ToString("N"));
+
+    public bool IsValidToken(string token, Guid userId)
+    {
+        try
+        {
+            return _tokens.Unprotect(token) == userId.ToString("N");
+        }
+        catch (CryptographicException)
+        {
+            return false;
+        }
+    }
 
     /// <summary>O arquivo <c>.pkpass</c>: zip com pass.json, imagens, manifest.json (SHA-1 de cada arquivo) e a assinatura.</summary>
     public byte[] Build(Member member, MembershipState state, string language)
@@ -110,6 +133,11 @@ public sealed class AppleWalletPass(
         };
         // Assinatura encerrada: o passe vai para os vencidos do Wallet (como o EXPIRED do Google).
         if (ended) pass["voided"] = true;
+        if (options.Value.WebServiceUrl is { Length: > 0 } webService)
+        {
+            pass["webServiceURL"] = webService;
+            pass["authenticationToken"] = AuthenticationToken(member.UserId);
+        }
         return pass;
     }
 

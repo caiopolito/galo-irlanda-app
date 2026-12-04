@@ -30,6 +30,12 @@ public sealed class AppleWalletOptions
     /// </summary>
     public string? WwdrCertificate { get; set; }
 
+    /// <summary>
+    /// Endereço do web service do PassKit (<c>https://.../apple-wallet</c>): com ele, o passe se atualiza sozinho.
+    /// A Apple só aceita HTTPS; vazio (desenvolvimento), o passe sai estático.
+    /// </summary>
+    public string? WebServiceUrl { get; set; }
+
     public bool IsConfigured =>
         !string.IsNullOrEmpty(PassTypeId) && !string.IsNullOrEmpty(TeamId) && !string.IsNullOrEmpty(Certificate);
 }
@@ -62,14 +68,15 @@ public sealed class AppleWalletSigner(IOptions<AppleWalletOptions> options, Time
         return cms.Encode();
     }
 
-    private (X509Certificate2 Pass, X509Certificate2 Wwdr) Certificates()
+    /// <summary>Certificado do Pass Type ID e intermediário, carregados uma vez; o APNs usa os mesmos.</summary>
+    public (X509Certificate2 Pass, X509Certificate2 Wwdr) Certificates()
     {
         lock (_lock)
         {
             if (_certificates is { } loaded) return loaded;
             var value = options.Value;
-            // macOS não aceita chave efêmera; no Linux (Fly) ela evita gravar a chave em disco.
-            var flags = OperatingSystem.IsMacOS() ? X509KeyStorageFlags.DefaultKeySet : X509KeyStorageFlags.EphemeralKeySet;
+            // No Linux (Fly) a chave efêmera evita gravá-la em disco; macOS não a aceita, e no Windows o TLS não a usa.
+            var flags = OperatingSystem.IsLinux() ? X509KeyStorageFlags.EphemeralKeySet : X509KeyStorageFlags.DefaultKeySet;
             var pass = X509CertificateLoader.LoadPkcs12(
                 Convert.FromBase64String(value.Certificate!), value.CertificatePassword, flags);
             if (!pass.HasPrivateKey)
@@ -108,6 +115,7 @@ public static class AppleWalletSetup
     {
         services.Configure<AppleWalletOptions>(configuration.GetSection("AppleWallet"));
         services.AddSingleton<AppleWalletSigner>();
+        services.AddSingleton<IApplePushSender, ApplePushSender>();
         return services;
     }
 }

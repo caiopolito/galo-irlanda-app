@@ -1,5 +1,6 @@
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
+using GaloIrlanda.Api.Features.MemberArea;
 using GaloIrlanda.Api.Features.Photos;
 using GaloIrlanda.Api.Integrations.Storage;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -48,6 +49,13 @@ public static class CronTick
         var sessionCutoff = now.AddDays(-7);
         var oldSessions = await db.Sessions
             .Where(s => s.ExpiresAt < sessionCutoff || s.RevokedAt < sessionCutoff)
+            .ExecuteDeleteAsync(ct);
+
+        // Conta excluída: o registro do Apple Wallet só fica o tempo de o iPhone buscar o passe anulado.
+        var erasedCutoff = now - AppleWalletUpdates.ErasedRetention;
+        await db.AppleWalletRegistrations
+            .Where(r => r.PassUpdatedAt < erasedCutoff
+                && db.Users.Any(u => u.Id == r.UserId && u.Status == UserStatus.Erased))
             .ExecuteDeleteAsync(ct);
 
         // Fotos excluídas: apaga os arquivos e só depois a linha.

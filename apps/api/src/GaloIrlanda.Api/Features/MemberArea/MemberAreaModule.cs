@@ -5,7 +5,8 @@ namespace GaloIrlanda.Api.Features.MemberArea;
 public static class MemberAreaModule
 {
     public static IServiceCollection AddMemberArea(this IServiceCollection services) =>
-        services.AddSingleton<MemberCard>().AddScoped<MemberWallet>().AddSingleton<AppleWalletPass>();
+        services.AddSingleton<MemberCard>().AddScoped<MemberWallet>()
+            .AddSingleton<AppleWalletPass>().AddScoped<AppleWalletUpdates>();
 
     public static void MapMemberAreaEndpoints(this EndpointGroups groups, IEndpointRouteBuilder app)
     {
@@ -28,5 +29,12 @@ public static class MemberAreaModule
         // Google Wallet: avisos de salvar/remover (assinados pelo Google) e o registro do endereço na classe.
         ReceiveGoogleWalletCallback.Map(app);
         SetupGoogleWallet.Map(groups.Internal);
+
+        // Apple Wallet: o web service do PassKit, que o iPhone chama (ADR 0037).
+        RegisterApplePassDevice.Map(app);
+        UnregisterApplePassDevice.Map(app);
+        ListUpdatedApplePasses.Map(app);
+        GetUpdatedApplePass.Map(app);
+        ReceiveApplePassLog.Map(app);
     }
 }

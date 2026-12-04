@@ -25,6 +25,40 @@ namespace GaloIrlanda.Api.Data.Migrations
 
             modelBuilder.HasSequence<int>("member_number_seq");
 
+            modelBuilder.Entity("GaloIrlanda.Api.Domain.AppleWalletRegistration", b =>
+                {
+                    b.Property<string>("DeviceId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("device_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("PassUpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("pass_updated_at");
+
+                    b.Property<string>("PushToken")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("push_token");
+
+                    b.HasKey("DeviceId", "UserId")
+                        .HasName("pk_apple_wallet_registrations");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_apple_wallet_registrations_user_id");
+
+                    b.ToTable("apple_wallet_registrations", (string)null);
+                });
+
             modelBuilder.Entity("GaloIrlanda.Api.Domain.AuditEntry", b =>
                 {
                     b.Property<long>("Id")
@@ -1992,6 +2026,16 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasName("pk_data_protection_keys");
 
                     b.ToTable("data_protection_keys", (string)null);
+                });
+
+            modelBuilder.Entity("GaloIrlanda.Api.Domain.AppleWalletRegistration", b =>
+                {
+                    b.HasOne("GaloIrlanda.Api.Domain.Member", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_apple_wallet_registrations_members_user_id");
                 });
 
             modelBuilder.Entity("GaloIrlanda.Api.Domain.AuditEntry", b =>
