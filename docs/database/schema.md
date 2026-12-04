@@ -260,6 +260,21 @@ CREATE INDEX ix_site_rebuild_pending ON site_rebuild_requests (requested_at) WHE
 
 `created_by, updated_by, created_at, updated_at` em todas as entidades editáveis são preenchidos pelo interceptor do EF. A versão para concorrência otimista é a coluna de sistema `xmin` (não aparece no DDL).
 
+### Texto em inglês do conteúdo (ADR 0031 e 0032)
+
+Colunas `..._en` opcionais, com o mesmo limite da coluna em português. `NULL` = o site em inglês mostra o português
+(a API grava `NULL` para campo em branco e escolhe pelo `Accept-Language`; o admin lê as duas).
+
+| Tabela | Colunas |
+|---|---|
+| `events` | `title_en`, `venue_note_en`, `home_trip_en` (a descrição não aparece no site) |
+| `cities` | `blurb_en` |
+| `milestones` | `text_en` |
+| `site_settings` | `kit_contents_en`, `kit_delivery_info_en` |
+| `benefits` | `headline_en`, `title_en`, `description_en` |
+| `polls` | `title_en`, `description_en`, `hand_note_en` |
+| `poll_options` | `label_en` (editável mesmo depois do primeiro voto) |
+
 ### Status do evento no painel da landing
 
 Gravado: `status` (decisão humana) e `is_published`. O selo exibido é **derivado no front**, porque a landing é gerada no build e um selo calculado na API envelheceria no HTML:
