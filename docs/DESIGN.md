@@ -97,7 +97,7 @@ estado continuam.
 
 Português (padrão) e inglês em `/en` ([ADR 0031](adr/0031-site-em-portugues-e-ingles.md)). Idiomas **Português (Brasil)** e **English**: visitante tem a lista **PT ▾** no cabeçalho (no celular, dentro do menu); quem está logado escolhe dentro do menu da conta; navegador sem português recebe uma sugestão, sem redirecionamento. O inglês é escrito para manter o humor: sócio → *member*; "A Massa" e "Galo" não se traduzem. Abaixo de 1100 px o botão "Entrar no grupo" sai do cabeçalho (o convite segue no rodapé).
 
-Quem tem conta leva o idioma para fora do site: e-mails, Checkout e portal do Stripe e o passe do Google Wallet usam o idioma guardado na conta (gravado no cadastro, na adesão, na primeira entrada ou na troca pelo menu); o PDF da carteirinha sai no idioma da tela. A página que o pub abre pelo QR é sempre em inglês ([ADR 0032](adr/0032-verificacao-em-ingles-e-votacoes-bilingues.md)). O admin ainda é só em português.
+Quem tem conta leva o idioma para fora do site: e-mails, Checkout e portal do Stripe e o passe do Google Wallet usam o idioma guardado na conta (gravado no cadastro, na adesão, na primeira entrada ou na troca pelo menu); o PDF da carteirinha sai no idioma da tela. A página que o pub abre pelo QR é sempre em inglês ([ADR 0032](adr/0032-verificacao-em-ingles-e-votacoes-bilingues.md)). O admin também é bilíngue; o que se digita nele ainda tem um idioma só.
 
 ## Estrutura das páginas
 
