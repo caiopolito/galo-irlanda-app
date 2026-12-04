@@ -288,6 +288,9 @@ members.stripe_customer_id text UNIQUE
 subscriptions(id, user_id FK, stripe_subscription_id UNIQUE, status (espelha o Stripe),
               current_period_end, cancel_at_period_end, last_event_created,
               billing_interval IN ('month','year') DEFAULT 'month')         -- ADR 0025
+users + full_name, phone, city_code FK NULL, newsletter_consented_at NULL  -- ADR 0026/0028
+                -- (members.city_code passa a aceitar NULL: conta excluída)
+newsletter_subscribers(id, email citext UNIQUE, name, consented_at)     -- ADR 0028
 kit_orders(id, user_id FK, stripe_checkout_session_id UNIQUE, purchased_at,
            delivered_at NULL, delivered_by FK NULL, created_by, updated_by,
            created_at, updated_at)                                       -- ADR 0025
