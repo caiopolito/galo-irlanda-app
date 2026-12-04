@@ -4,6 +4,7 @@ import { Photo } from "#/components/ui/Photo";
 import { Placeholder } from "#/components/ui/Placeholder";
 import { links } from "#/config/links";
 import { apiBaseUrl } from "#/lib/api";
+import { getLocale } from "#/lib/locale";
 import { formatDayMonth, formatDualTime, formatWeekdayLong } from "#/lib/time";
 import { m } from "#/paraglide/messages.js";
 import type { LandingContent } from "../types";
@@ -63,7 +64,7 @@ export function NextMatch({
 						{m.im_in()}
 					</Button>
 					<Button
-						href={`${apiBaseUrl}/api/public/events.ics?slug=${match.slug}`}
+						href={`${apiBaseUrl}/api/public/events.ics?slug=${match.slug}&ui-culture=${getLocale()}`}
 						variant="outlineDark"
 						className={styles.action}
 					>

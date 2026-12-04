@@ -765,5 +765,8 @@
 	"adm_by": "by {name}",
 	"adm_poll_summary": "Until {date} · {count} votes",
 	"adm_you": "(you)",
-	"adm_gets_news": "gets the news"
+	"adm_gets_news": "gets the news",
+	"adm_english": "In English (optional)",
+	"adm_english_hint": "Left empty, the English site shows the Portuguese.",
+	"adm_options_en_hint": "One per line, in the same order as the Portuguese options."
 }

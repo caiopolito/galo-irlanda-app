@@ -6,6 +6,7 @@ import { LoadError } from "#/components/feedback/LoadError";
 import { Skeleton } from "#/components/feedback/Skeleton";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
+import { EnglishFields } from "#/features/admin/ui/EnglishFields";
 import { Field, inputClass, textareaClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
@@ -39,6 +40,7 @@ function CityCard({ city }: { city: Schemas["ListCitiesItem"] }) {
 	const [values, setValues] = useState({
 		name: city.name,
 		blurb: city.blurb ?? "",
+		blurbEn: city.blurbEn ?? "",
 		photoId: city.photoId,
 		sortOrder: city.sortOrder.toString(),
 		isActive: city.isActive,
@@ -51,6 +53,7 @@ function CityCard({ city }: { city: Schemas["ListCitiesItem"] }) {
 					body: {
 						name: values.name,
 						blurb: values.blurb || null,
+						blurbEn: values.blurbEn || null,
 						photoId: values.photoId,
 						sortOrder: Number(values.sortOrder || 0),
 						isActive: values.isActive,
@@ -130,6 +133,22 @@ function CityCard({ city }: { city: Schemas["ListCitiesItem"] }) {
 					{m.adm_shows_on_site()}
 				</label>
 			</div>
+			<EnglishFields filled={Boolean(city.blurbEn)}>
+				<Field label={m.adm_text()} full>
+					{(id) => (
+						<textarea
+							id={id}
+							maxLength={400}
+							className={textareaClass(false)}
+							style={{ minHeight: 80 }}
+							value={values.blurbEn}
+							onChange={(e) =>
+								setValues({ ...values, blurbEn: e.target.value })
+							}
+						/>
+					)}
+				</Field>
+			</EnglishFields>
 			<div className={styles.actions}>
 				<AdminButton
 					type="submit"

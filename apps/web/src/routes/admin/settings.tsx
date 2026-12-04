@@ -6,6 +6,7 @@ import { LoadError } from "#/components/feedback/LoadError";
 import { PageLoader } from "#/components/feedback/PageLoader";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
+import { EnglishFields } from "#/features/admin/ui/EnglishFields";
 import { Field, inputClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
@@ -51,7 +52,9 @@ function SettingsForm({
 		instagramUrl: settings.instagramUrl ?? "",
 		contactEmail: settings.contactEmail ?? "",
 		kitContents: settings.kitContents ?? "",
+		kitContentsEn: settings.kitContentsEn ?? "",
 		kitDeliveryInfo: settings.kitDeliveryInfo ?? "",
+		kitDeliveryInfoEn: settings.kitDeliveryInfoEn ?? "",
 	});
 	const set = <K extends keyof typeof values>(
 		key: K,
@@ -74,7 +77,9 @@ function SettingsForm({
 						instagramUrl: nullable(values.instagramUrl),
 						contactEmail: nullable(values.contactEmail),
 						kitContents: nullable(values.kitContents),
+						kitContentsEn: nullable(values.kitContentsEn),
 						kitDeliveryInfo: nullable(values.kitDeliveryInfo),
+						kitDeliveryInfoEn: nullable(values.kitDeliveryInfoEn),
 						version: settings.version,
 					},
 				}),
@@ -195,6 +200,32 @@ function SettingsForm({
 						)}
 					</Field>
 				</div>
+				<EnglishFields
+					filled={Boolean(settings.kitContentsEn || settings.kitDeliveryInfoEn)}
+				>
+					<Field label={m.adm_kit_contents()} full>
+						{(id) => (
+							<input
+								id={id}
+								maxLength={200}
+								className={inputClass(false)}
+								value={values.kitContentsEn}
+								onChange={(e) => set("kitContentsEn", e.target.value)}
+							/>
+						)}
+					</Field>
+					<Field label={m.adm_kit_delivery()} full>
+						{(id) => (
+							<input
+								id={id}
+								maxLength={200}
+								className={inputClass(false)}
+								value={values.kitDeliveryInfoEn}
+								onChange={(e) => set("kitDeliveryInfoEn", e.target.value)}
+							/>
+						)}
+					</Field>
+				</EnglishFields>
 			</section>
 			<div className={styles.actions}>
 				<AdminButton

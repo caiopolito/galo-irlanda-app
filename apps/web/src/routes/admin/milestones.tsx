@@ -7,6 +7,7 @@ import { Skeleton } from "#/components/feedback/Skeleton";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
+import { EnglishFields } from "#/features/admin/ui/EnglishFields";
 import { Field, inputClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
@@ -52,6 +53,7 @@ function MilestoneRow({
 	const [values, setValues] = useState({
 		year: milestone?.year.toString() ?? "",
 		text: milestone?.text ?? "",
+		textEn: milestone?.textEn ?? "",
 		isPublished: milestone?.isPublished ?? false,
 	});
 	const refresh = () =>
@@ -62,6 +64,7 @@ function MilestoneRow({
 			const body = {
 				year: Number(values.year),
 				text: values.text,
+				textEn: values.textEn || null,
 				photoId: null,
 				sortOrder: 0,
 				isPublished: values.isPublished,
@@ -76,7 +79,8 @@ function MilestoneRow({
 				: unwrap(api.POST("/api/admin/milestones", { body }));
 		},
 		onSuccess: async () => {
-			if (!milestone) setValues({ year: "", text: "", isPublished: false });
+			if (!milestone)
+				setValues({ year: "", text: "", textEn: "", isPublished: false });
 			await refresh();
 		},
 		meta: { success: m.adm_milestone_saved() },
@@ -135,6 +139,19 @@ function MilestoneRow({
 					)}
 				</Field>
 			</div>
+			<EnglishFields filled={Boolean(milestone?.textEn)}>
+				<Field label={m.adm_text()} full>
+					{(id) => (
+						<input
+							id={id}
+							maxLength={200}
+							className={inputClass(false)}
+							value={values.textEn}
+							onChange={(e) => setValues({ ...values, textEn: e.target.value })}
+						/>
+					)}
+				</Field>
+			</EnglishFields>
 			<div className={styles.actions}>
 				<label className={styles.checkbox}>
 					<input

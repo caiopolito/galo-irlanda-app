@@ -5,6 +5,7 @@ import { Skeleton } from "#/components/feedback/Skeleton";
 import { Spinner } from "#/components/feedback/Spinner";
 import { FlapTile } from "#/components/ui/FlapTile";
 import { api, apiBaseUrl, unwrap } from "#/lib/api";
+import { getLocale } from "#/lib/locale";
 import { formatDayMonth, formatTime, formatWeekdayShort } from "#/lib/time";
 import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
@@ -140,7 +141,7 @@ export function MyTrips() {
 	const events = useEvents();
 	const rsvp = useAnswer();
 	const calendarUrl =
-		`${apiBaseUrl || (typeof window !== "undefined" ? window.location.origin : "")}/api/public/events.ics`.replace(
+		`${apiBaseUrl || (typeof window !== "undefined" ? window.location.origin : "")}/api/public/events.ics?ui-culture=${getLocale()}`.replace(
 			/^https?:/,
 			"webcal:",
 		);
