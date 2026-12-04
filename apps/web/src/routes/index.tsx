@@ -20,6 +20,8 @@ const DESCRIPTION =
 export const Route = createFileRoute("/")({
 	// Conteúdo editado no admin (GET /api/public/landing), lido na renderização da página.
 	loader: () => unwrap(api.GET("/api/public/landing")),
+	// Ir de seção em seção muda só o endereço: não precisa buscar tudo de novo.
+	staleTime: 30_000,
 	head: ({ loaderData }) => {
 		const image = loaderData?.hero
 			? `${loaderData.hero.baseUrl}1024.webp`

@@ -9,8 +9,6 @@ export function PhotoWall({
 }: {
 	photos: LandingContent["wallPhotos"];
 }) {
-	if (photos.length === 0) return null;
-
 	return (
 		<section
 			id="fotos"
@@ -24,6 +22,10 @@ export function PhotoWall({
 					subtitle="As fotos de cada madrugada. Mande as suas no grupo."
 					aside={<HandNote>foto tremida também vale</HandNote>}
 				/>
+				{/* A seção fica mesmo vazia: o menu "Fotos" precisa ter para onde ir. */}
+				{photos.length === 0 && (
+					<p className={styles.empty}>Nenhuma foto no mural ainda.</p>
+				)}
 				<ul className={styles.grid}>
 					{photos.map((item) => (
 						<li key={item.photo.baseUrl}>

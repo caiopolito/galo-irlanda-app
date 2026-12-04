@@ -21,6 +21,11 @@
 	text-underline-offset: 5px;
 }
 
+.empty {
+	margin: 0;
+	color: var(--color-muted);
+}
+
 .list {
 	display: flex;
 	flex-direction: column;

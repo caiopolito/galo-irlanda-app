@@ -1,0 +1,9 @@
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	max-width: var(--container-max);
+	margin: 0 auto;
+	padding: 10px var(--gutter);
+}

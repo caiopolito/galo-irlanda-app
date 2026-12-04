@@ -3,13 +3,18 @@ import {
 	Link,
 	Navigate,
 	Outlet,
+	useLocation,
 } from "@tanstack/react-router";
 import { LoadError } from "#/components/feedback/LoadError";
 import { PageLoader } from "#/components/feedback/PageLoader";
-import { Logo } from "#/components/ui/Logo";
+import { Brand } from "#/components/layout/Brand";
+import { SectionLink } from "#/components/layout/SectionLink";
+import { SimpleHeader } from "#/components/layout/SimpleHeader";
+import { AccountMenu } from "#/features/account/AccountMenu";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { Notice } from "#/features/admin/ui/Notice";
 import styles from "#/features/member/member.module.css";
+import { useActiveSection } from "#/lib/scroll/use-active-section";
 
 export const Route = createFileRoute("/socio")({
 	// Área do sócio roda só no navegador: depende do cookie de sessão.
@@ -24,12 +29,43 @@ export const Route = createFileRoute("/socio")({
 });
 
 const TOP_NAV = [
-	{ href: "/socio", label: "Painel" },
-	{ href: "/socio#jogos", label: "Meus jogos" },
-	{ href: "/socio#pagamentos", label: "Pagamentos" },
-	{ href: "/socio#beneficios", label: "Benefícios" },
-	{ href: "/socio#votacao", label: "Votações" },
-];
+	{ hash: undefined, label: "Painel" },
+	{ hash: "jogos", label: "Meus jogos" },
+	{ hash: "pagamentos", label: "Pagamentos" },
+	{ hash: "votacao", label: "Votações" },
+	{ hash: "beneficios", label: "Benefícios" },
+] as const;
+
+const BOTTOM_NAV = [
+	{
+		to: "/socio",
+		hash: undefined,
+		label: "Carteirinha",
+		icon: "M5 6h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM14 6v13",
+	},
+	{
+		to: "/socio",
+		hash: "jogos",
+		label: "Jogos",
+		icon: "M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3 10h18M8 3v4M16 3v4",
+	},
+	{
+		to: "/socio",
+		hash: "votacao",
+		label: "Votações",
+		icon: "M5 20V10M12 20V4M19 20v-7",
+	},
+	{
+		to: "/socio/perfil",
+		hash: undefined,
+		label: "Perfil",
+		icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6",
+	},
+] as const;
+
+/** Os menus seguem a ordem da página: assim a marcação anda sempre para a frente. */
+const TOP_SECTIONS = TOP_NAV.flatMap((item) => item.hash ?? []);
+const BOTTOM_SECTIONS = BOTTOM_NAV.flatMap((item) => item.hash ?? []);
 
 function Icon({ d }: { d: string }) {
 	return (
@@ -49,6 +85,12 @@ function Icon({ d }: { d: string }) {
 
 function MemberShell() {
 	const me = useMe();
+	const location = useLocation();
+	const onDashboard = /^\/socio\/?$/.test(location.pathname);
+	const ready = onDashboard && Boolean(me.data);
+	const hash = location.hash || undefined;
+	const topSection = useActiveSection(TOP_SECTIONS, hash, ready);
+	const bottomSection = useActiveSection(BOTTOM_SECTIONS, hash, ready);
 
 	if (me.isPending) return <PageLoader />;
 	if (me.data === null) return <Navigate to="/entrar" />;
@@ -59,75 +101,74 @@ function MemberShell() {
 		const staff =
 			me.data.roles.includes("admin") || me.data.roles.includes("editor");
 		return (
-			<main className={styles.main}>
-				<Notice>
-					Sua conta ainda não é de sócio.{" "}
-					<Link to="/seja-socio">Seja sócio</Link>
-					{staff && (
-						<>
-							{" "}
-							ou volte para o <Link to="/admin">admin</Link>
-						</>
-					)}
-					.
-				</Notice>
-			</main>
+			<>
+				<SimpleHeader />
+				<main className={styles.main}>
+					<Notice>
+						Sua conta ainda não é de sócio.{" "}
+						<Link to="/seja-socio">Seja sócio</Link>
+						{staff && (
+							<>
+								{" "}
+								ou volte para o <Link to="/admin">admin</Link>
+							</>
+						)}
+						.
+					</Notice>
+				</main>
+			</>
 		);
 	}
-
-	const initial = me.data.displayName.charAt(0).toUpperCase();
 
 	return (
 		<div className={styles.shell}>
 			<header className={styles.header}>
 				<div className={styles.headerInner}>
-					<a href="/" className={styles.brand}>
-						<Logo size={44} />
-						<span className={styles.back}>← site</span>
-					</a>
+					<Brand />
 					<nav aria-label="Área do sócio" className={styles.topNav}>
 						{TOP_NAV.map((item) => (
-							<a key={item.href} href={item.href} className={styles.topNavLink}>
+							<SectionLink
+								page="/socio"
+								key={item.label}
+								section={item.hash}
+								active={topSection === (item.hash ?? null)}
+								className={styles.topNavLink}
+								activeClassName={styles.topNavLinkActive}
+							>
 								{item.label}
-							</a>
+							</SectionLink>
 						))}
 					</nav>
-					<Link
-						to="/socio/perfil"
-						className={styles.avatar}
-						aria-label="Seu perfil"
-					>
-						{initial}
-					</Link>
+					<AccountMenu />
 				</div>
 			</header>
 			<Outlet />
 			<nav aria-label="Área do sócio" className={styles.bottomNav}>
-				<a
-					href="/socio#carteirinha"
-					className={`${styles.bottomNavLink} ${styles.bottomNavLinkActive}`}
-				>
-					<Icon d="M5 6h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM14 6v13" />
-					Carteirinha
-				</a>
-				<a href="/socio#jogos" className={styles.bottomNavLink}>
-					<Icon d="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3 10h18M8 3v4M16 3v4" />
-					Jogos
-				</a>
-				<a href="/socio#votacao" className={styles.bottomNavLink}>
-					<Icon d="M5 20V10M12 20V4M19 20v-7" />
-					Votações
-				</a>
-				<Link
-					to="/socio/perfil"
-					className={styles.bottomNavLink}
-					activeProps={{
-						className: `${styles.bottomNavLink} ${styles.bottomNavLinkActive}`,
-					}}
-				>
-					<Icon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-					Perfil
-				</Link>
+				{BOTTOM_NAV.map((item) =>
+					item.to === "/socio" ? (
+						<SectionLink
+							page="/socio"
+							key={item.label}
+							section={item.hash}
+							active={bottomSection === (item.hash ?? null)}
+							className={styles.bottomNavLink}
+							activeClassName={styles.bottomNavLinkActive}
+						>
+							<Icon d={item.icon} />
+							{item.label}
+						</SectionLink>
+					) : (
+						<Link
+							key={item.label}
+							to={item.to}
+							activeProps={{ className: styles.bottomNavLinkActive }}
+							className={styles.bottomNavLink}
+						>
+							<Icon d={item.icon} />
+							{item.label}
+						</Link>
+					),
+				)}
 			</nav>
 		</div>
 	);

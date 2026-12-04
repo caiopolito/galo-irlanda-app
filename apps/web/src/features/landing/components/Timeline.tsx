@@ -9,7 +9,11 @@ export function Timeline({
 	if (milestones.length === 0) return null;
 
 	return (
-		<section className={styles.section} aria-labelledby="escalas-title">
+		<section
+			id="escalas"
+			className={styles.section}
+			aria-labelledby="escalas-title"
+		>
 			<h2 id="escalas-title" className={styles.title}>
 				Escalas de uma história que começou em 1908.
 			</h2>

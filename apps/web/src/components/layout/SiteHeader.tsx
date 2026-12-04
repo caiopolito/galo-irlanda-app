@@ -1,17 +1,27 @@
+import { useLocation } from "@tanstack/react-router";
 import { useState } from "react";
+import { Brand } from "#/components/layout/Brand";
+import { SectionLink } from "#/components/layout/SectionLink";
 import { Button } from "#/components/ui/Button";
-import { Clover } from "#/components/ui/Clover";
-import { Logo } from "#/components/ui/Logo";
-import { type ExternalLinks, externalLinks, links } from "#/config/links";
+import { type ExternalLinks, externalLinks } from "#/config/links";
+import { AccountMenu } from "#/features/account/AccountMenu";
 import { cx } from "#/lib/cx";
+import { useActiveSection } from "#/lib/scroll/use-active-section";
 import styles from "./SiteHeader.module.css";
 
+/** Na ordem em que as seções aparecem na página inicial: a marcação anda sempre para a frente. */
 const NAV_ITEMS = [
-	{ href: "#partidas", label: "Jogos" },
-	{ href: "#torcida", label: "Da Torcida" },
-	{ href: "#fotos", label: "Fotos" },
-	{ href: "#cidades", label: "Pubs" },
-	{ href: links.memberArea, label: "Área do sócio" },
+	{ section: "partidas", label: "Jogos" },
+	{ section: "cidades", label: "Pubs" },
+	{ section: "torcida", label: "Da Torcida" },
+	{ section: "fotos", label: "Fotos" },
+];
+
+/** As do menu e as que vêm depois: ao passar por estas, nada fica marcado. */
+const PAGE_SECTIONS = [
+	...NAV_ITEMS.map((item) => item.section),
+	"escalas",
+	"socio",
 ];
 
 export function SiteHeader({
@@ -20,17 +30,17 @@ export function SiteHeader({
 	external?: ExternalLinks;
 }) {
 	const [menuOpen, setMenuOpen] = useState(false);
+	const location = useLocation();
+	const current = useActiveSection(
+		PAGE_SECTIONS,
+		location.hash || undefined,
+		location.pathname === "/",
+	);
 
 	return (
 		<header className={styles.header}>
 			<div className={styles.inner}>
-				<a href="/" className={styles.brand}>
-					<Logo size={48} decorative className={styles.logo} />
-					<span className={styles.wordmark}>
-						Galo <Clover filled size={15} className={styles.wordmarkClover} />{" "}
-						Irlanda
-					</span>
-				</a>
+				<Brand />
 
 				<nav
 					id="menu-principal"
@@ -38,49 +48,37 @@ export function SiteHeader({
 					className={cx(styles.nav, menuOpen && styles.navOpen)}
 				>
 					{NAV_ITEMS.map((item) => (
-						<a
-							key={item.href}
-							href={item.href}
+						<SectionLink
+							key={item.section}
+							page="/"
+							section={item.section}
+							active={current === item.section}
 							className={styles.navLink}
-							onClick={() => setMenuOpen(false)}
+							activeClassName={styles.navLinkActive}
+							onFollow={() => setMenuOpen(false)}
 						>
 							{item.label}
-						</a>
+						</SectionLink>
 					))}
 				</nav>
 
-				<Button
-					href={external.whatsappGroup}
-					variant="light"
-					size="md"
-					arrow
-					className={styles.cta}
-				>
-					Entrar no grupo
-				</Button>
-
-				<div className={styles.mobileActions}>
-					<a href={links.memberArea} className={styles.iconButton}>
-						<svg
-							width="20"
-							height="20"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="1.8"
-							aria-hidden="true"
-						>
-							<circle cx="12" cy="8" r="4" />
-							<path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-						</svg>
-						<span className="sr-only">Área do sócio</span>
-					</a>
+				<div className={styles.actions}>
+					<AccountMenu />
+					<Button
+						href={external.whatsappGroup}
+						variant="light"
+						size="md"
+						arrow
+						className={styles.cta}
+					>
+						Entrar no grupo
+					</Button>
 					<button
 						type="button"
 						aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
 						aria-expanded={menuOpen}
 						aria-controls="menu-principal"
-						className={cx(styles.iconButton, styles.iconButtonLight)}
+						className={cx(styles.iconButton, styles.menuButton)}
 						onClick={() => setMenuOpen((open) => !open)}
 					>
 						<svg

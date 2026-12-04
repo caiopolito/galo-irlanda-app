@@ -97,7 +97,7 @@ estado continuam.
 
 ### Landing pública (A)
 
-1. Header — logo da torcida + "Galo ☘ Irlanda", nav (Jogos, Da Torcida, Fotos, Pubs, Área do sócio), CTA "Entrar no grupo".
+1. Header — logo da torcida + "Galo ☘ Irlanda", nav (Jogos, Pubs, Da Torcida, Fotos), menu da conta, CTA "Entrar no grupo".
 2. Hero — "O Galo nunca joga sozinho." + "nem às 2 da manhã em Dublin." + foto + cartão "Próximo embarque".
 3. Painel de partidas — relógios BH/Dublin + tabela de jogos e encontros.
 4. Portão 01 — próximo jogo (data, horário duplo, pub, volta pra casa) + "Tô dentro" / "Pôr na agenda".
@@ -107,6 +107,18 @@ estado continuam.
 8. Escalas — 1908, 1950, 1971, 2013, 2021.
 9. Seja sócio — cartão de embarque + CTA para a área do sócio.
 10. Footer — "Eu acredito. Em qualquer fuso." + aviso legal.
+
+### Menu da conta (todas as telas)
+
+O cabeçalho do site, o da área do sócio e o das telas sem acesso usam a mesma marca (`Brand`: logo + "Galo ☘ Irlanda", leva à página inicial).
+
+Um componente só (`AccountMenu`) no cabeçalho do site, na área do sócio e no admin:
+
+- **Visitante**: "Entrar" (no celular, o ícone de pessoa).
+- **Logado**: círculo com a inicial que abre o menu: nome e e-mail, "Área do sócio" e "Meu perfil" (sócios) ou "Seja sócio", "Painel admin" (editor/admin) e "Sair". Fecha com Esc, clique fora ou troca de página.
+- Enquanto a sessão não é conhecida (inclusive no SSR), um espaço do mesmo tamanho: nada pula.
+
+O cabeçalho do site fica fixo no topo. Os links de seção apontam para `/#secao` (funcionam de qualquer página), seguem a ordem da página (Jogos, Pubs, Da Torcida, Fotos) e a seção à vista fica marcada pela rolagem; "Da Torcida" e "Fotos" continuam na página mesmo vazias. Na área do sócio, o cabeçalho fica fixo no topo (desktop; no celular há a barra de baixo) e a marcação acompanha a rolagem: no topo, "Painel"; depois cada seção na ordem da página (o menu segue a mesma ordem), inclusive as lado a lado e as do fim; a clicada fica marcada até a pessoa rolar.
 
 ### Seja sócio (planos)
 

@@ -1,5 +1,7 @@
 .shell {
 	display: grid;
+	/* Sem isto, a barra rolável do celular alarga a página inteira. */
+	grid-template-columns: minmax(0, 1fr);
 	min-height: 100vh;
 }
 
@@ -24,12 +26,15 @@
 
 .nav {
 	display: flex;
+	scrollbar-width: thin;
+	scrollbar-color: var(--color-line-strong) transparent;
 	gap: 4px;
 	overflow-x: auto;
 }
 
 .navLink {
 	display: flex;
+	flex-shrink: 0;
 	align-items: center;
 	min-height: 40px;
 	padding: 0 12px;
@@ -51,15 +56,6 @@
 	color: var(--color-amber);
 }
 
-.user {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-	color: var(--color-muted);
-	font-size: 13px;
-}
-
 .main {
 	min-width: 0;
 	padding: 24px var(--gutter) 64px;
@@ -79,10 +75,12 @@
 		border-bottom: 0;
 	}
 
+	/* Em tela baixa, quem rola é a lista: publicar e a conta ficam sempre à vista. */
 	.nav {
 		flex: 1;
 		flex-direction: column;
-		overflow: visible;
+		min-height: 0;
+		overflow-y: auto;
 	}
 
 	.main {

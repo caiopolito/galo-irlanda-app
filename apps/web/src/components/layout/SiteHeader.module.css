@@ -1,6 +1,14 @@
 .header {
-	position: relative;
-	z-index: 10;
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	border-bottom: 1px solid var(--color-line);
+	background: var(--color-bg);
+}
+
+/* Com o cabeçalho fixo, as seções param logo abaixo dele. */
+:root:has(.header) [id] {
+	scroll-margin-top: 76px;
 }
 
 .inner {
@@ -10,26 +18,7 @@
 	gap: 16px;
 	max-width: var(--container-max);
 	margin: 0 auto;
-	padding: 16px var(--gutter) 8px;
-}
-
-.brand {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	color: var(--color-text);
-	text-decoration: none;
-}
-
-.logo {
-	width: 44px;
-	height: 44px;
-}
-
-.wordmark {
-	font-family: var(--font-display);
-	font-size: 19px;
-	letter-spacing: -0.01em;
+	padding: 10px var(--gutter);
 }
 
 .nav {
@@ -66,13 +55,20 @@
 	color: var(--color-amber-hover);
 }
 
+.navLinkActive,
+.navLinkActive:hover {
+	background: var(--color-paper);
+	color: var(--color-ink);
+}
+
 .cta {
 	display: none;
 }
 
-.mobileActions {
+.actions {
 	display: flex;
-	gap: 6px;
+	align-items: center;
+	gap: 8px;
 }
 
 .iconButton {
@@ -89,24 +85,19 @@
 	cursor: pointer;
 }
 
-.iconButtonLight {
+.menuButton {
 	background: var(--color-paper);
 	color: var(--color-ink);
 }
 
 @media (min-width: 960px) {
+	:root:has(.header) [id] {
+		scroll-margin-top: 80px;
+	}
+
 	.inner {
 		flex-wrap: wrap;
-		padding-block: 22px;
-	}
-
-	.logo {
-		width: 52px;
-		height: 52px;
-	}
-
-	.wordmark {
-		font-size: 22px;
+		padding-block: 12px;
 	}
 
 	.nav,
@@ -115,7 +106,7 @@
 		display: flex;
 		flex-direction: row;
 		flex-wrap: wrap;
-		gap: 6px 26px;
+		gap: 6px;
 		padding: 0;
 		border: 0;
 		background: none;
@@ -124,7 +115,8 @@
 
 	.navLink {
 		min-height: var(--tap-min);
-		padding: 0;
+		padding: 0 14px;
+		border-radius: var(--radius-pill);
 		font-size: 15px;
 	}
 
@@ -132,13 +124,7 @@
 		display: inline-flex;
 	}
 
-	.mobileActions {
+	.menuButton {
 		display: none;
 	}
-}
-
-.wordmarkClover {
-	margin: 0 1px;
-	color: var(--color-green);
-	vertical-align: -1px;
 }
