@@ -2,11 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { BusyLabel } from "#/components/feedback/BusyLabel";
-import { meQueryKey, useMe } from "#/features/admin/hooks/useMe";
+import { useMe } from "#/features/admin/hooks/useMe";
 import { api, unwrap } from "#/lib/api";
 import { cx } from "#/lib/cx";
 import styles from "./AccountMenu.module.css";
 import { accountLinks, initial } from "./menu";
+import { forgetSession } from "./session";
 
 interface AccountMenuProps {
 	/** `up`: abre para cima e mostra o nome (rodapé da barra do admin). */
@@ -32,12 +33,9 @@ export function AccountMenu({ placement = "down" }: AccountMenuProps) {
 		mutationFn: () => unwrap(api.POST("/api/auth/logout")),
 		onSuccess: async () => {
 			// Sai de tela privada antes de limpar, para ela não mandar para o /entrar.
-			if (/^\/(socio|admin)(\/|$)/.test(pathname)) await navigate({ to: "/" });
-			// Sem `clear()`: ele solta quem está olhando a sessão, e o cabeçalho continuaria "logado".
-			queryClient.setQueryData(meQueryKey, null);
-			queryClient.removeQueries({
-				predicate: (query) => query.queryKey[0] !== meQueryKey[0],
-			});
+			if (/^\/(socio|admin|conta)(\/|$)/.test(pathname))
+				await navigate({ to: "/" });
+			forgetSession(queryClient);
 			setOpen(false);
 		},
 	});

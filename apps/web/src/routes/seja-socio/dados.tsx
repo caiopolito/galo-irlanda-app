@@ -234,7 +234,8 @@ function DetailsForm({
 					{yearly
 						? "a anuidade renova todo ano"
 						: "a mensalidade renova todo mês"}{" "}
-					e você cancela quando quiser.
+					e você cancela quando quiser. Veja como cuidamos dos seus dados em{" "}
+					<Link to="/privacidade">privacidade</Link>.
 				</p>
 			</div>
 		</form>

@@ -12,7 +12,7 @@ import { Field, inputClass, selectClass } from "#/features/admin/ui/Field";
 import { formatDateTime, ROLE } from "#/features/admin/ui/labels";
 import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
-import { ApiError, api, unwrap } from "#/lib/api";
+import { ApiError, api, apiBaseUrl, unwrap } from "#/lib/api";
 
 export const Route = createFileRoute("/admin/usuarios")({ component: Users });
 
@@ -26,13 +26,22 @@ function Users() {
 		<div className={styles.page}>
 			<PageHeader
 				title="Usuários"
-				subtitle="Quem pode editar o site. Editores cuidam do conteúdo; admins também gerenciam pessoas."
+				subtitle="Todo mundo que tem conta. Editores cuidam do conteúdo; admins também gerenciam pessoas."
 			/>
 			{users.isError && (
 				<LoadError query={users}>
 					Não deu pra carregar. Só admins veem esta página.
 				</LoadError>
 			)}
+			<div className={styles.actions}>
+				{/* Download direto: o cookie de sessão vai junto. */}
+				<a
+					className={styles.rowLink}
+					href={`${apiBaseUrl}/api/admin/newsletter/export`}
+				>
+					Baixar lista de novidades (CSV)
+				</a>
+			</div>
 			<div className={styles.tableWrap}>
 				<table className={styles.table}>
 					<thead>
@@ -105,7 +114,14 @@ function UserRow({ user }: { user: Schemas["ListUsersItem"] }) {
 			<td>
 				<strong>{user.displayName}</strong>
 				{isMe && <span className={styles.muted}> (você)</span>}
-				<div className={styles.muted}>{user.email}</div>
+				<div className={styles.muted}>
+					{user.email}
+					{user.phone && ` · ${user.phone}`}
+				</div>
+				<div className={styles.muted}>
+					{user.roles.includes("socio") ? "Sócio" : "Conta"}
+					{user.newsletter && " · recebe novidades"}
+				</div>
 				{error && (
 					<div className={styles.error}>
 						{error.field("roles") ?? error.field("id") ?? error.summary}
