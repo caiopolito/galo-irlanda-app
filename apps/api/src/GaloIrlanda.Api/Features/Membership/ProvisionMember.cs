@@ -12,7 +12,7 @@ namespace GaloIrlanda.Api.Features.Membership;
 
 /// <summary>
 /// "Pagou, virou sócio": cria (ou reaproveita) o usuário, a ficha de sócio com número da carteirinha,
-/// o papel <c>socio</c> e o espelho da assinatura. Idempotente: rodar de novo não duplica nada.
+/// o papel <c>member</c> e o espelho da assinatura. Idempotente: rodar de novo não duplica nada.
 /// Para exigir aprovação no futuro, é aqui que a regra muda.
 /// </summary>
 public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfiguration configuration, TimeProvider clock)
@@ -72,8 +72,8 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
         user.Locale ??= input.Locale;
         if (input.Newsletter) user.NewsletterConsentedAt ??= now;
 
-        if (user.Roles.All(r => r.Role != Roles.Socio))
-            user.Roles.Add(new UserRole { UserId = user.Id, Role = Roles.Socio, GrantedAt = now });
+        if (!user.Roles.Any(r => r.Role is Roles.Member or Roles.LegacyMember))
+            user.Roles.Add(new UserRole { UserId = user.Id, Role = Roles.Member, GrantedAt = now });
         if (user.Status == UserStatus.Disabled) user.Status = UserStatus.Active;
 
         var subscription = await db.Subscriptions.FirstOrDefaultAsync(s => s.StripeSubscriptionId == input.StripeSubscriptionId, ct);

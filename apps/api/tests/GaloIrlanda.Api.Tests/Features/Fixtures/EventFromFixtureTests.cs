@@ -58,7 +58,7 @@ public sealed class EventFromFixtureTests(ApiFactory api) : IAsyncLifetime
 
     [Theory]
     [InlineData(null, HttpStatusCode.Unauthorized)]
-    [InlineData(Roles.Socio, HttpStatusCode.Forbidden)]
+    [InlineData(Roles.Member, HttpStatusCode.Forbidden)]
     [InlineData(Roles.Editor, HttpStatusCode.OK)]
     public async Task List_is_for_editors_only(string? role, HttpStatusCode expected)
     {
@@ -220,7 +220,7 @@ public sealed class EventFromFixtureTests(ApiFactory api) : IAsyncLifetime
 
     [Theory]
     [InlineData(null, HttpStatusCode.Unauthorized)]
-    [InlineData(Roles.Socio, HttpStatusCode.Forbidden)]
+    [InlineData(Roles.Member, HttpStatusCode.Forbidden)]
     public async Task Link_and_unlink_are_for_editors_only(string? role, HttpStatusCode expected)
     {
         var client = await api.CreateClientAsAsync(role);

@@ -52,7 +52,7 @@ public sealed class MembershipTests(ApiFactory api) : IAsyncLifetime
         await using var db = api.CreateDbContext();
         var user = await db.Users.Include(u => u.Roles).SingleAsync(Ct);
         Assert.Equal("Maria", user.DisplayName);
-        Assert.Equal([Roles.Socio], user.Roles.Select(r => r.Role));
+        Assert.Equal([Roles.Member], user.Roles.Select(r => r.Role));
         var member = await db.Members.SingleAsync(Ct);
         Assert.Equal("Maria da Silva", member.FullName);
         Assert.True(member.MemberNumber > 0);

@@ -95,7 +95,7 @@ public sealed class KitsTests(ApiFactory api) : IAsyncLifetime
 
     [Theory]
     [InlineData(null, HttpStatusCode.Unauthorized)]
-    [InlineData(Roles.Socio, HttpStatusCode.Forbidden)]
+    [InlineData(Roles.Member, HttpStatusCode.Forbidden)]
     public async Task Only_the_admin_team_sees_the_kits(string? role, HttpStatusCode expected)
     {
         var client = await api.CreateClientAsAsync(role);

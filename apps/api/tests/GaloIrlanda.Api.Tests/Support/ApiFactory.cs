@@ -163,7 +163,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             await db.SaveChangesAsync();
         }
 
-        var (client, userId) = await CreateClientWithUserAsync(Roles.Socio);
+        var (client, userId) = await CreateClientWithUserAsync(Roles.Member);
         await using (var db = CreateDbContext())
         {
             db.Members.Add(new Member

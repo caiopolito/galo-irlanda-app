@@ -175,7 +175,7 @@ public sealed class PlansTests(ApiFactory api) : IAsyncLifetime
         Guid userId;
         await using (var db = api.CreateDbContext()) userId = (await db.Users.SingleAsync(Ct)).Id;
         var client = await api.CreateClientAsAsync(role: null);
-        client.DefaultRequestHeaders.Add(TestAuthHandler.HeaderName, $"{userId}:socio");
+        client.DefaultRequestHeaders.Add(TestAuthHandler.HeaderName, $"{userId}:member");
 
         var response = await client.PostAsJsonAsync("/api/public/membership/checkout",
             new StartCheckout.Request("Maria", "maria@teste.local", "DUB", "+353 85 123 4567", null, MembershipPlan.Yearly),

@@ -12,7 +12,7 @@ namespace GaloIrlanda.Api.Features.Users;
 /// <summary>Define os papéis de um usuário. Vale na hora para as sessões abertas. Sempre sobra ao menos um admin.</summary>
 public static class ChangeUserRoles
 {
-    private static readonly string[] KnownRoles = [Roles.Admin, Roles.Editor, Roles.Socio];
+    private static readonly string[] KnownRoles = [Roles.Admin, Roles.Editor, Roles.Member, Roles.LegacyMember];
 
     public sealed record Request(IReadOnlyList<string> Roles);
 

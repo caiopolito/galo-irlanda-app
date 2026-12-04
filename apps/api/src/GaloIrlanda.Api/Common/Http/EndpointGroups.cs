@@ -26,7 +26,7 @@ public static class EndpointGroupsExtensions
 
         var auth = api.MapGroup("/auth").WithTags("Auth");
 
-        var member = api.MapGroup("/member").RequireAuthorization(Policies.Socio).WithTags("Sócio");
+        var member = api.MapGroup("/member").RequireAuthorization(Policies.Member).WithTags("Sócio");
 
         // Qualquer pessoa logada, sócia ou não (ADR 0026).
         var account = api.MapGroup("/account").RequireAuthorization().WithTags("Conta");
