@@ -33,6 +33,8 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0027](0027-whatsapp-so-para-contas.md) | Grupo do WhatsApp só para quem tem conta | Aceito |
 | [0028](0028-newsletter-e-exclusao-de-conta.md) | Consentimento para novidades e exclusão de conta | Aceito |
 | [0029](0029-telefone-com-codigo-do-pais.md) | Telefone com código do país, conferido por país e guardado em E.164 | Aceito |
+| [0030](0030-rotas-e-nomes-em-ingles.md) | Rotas e nomes em inglês, com redirecionamento dos endereços antigos | Aceito |
+| [0031](0031-site-em-portugues-e-ingles.md) | Site em português (padrão) e inglês (`/en`) | Proposto |
 
 ## Modelo
 

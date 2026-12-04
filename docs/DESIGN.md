@@ -17,8 +17,8 @@ Documento de referência para continuar o desenvolvimento do site da torcida **G
 | `Landing-A1.dc.html` | Área do sócio, desktop (responsiva) |
 | `Landing-A-m.dc.html` | Landing pública, mobile (390 px) |
 | `Landing-A1-m.dc.html` | Área do sócio, mobile (390 px) |
-| `Planos.dc.html` / `Planos-m.dc.html` | Escolha da tarifa de sócio (`/seja-socio`), desktop / mobile — ver [planos-de-socio.md](planos-de-socio.md) |
-| `Planos-Checkout.dc.html` / `Planos-Checkout-m.dc.html` | Dados do sócio antes do Stripe (`/seja-socio/dados`), desktop / mobile |
+| `Planos.dc.html` / `Planos-m.dc.html` | Escolha da tarifa de sócio (`/join`), desktop / mobile — ver [planos-de-socio.md](planos-de-socio.md) |
+| `Planos-Checkout.dc.html` / `Planos-Checkout-m.dc.html` | Dados do sócio antes do Stripe (`/join/details`), desktop / mobile |
 
 > Os `.dc.html` são arquivos do canvas (usam `<x-dc>` e `support.js` do artifact). Servem como referência visual e de marcação — os estilos são inline e podem ser portados direto para componentes React.
 
@@ -95,6 +95,8 @@ estado continuam.
 
 ## Estrutura das páginas
 
+Endereços em inglês ([ADR 0030](adr/0030-rotas-e-nomes-em-ingles.md)); os antigos, em português, redirecionam.
+
 ### Landing pública (A)
 
 1. Header — logo da torcida + "Galo ☘ Irlanda", nav (Jogos, Pubs, Da Torcida, Fotos), menu da conta, CTA "Entrar no grupo".
@@ -122,26 +124,26 @@ O cabeçalho do site fica fixo no topo. Os links de seção apontam para `/#seca
 
 ### Entrar, criar conta e grupo
 
-- `/entrar`: link por e-mail; leva a `/criar-conta`. Depois de entrar a pessoa volta para onde estava; sem destino, sócio vai para `/socio` e os demais para `/conta`.
-- `/criar-conta`: nome, e-mail, telefone (obrigatório), cidade (opcional, Dublin marcada), novidades (desmarcado), Turnstile. A conta só nasce no link do e-mail (`/criar-conta/confirmar`).
-- "Entrar no grupo" (cabeçalho) e "WhatsApp" (rodapé) levam a `/grupo`: visitante cai no cadastro e volta; quem tem conta vê o botão com o convite.
-- `/seja-socio/dados`: visitante preenche tudo (e passa pelo Turnstile); logado vê com qual conta assina e só os campos que faltam.
+- `/sign-in`: link por e-mail; leva a `/sign-up`. Depois de entrar a pessoa volta para onde estava; sem destino, sócio vai para `/member` e os demais para `/account`.
+- `/sign-up`: nome, e-mail, telefone (obrigatório), cidade (opcional, Dublin marcada), novidades (desmarcado), Turnstile. A conta só nasce no link do e-mail (`/sign-up/confirm`).
+- "Entrar no grupo" (cabeçalho) e "WhatsApp" (rodapé) levam a `/group`: visitante cai no cadastro e volta; quem tem conta vê o botão com o convite.
+- `/join/details`: visitante preenche tudo (e passa pelo Turnstile); logado vê com qual conta assina e só os campos que faltam.
 
 ### Sua conta e privacidade
 
-- `/conta` (qualquer pessoa logada; `/socio/perfil` redireciona para cá): situação de sócio, dados (como chamar, nome completo, telefone obrigatório com código do país numa lista (bandeira emoji e código) e número só com dígitos, cidade opcional, novidades por e-mail; marcação em fotos para sócios), sessão e **excluir conta** (avisos, caixa desmarcada "manter meu nome e e-mail para novidades", e-mail digitado como confirmação).
-- `/privacidade` (link no rodapé e na adesão): o que guardamos e os direitos; contato `privacy@galoirlanda.com`.
-- `/descadastrar?token=…`: sai das novidades sem login, com um botão.
+- `/account` (qualquer pessoa logada; `/account` redireciona para cá): situação de sócio, dados (como chamar, nome completo, telefone obrigatório com código do país numa lista (bandeira emoji e código) e número só com dígitos, cidade opcional, novidades por e-mail; marcação em fotos para sócios), sessão e **excluir conta** (avisos, caixa desmarcada "manter meu nome e e-mail para novidades", e-mail digitado como confirmação).
+- `/privacy` (link no rodapé e na adesão): o que guardamos e os direitos; contato `privacy@galoirlanda.com`.
+- `/unsubscribe?token=…`: sai das novidades sem login, com um botão.
 - Admin → Usuários: todas as contas, com telefone e quem aceita novidades; exporta a lista em CSV.
 
 ### Seja sócio (planos)
 
 Etapas: **Tarifa → Seus dados → Pagamento** (no Stripe).
 
-1. `/seja-socio` — "Escolha sua tarifa.": quatro tarifas como bilhetes (plaquinhas MEN, KIT, ANO, A+K; Mensal + Kit marcada de saída; selo "☘ melhor preço" na Anual), resumo com "Continuar" (fixo embaixo no celular), tabela comparativa (só em telas largas) e perguntas rápidas.
-2. `/seja-socio/dados` — "Quem vai embarcar?": formulário e o resumo da tarifa em cartão de embarque sobre papel (no celular, o cartão vem antes).
+1. `/join` — "Escolha sua tarifa.": quatro tarifas como bilhetes (plaquinhas MEN, KIT, ANO, A+K; Mensal + Kit marcada de saída; selo "☘ melhor preço" na Anual), resumo com "Continuar" (fixo embaixo no celular), tabela comparativa (só em telas largas) e perguntas rápidas.
+2. `/join/details` — "Quem vai embarcar?": formulário e o resumo da tarifa em cartão de embarque sobre papel (no celular, o cartão vem antes).
 
-Preços vêm do Stripe; itens e entrega do kit, de `/admin/configuracoes`. Sem eles, os placeholders `€[valor]` e `[...]`.
+Preços vêm do Stripe; itens e entrega do kit, de `/admin/settings`. Sem eles, os placeholders `€[valor]` e `[...]`.
 
 ### Área do sócio (A1)
 

@@ -6,16 +6,16 @@ Situação (2026-12-02): *publishing access* aprovado pelo Google; **ativo em pr
 
 ## Como funciona
 
-- O sócio clica em **Adicionar ao Google Wallet** em `/socio`. O front chama `GET /api/socio/card/google-wallet`, que devolve um link `https://pay.google.com/gp/v/save/{JWT}`; o JWT é assinado (RS256) com a chave da conta de serviço e traz a classe e o passe. O Google cria os dois se ainda não existirem.
+- O sócio clica em **Adicionar ao Google Wallet** em `/member`. O front chama `GET /api/member/card/google-wallet`, que devolve um link `https://pay.google.com/gp/v/save/{JWT}`; o JWT é assinado (RS256) com a chave da conta de serviço e traz a classe e o passe. O Google cria os dois se ainda não existirem.
 - **Passe genérico**: id `{IssuerId}.socio-{userId}`, classe `{IssuerId}.socio-galo-irlanda`. Mostra nome, nº de sócio, mensalidade (Em dia / Pendente / Encerrada), validade (fuso de Dublin), o aviso legal e um link para a área do sócio.
-- **QR = o mesmo da carteirinha** (`/carteirinha/{token}`). O pub parceiro continua conferindo a situação ao vivo pelo QR; o passe é só a forma de mostrar.
+- **QR = o mesmo da carteirinha** (`/card/{token}`). O pub parceiro continua conferindo a situação ao vivo pelo QR; o passe é só a forma de mostrar.
 - **Sincronização** (`MemberWallet.SyncAsync`): depois do `SaveChangesAsync`, a API faz `PATCH genericObject` quando
   - o Stripe muda a assinatura (webhook) — pagamento atrasado, renovação, cancelamento (`EXPIRED`);
   - o admin reemite a carteirinha (o QR antigo deixa de valer; o passe ganha o novo);
   - o sócio muda o nome no perfil.
   Se o sócio nunca salvou o passe, o Google responde 404 e nada acontece. Falha do Google nunca derruba a operação: vira log de aviso.
 - Sem configuração, o botão aparece como "em breve" e o endpoint responde 503. No iPhone o botão também fica "em breve" (Apple Wallet pendente).
-- **Avisos de salvar/remover** ([ADR 0019](../adr/0019-google-wallet-avisos-de-salvar-e-remover.md)): o Google chama `POST /google-wallet/callback` quando o sócio salva (`save`) ou remove (`del`) o passe. A API confere a assinatura (ECv2SigningOnly, chaves raiz de `https://pay.google.com/gp/m/issuer/keys`) e grava/limpa `members.google_wallet_saved_at`; `/socio` então mostra "✓ Na sua Carteira do Google". O endereço fica na classe do passe (`callbackOptions`), gravado por `POST /internal/google-wallet/setup`.
+- **Avisos de salvar/remover** ([ADR 0019](../adr/0019-google-wallet-avisos-de-salvar-e-remover.md)): o Google chama `POST /google-wallet/callback` quando o sócio salva (`save`) ou remove (`del`) o passe. A API confere a assinatura (ECv2SigningOnly, chaves raiz de `https://pay.google.com/gp/m/issuer/keys`) e grava/limpa `members.google_wallet_saved_at`; `/member` então mostra "✓ Na sua Carteira do Google". O endereço fica na classe do passe (`callbackOptions`), gravado por `POST /internal/google-wallet/setup`.
 
 Código: `Integrations/GoogleWallet/GoogleWallet.cs` (opções, assinatura, API REST), `Integrations/GoogleWallet/GoogleWalletCallbacks.cs` (verificação dos avisos), `Features/MemberArea/MemberWallet.cs` (conteúdo do passe), `ReceiveGoogleWalletCallback.cs` e `SetupGoogleWallet.cs`. Testes: `MemberWalletTests.cs` e `GoogleWalletCallbackTests.cs` (o `ApiFactory` usa chaves de teste e fakes da API e das chaves do Google).
 
@@ -43,6 +43,6 @@ Código: `Integrations/GoogleWallet/GoogleWallet.cs` (opções, assinatura, API 
 
 ## Testando localmente
 
-- Faça login em `/socio` com um sócio e clique no botão **no computador** (o celular não abre `localhost`). Salve com a conta Google que é Admin/Developer do emissor; o passe aparece no app (Android) ou em wallet.google.com.
-- Sincronização: mude o nome em `/socio/perfil`, reemita em `/admin/socios` ou cancele **na hora** (`stripe subscriptions cancel sub_...`; cancelar "no fim do período" mantém "Em dia" até lá).
+- Faça login em `/member` com um sócio e clique no botão **no computador** (o celular não abre `localhost`). Salve com a conta Google que é Admin/Developer do emissor; o passe aparece no app (Android) ou em wallet.google.com.
+- Sincronização: mude o nome em `/account`, reemita em `/admin/members` ou cancele **na hora** (`stripe subscriptions cancel sub_...`; cancelar "no fim do período" mantém "Em dia" até lá).
 - `PATCH ... 404` no log da API = aquele sócio não salvou o passe. Confira se a assinatura cancelada é a do mesmo sócio (`subscriptions.stripe_subscription_id`): cada Checkout cria um customer novo no Stripe, mesmo com o mesmo e-mail.

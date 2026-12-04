@@ -1,12 +1,12 @@
 # CLAUDE.md — Galo Irlanda
 
-Site da torcida de atleticanos na Irlanda: landing pública, área do sócio (`/socio`) e painel admin (`/admin`).
+Site da torcida de atleticanos na Irlanda: landing pública, área do sócio (`/member`) e painel admin (`/admin`).
 Código, comentários, mensagens de erro e textos de interface em **português** (tom mineiro, bem-humorado). Commits em inglês.
 
 Antes de mexer em algo grande, leia a fonte da verdade:
 - `docs/DESIGN.md` — identidade visual, estrutura das páginas e **regras do produto** (obrigatórias).
 - `docs/api/ARQUITETURA.md` — como a API é organizada e as regras do time.
-- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0029).
+- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0030).
 - `docs/layout/*.dc.html` — telas de referência (HTML do canvas de design; estilos inline podem ser portados).
 
 ## Estrutura
@@ -96,8 +96,8 @@ public static class CreateThing            // verbo + substantivo; nada de "Thin
 |---|---|---|
 | `Admin` | `/api/admin/{recurso}` | policy `editor` (editor/admin); exclusões e usuários: `.RequireAuthorization(Policies.Admin)`. Toda mutação dispara `TriggerSiteRebuildFilter` |
 | `Public` | `/api/public/{recurso}` | anônimo |
-| `Member` | `/api/socio/...` | policy `socio` |
-| `Account` | `/api/conta/...` | qualquer usuário logado (ADR 0026) |
+| `Member` | `/api/member/...` | policy `socio` |
+| `Account` | `/api/account/...` | qualquer usuário logado (ADR 0026) |
 | `Auth` | `/api/auth/*` | anônimo, rate limit |
 | `Internal` | `/internal/*` | header `X-Internal-Secret`, fora do OpenAPI |
 
@@ -138,13 +138,13 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly` (sem chave, webhook e mensal o checkout responde 503; `docs/integracoes/stripe.md`), `Cloudflare__DeployHookUrl`, `Turnstile__SecretKey` (sem ela, em produção cadastro e adesão respondem 503; a chave pública é o segredo `TURNSTILE_SITE_KEY` do GitHub, lido no build do site), `Internal__Secret`, `Admin__BootstrapEmail`, `Internal__Secret` (usado também pelo workflow de jogos; a ESPN não usa chave), `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets set` (só linhas `NOME=valor` preenchidas, como argumentos; ver `docs/deploy.md`). Config não secreta de produção fica no `apps/api/fly.toml` (`[env]`). Nunca colocar segredo em `appsettings*.json`.
 
 - **Auth**: link mágico + cookie de sessão com tabelas próprias (sem ASP.NET Identity — ADR 0014). Papéis: `admin`, `editor`, `socio`.
-- **Sócio**: "pagou, virou sócio" — `/seja-socio` (tarifa) → `/seja-socio/dados` → Stripe Checkout → webhook `POST /stripe/webhook` cria o sócio (Stripe é a fonte da verdade da mensalidade).
+- **Sócio**: "pagou, virou sócio" — `/join` (tarifa) → `/join/details` → Stripe Checkout → webhook `POST /stripe/webhook` cria o sócio (Stripe é a fonte da verdade da mensalidade).
 - **Planos e kit** (ADR 0025): quatro tarifas (`MembershipPlan`); os valores são lidos do Stripe por `PlanCatalog`, nunca fixos no código. A assinatura guarda `BillingInterval`; o kit pago vira `kit_orders` (independente da assinatura), entregue pelo `/admin/kits`.
 - **Fotos**: upload pela API, processadas com SkiaSharp em variantes 480/1024/2048 `.webp`; consentimento obrigatório, sem biometria (ADR 0010/0016).
 - **Publicação**: mutações em conteúdo público enfileiram `site_rebuild_requests`; `SiteRebuilder` dispara o deploy hook da Cloudflare (intervalo mínimo de 2 min; o cron em `/internal` pega o resto).
 - **Calendário de jogos** (`docs/integracoes/espn.md`, ADR 0020, 0022 e 0023): a ESPN bloqueia o IP do Fly.io, então o workflow `fixtures.yml` (1×/dia) é quem busca: lê `GET /internal/fixtures/sources` (competições e URLs; a lista mora em `FixtureCompetitions`), baixa a temporada e `?fixture=true` de cada uma e entrega o JSON em `POST /internal/fixtures/sync`. A API (`EspnSchedule`) só interpreta e grava em `fixtures` (Brasileirão, Copa do Brasil, Sul-Americana, Campeonato Mineiro), sem corte de data. Competição ausente ou ilegível vai para `failedCompetitions` e o job fica vermelho. `Event.FixtureId` liga o evento ao jogo e, enquanto ligado, horário/adversário/campeonato vêm do sync (somente leitura; `UnlinkEventFixture` solta). Criar evento a partir do jogo: `CreateEvent` com `FixtureId`, título `Atlético x Adversário`. Nos testes, o sync recebe JSON no formato da ESPN (`Support/EspnJson.cs`).
-- **Carteirinha**: QR assinado, verificado em `/carteirinha/$token` (ADR 0011). PDF em `/api/socio/card.pdf`.
-- **Google Wallet** (`docs/integracoes/google-wallet.md`): passe genérico com o mesmo QR, link `GET /api/socio/card/google-wallet` (JWT RS256). Mudou algo que aparece no passe (nome, mensalidade, reemissão)? Chame `MemberWallet.SyncAsync(userId)` **depois** do `SaveChangesAsync` — ele nunca lança. O Google avisa quando o sócio salva/remove o passe em `POST /google-wallet/callback` (assinatura ECv2SigningOnly verificada em `GoogleWalletCallbackVerifier`) → `members.google_wallet_saved_at` (ADR 0019). Apple Wallet ainda pendente.
+- **Carteirinha**: QR assinado, verificado em `/card/$token` (ADR 0011). PDF em `/api/member/card.pdf`.
+- **Google Wallet** (`docs/integracoes/google-wallet.md`): passe genérico com o mesmo QR, link `GET /api/member/card/google-wallet` (JWT RS256). Mudou algo que aparece no passe (nome, mensalidade, reemissão)? Chame `MemberWallet.SyncAsync(userId)` **depois** do `SaveChangesAsync` — ele nunca lança. O Google avisa quando o sócio salva/remove o passe em `POST /google-wallet/callback` (assinatura ECv2SigningOnly verificada em `GoogleWalletCallbackVerifier`) → `members.google_wallet_saved_at` (ADR 0019). Apple Wallet ainda pendente.
 
 ---
 
@@ -153,12 +153,11 @@ Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrin
 ```
 routes/         rotas por arquivo (TanStack Router). routeTree.gen.ts é gerado — nunca editar
   index.tsx     landing (loader SSR: GET /api/public/landing)
-  entrar.tsx    login por link mágico
-  admin.tsx + admin/*      painel (ssr: false). eventos/ e noticias/ com index, novo, $id
-  socio.tsx + socio/*      área do sócio (ssr: false)
-  seja-socio/ (index = tarifa, dados, obrigado), carteirinha/$token.tsx
-  conta.tsx (perfil de qualquer conta, ssr: false), privacidade.tsx, descadastrar.tsx
-  criar-conta/ (cadastro e confirmação), grupo.tsx (convite do WhatsApp)
+  sign-in.tsx   login por link mágico; sign-up/ (cadastro e confirmação)
+  admin.tsx + admin/*      painel (ssr: false). events/ e posts/ com index, new, $id
+  member.tsx + member/*    área do sócio (ssr: false)
+  account.tsx (perfil de qualquer conta), group.tsx (convite do WhatsApp), privacy.tsx, unsubscribe.tsx
+  join/ (index = tarifa, details, thanks), card/$token.tsx
 components/     layout/ (SiteHeader, SiteFooter, NotFound), ui/ (Button, Logo, Crest, Clover, FlapTile, StatusPill...),
                 boarding-pass/
 features/       landing/ (componentes por seção + board-status), admin/ (ui/, hooks/useMe, forms), member/, membership/ (tarifas), account/ (menu da conta, perfil, exclusão)
@@ -169,6 +168,7 @@ styles/tokens.css   tokens de design (CSS custom properties)
 
 ### Convenções
 
+- **Endereços em inglês** (ADR 0030): caminhos, parâmetros, âncoras e nomes de arquivo de rota. Endereço antigo que sair do ar entra em `lib/legacy-routes.ts` (o `__root.tsx` redireciona com 301). Texto que a pessoa lê e comentários continuam em português.
 - Imports internos com o alias `#/` (ex.: `import { api, unwrap } from "#/lib/api"`).
 - **Biome**: indentação com tab, aspas duplas, imports organizados. Rodar `npm run check -w apps/web` (ou `npx biome check --write`).
 - TypeScript estrito (`noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax` → usar `import type`).
@@ -177,8 +177,8 @@ styles/tokens.css   tokens de design (CSS custom properties)
 - Retorno de ação (`docs/DESIGN.md` → "Retorno de ações"): toda mutação que falha já mostra um aviso (`lib/query-client.ts`); para anunciar sucesso, `meta: { success: "..." }`; se a tela mostra o erro ao lado do botão, `meta: { inlineError: true }`. Botão de mutação usa `busy`/`busyLabel` (`BusyLabel` fora do admin). Query nova mostra `Skeleton`/`PageLoader` e `LoadError`. Saída para site de fora usa `useLeaving`.
 - Erros: `const error = mutation.error instanceof ApiError ? mutation.error : null;` → `<Notice tone="error">{error.summary}</Notice>` e `error.field("campo")` no `<Field error=...>`.
 - Edições enviam o `version` recebido; depois do sucesso, `queryClient.invalidateQueries({ queryKey: [...] })`. Na área do sócio, usar as chaves de `memberKeys` (`features/member/useMember.ts`).
-- Admin: telas com `PageHeader`, `Field` (`inputClass`/`textareaClass`), `AdminButton`, `Notice`, `Pager`, `PhotoPicker` e `admin.module.css`. Rótulos de enums em `features/admin/ui/labels.ts`. Nova tela de admin → arquivo em `routes/admin/` (slug em PT: `beneficios`, `locais`...) + item em `NAV` (ou `ADMIN_NAV`, se só admin) em `routes/admin.tsx`.
-- Rotas autenticadas usam `ssr: false` e `useMe()` (retorna `null` sem sessão → `<Navigate to="/entrar" />`); páginas privadas têm `robots: noindex`.
+- Admin: telas com `PageHeader`, `Field` (`inputClass`/`textareaClass`), `AdminButton`, `Notice`, `Pager`, `PhotoPicker` e `admin.module.css`. Rótulos de enums em `features/admin/ui/labels.ts`. Nova tela de admin → arquivo em `routes/admin/` (slug em inglês: `benefits`, `venues`...) + item em `NAV` (ou `ADMIN_NAV`, se só admin) em `routes/admin.tsx`.
+- Rotas autenticadas usam `ssr: false` e `useMe()` (retorna `null` sem sessão → `<Navigate to="/sign-in" />`); páginas privadas têm `robots: noindex`.
 - Horários: sempre com `lib/time.ts` (`formatTime(date, "dublin" | "bh")` etc.) — exibir **Dublin e Brasília**, convertendo por fuso, nunca por diferença fixa (ADR 0009). Dinheiro com `lib/money.ts`.
 - Testes Vitest para lógica pura (`*.test.ts` ao lado do arquivo, ex.: `lib/time.test.ts`, `features/landing/board-status.test.ts`).
 - Fotos: `photoUrl(baseUrl, 480 | 1024 | 2048)`.
@@ -193,7 +193,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | ADR | Decisão | O que isso exige no código |
 |---|---|---|
 | 0001 | Monorepo `apps/web`, `apps/api`, `packages/api-client`, `docs/` | Sem Nx/Turbo: só npm workspaces + `dotnet`. CI do GitHub Actions filtra por caminho |
-| 0002 | Front em TanStack Start, TypeScript strict | `/socio` e `/admin` só no navegador (`ssr: false`); páginas públicas buscam conteúdo na API (hoje a landing usa loader SSR em Workers). Base prevista: TanStack Query, CSS Modules + tokens (**sem MUI**), Fontsource, Vitest, Biome. Zod, React Aria, vite-plugin-pwa e Playwright+axe estão no ADR, mas **ainda não foram instalados**: adicionar quando forem usados |
+| 0002 | Front em TanStack Start, TypeScript strict | `/member` e `/admin` só no navegador (`ssr: false`); páginas públicas buscam conteúdo na API (hoje a landing usa loader SSR em Workers). Base prevista: TanStack Query, CSS Modules + tokens (**sem MUI**), Fontsource, Vitest, Biome. Zod, React Aria, vite-plugin-pwa e Playwright+axe estão no ADR, mas **ainda não foram instalados**: adicionar quando forem usados |
 | 0003 | .NET 10, um projeto só, Minimal APIs, Vertical Slice | Sem camadas Domain/Application/Infrastructure, sem MediatR, registro explícito via `MapGroup` (sem reflexão). Recursos transversais via endpoint filters. Tarefas agendadas via `/internal/*` + cron (sem Hangfire). Sem Native AOT |
 | 0004 | Conteúdo no Postgres, editado no `/admin` | Papéis `admin`/`editor`/`socio`; histórico de alterações em toda entidade editável; publicar/despublicar regenera o site |
 | 0005 | Postgres Neon (UE), EF Core 10 + Npgsql | Migrations aplicadas pelo bundle no `release_command` do Fly, **nunca no startup** |
@@ -205,7 +205,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0011 | Carteirinha com QR assinado; Wallet como extra | Na prática o token é do Data Protection (id + `card_key_version`; reemitir invalida) e o PDF sai do SkiaSharp. Google Wallet feito (0017); Apple Wallet pendente |
 | 0012 | Escudo oficial do Atlético permitido | Só via `Crest.tsx`. A marca da torcida é a logo do Galo Irlanda (`Logo.tsx`; o monograma "GI" foi aposentado). Aviso legal no rodapé sempre |
 | 0013 | Código CRA/MUI removido | Não reintroduzir MUI nem hash router; rotas antigas `/#/...` redirecionam |
-| 0014 | Auth com tabelas próprias (substitui o Identity do 0006) | `users`, `user_roles`, `login_tokens` (só o SHA-256, 15 min, consumo atômico), `sessions` (`ITicketStore` próprio). Link aponta para `/entrar?token=...` e o consumo é por **POST**, nunca em GET. Rate limit por IP e por e-mail; mesma resposta para e-mail desconhecido. Chaves do Data Protection no banco. Bootstrap do primeiro admin por `ADMIN_BOOTSTRAP_EMAIL` |
+| 0014 | Auth com tabelas próprias (substitui o Identity do 0006) | `users`, `user_roles`, `login_tokens` (só o SHA-256, 15 min, consumo atômico), `sessions` (`ITicketStore` próprio). Link aponta para `/sign-in?token=...` e o consumo é por **POST**, nunca em GET. Rate limit por IP e por e-mail; mesma resposta para e-mail desconhecido. Chaves do Data Protection no banco. Bootstrap do primeiro admin por `ADMIN_BOOTSTRAP_EMAIL` |
 | 0015 | Convenções do modelo de dados | Ver "Modelo de dados" acima. Também: status decidido por humano é gravado e o que depende do relógio é derivado (post agendado = `published` com `published_at` futuro; selo "Embarcando" calculado no front). Mudanças que quebram compatibilidade são feitas em duas etapas (expandir → contrair) |
 | 0016 | Upload de fotos pela API (substitui o upload direto do 0010) | `POST /api/admin/photos` multipart (JPEG/PNG/WebP, ≤ 20 MB, ≤ 40 MP) → SkiaSharp corrige orientação e recodifica em WebP 480/1024/2048 (`photos/{id}/{largura}.webp`), sem ampliar e **sem guardar o original**. A foto nasce privada; legenda, consentimento e publicação vêm no `PUT`. Exclusão: sai do ar na hora e o cron apaga os arquivos |
 | 0017 | Google Wallet: passe genérico sincronizado (detalha o 0011) | Mesmo QR da carteirinha; link = JWT RS256 assinado pela API; `MemberWallet.SyncAsync` depois do `SaveChangesAsync` quando nome, mensalidade ou carteirinha mudam; falha do Google nunca derruba o fluxo; sem pacote nem tabela novos |
@@ -217,10 +217,11 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0023 | ESPN buscada pelo workflow | A ESPN dá 403 ao IP do Fly.io: o `fixtures.yml` busca (`/sources` diz o quê) e envia o JSON ao `/sync`; a API só interpreta. Não chamar a ESPN de dentro da API |
 | 0024 | Checks obrigatórios em PR | `ci.yml` roda na PR e no deploy |
 | 0025 | Planos de sócio e kit (complementa o 0008) | Preços lidos do Stripe (um id por preço); `subscriptions.billing_interval`; `kit_orders` separado da assinatura; assinatura em aberto não abre outra; quem volta reaproveita o cliente do Stripe |
-| 0026 | Contas sem pagamento | Conta = usuário sem papel; cadastro confirmado por link (`signup_requests`), Turnstile, perfil em `users`, endpoints em `/api/conta`; checkout sem login recusa e-mail já cadastrado |
-| 0027 | WhatsApp só para contas | A API pública não envia o link; `GET /api/conta/whatsapp` |
-| 0028 | Novidades e exclusão de conta | Consentimento separado e desmarcado; exclusão anonimiza; `newsletter_subscribers`; `/privacidade` com `privacy@galoirlanda.com` |
+| 0026 | Contas sem pagamento | Conta = usuário sem papel; cadastro confirmado por link (`signup_requests`), Turnstile, perfil em `users`, endpoints em `/api/account`; checkout sem login recusa e-mail já cadastrado |
+| 0027 | WhatsApp só para contas | A API pública não envia o link; `GET /api/account/whatsapp` |
+| 0028 | Novidades e exclusão de conta | Consentimento separado e desmarcado; exclusão anonimiza; `newsletter_subscribers`; `/privacy` com `privacy@galoirlanda.com` |
 | 0029 | Telefone com código do país | `PhoneInput` no site e `PhoneRules` na API (libphonenumber); guardar em E.164 |
+| 0030 | Rotas e nomes em inglês | Web e API em inglês; endereços antigos redirecionam para sempre; `/api/socio` e `/api/conta` saem numa versão seguinte; o papel `socio` vira `member` por último |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 
