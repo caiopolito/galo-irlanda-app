@@ -6,7 +6,7 @@ Código e comentários em **português**; textos de interface em português (tom
 Antes de mexer em algo grande, leia a fonte da verdade:
 - `docs/DESIGN.md` — identidade visual, estrutura das páginas e **regras do produto** (obrigatórias).
 - `docs/api/ARQUITETURA.md` — como a API é organizada e as regras do time.
-- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0036; 0033, 0035 e 0036 ainda propostos). App nativo: `docs/mobile/plano-app-nativo.md`.
+- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0037; 0033, 0035 e 0036 ainda propostos). App nativo: `docs/mobile/plano-app-nativo.md`.
 - `docs/layout/*.dc.html` — telas de referência (HTML do canvas de design; estilos inline podem ser portados).
 
 ## Estrutura
@@ -69,7 +69,7 @@ Common/        Auth (Roles, Policies, CurrentUser), Http (grupos de rota, CSRF, 
                Validation (ValidationFilter), Paging, Text (Slug), OpenApi
 Data/          AppDbContext, AuditingInterceptor, EnumText, DataSetup, Migrations/
 Domain/        entidades + IEntityTypeConfiguration no mesmo arquivo
-Integrations/  Email (Resend), Storage (R2 / Local), Stripe, GoogleWallet, Turnstile, Cloudflare (deploy hook), Espn (só interpreta; o workflow busca)
+Integrations/  Email (Resend), Storage (R2 / Local), Stripe, GoogleWallet, AppleWallet (assinatura do .pkpass), Turnstile, Cloudflare (deploy hook), Espn (só interpreta; o workflow busca)
 Features/      uma pasta por recurso, um arquivo por caso de uso
 ```
 
@@ -142,7 +142,7 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 
 ### Integrações e config
 
-Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly` (sem chave, webhook e mensal o checkout responde 503; `docs/integracoes/stripe.md`), `Cloudflare__DeployHookUrl`, `Turnstile__SecretKey` (sem ela, em produção cadastro e adesão respondem 503; a chave pública é o segredo `TURNSTILE_SITE_KEY` do GitHub, lido no build do site), `Internal__Secret`, `Admin__BootstrapEmail`, `Internal__Secret` (usado também pelo workflow de jogos; a ESPN não usa chave), `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets set` (só linhas `NOME=valor` preenchidas, como argumentos; ver `docs/deploy.md`). Config não secreta de produção fica no `apps/api/fly.toml` (`[env]`). Nunca colocar segredo em `appsettings*.json`.
+Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly` (sem chave, webhook e mensal o checkout responde 503; `docs/integracoes/stripe.md`), `Cloudflare__DeployHookUrl`, `Turnstile__SecretKey` (sem ela, em produção cadastro e adesão respondem 503; a chave pública é o segredo `TURNSTILE_SITE_KEY` do GitHub, lido no build do site), `Internal__Secret`, `Admin__BootstrapEmail`, `Internal__Secret` (usado também pelo workflow de jogos; a ESPN não usa chave), `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503), `AppleWallet__Certificate|CertificatePassword` (`.p12` em base64 e senha; `PassTypeId` e `TeamId` já no `appsettings.json`; sem certificado, o botão do Apple Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets set` (só linhas `NOME=valor` preenchidas, como argumentos; ver `docs/deploy.md`). Config não secreta de produção fica no `apps/api/fly.toml` (`[env]`). Nunca colocar segredo em `appsettings*.json`.
 
 - **Auth**: link mágico + cookie de sessão com tabelas próprias (sem ASP.NET Identity — ADR 0014). Papéis: `admin`, `editor`, `member`.
 - **Sócio**: "pagou, virou sócio" — `/join` (tarifa) → `/join/details` → Stripe Checkout → webhook `POST /stripe/webhook` cria o sócio (Stripe é a fonte da verdade da mensalidade).
@@ -151,7 +151,8 @@ Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrin
 - **Publicação**: mutações em conteúdo público enfileiram `site_rebuild_requests`; `SiteRebuilder` dispara o deploy hook da Cloudflare (intervalo mínimo de 2 min; o cron em `/internal` pega o resto).
 - **Calendário de jogos** (`docs/integracoes/espn.md`, ADR 0020, 0022 e 0023): a ESPN bloqueia o IP do Fly.io, então o workflow `fixtures.yml` (1×/dia) é quem busca: lê `GET /internal/fixtures/sources` (competições e URLs; a lista mora em `FixtureCompetitions`), baixa a temporada e `?fixture=true` de cada uma e entrega o JSON em `POST /internal/fixtures/sync`. A API (`EspnSchedule`) só interpreta e grava em `fixtures` (Brasileirão, Copa do Brasil, Sul-Americana, Campeonato Mineiro), sem corte de data. Competição ausente ou ilegível vai para `failedCompetitions` e o job fica vermelho. `Event.FixtureId` liga o evento ao jogo e, enquanto ligado, horário/adversário/campeonato vêm do sync (somente leitura; `UnlinkEventFixture` solta). Criar evento a partir do jogo: `CreateEvent` com `FixtureId`, título `Atlético x Adversário`. Nos testes, o sync recebe JSON no formato da ESPN (`Support/EspnJson.cs`).
 - **Carteirinha**: QR assinado, verificado em `/card/$token` (ADR 0011). PDF em `/api/member/card.pdf`.
-- **Google Wallet** (`docs/integracoes/google-wallet.md`): passe genérico com o mesmo QR, link `GET /api/member/card/google-wallet` (JWT RS256). Mudou algo que aparece no passe (nome, mensalidade, reemissão)? Chame `MemberWallet.SyncAsync(userId)` **depois** do `SaveChangesAsync` — ele nunca lança. O Google avisa quando o sócio salva/remove o passe em `POST /google-wallet/callback` (assinatura ECv2SigningOnly verificada em `GoogleWalletCallbackVerifier`) → `members.google_wallet_saved_at` (ADR 0019). Apple Wallet ainda pendente.
+- **Google Wallet** (`docs/integracoes/google-wallet.md`): passe genérico com o mesmo QR, link `GET /api/member/card/google-wallet` (JWT RS256). Mudou algo que aparece no passe (nome, mensalidade, reemissão)? Chame `MemberWallet.SyncAsync(userId)` **depois** do `SaveChangesAsync` — ele nunca lança. O Google avisa quando o sócio salva/remove o passe em `POST /google-wallet/callback` (assinatura ECv2SigningOnly verificada em `GoogleWalletCallbackVerifier`) → `members.google_wallet_saved_at` (ADR 0019).
+- **Apple Wallet** (`docs/integracoes/apple-wallet.md`, ADR 0037): `.pkpass` em `GET /api/member/card/apple-wallet` (mesmo QR e dados do passe do Google, no idioma da pessoa), assinado com o certificado do Pass Type ID (`AppleWalletSigner`, PKCS #7 com o intermediário WWDR G4 embutido em `Assets/AppleWallet`). O site mostra o botão no iPhone/iPad. Por enquanto estático; atualização automática (PassKit + APNs) é a próxima etapa.
 
 ---
 
@@ -238,6 +239,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0034 | Estrutura do app e pacotes compartilhados | `packages/shared` (sem DOM) e `packages/tokens` (fonte dos tokens); Biome e tsconfig na raiz; API muda só de forma aditiva; arquivos gerados em conflito: fica o da `main` e gera de novo |
 | 0035 | Sessão no app nativo (proposto) | Token opaco no Keychain, `Authorization: Bearer`, Universal Links, código de 6 dígitos no e-mail |
 | 0036 | Sem compra no app (proposto) | v1 do app não vende nem aponta para a adesão |
+| 0037 | Apple Wallet pelo site | `.pkpass` assinado pela API, mesmo QR e dados do Google; botão no iPhone/iPad; segredos `AppleWallet__Certificate|CertificatePassword`; estático por enquanto (depois PassKit + APNs) |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 
@@ -297,7 +299,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 - **Editável por voluntários**: todo conteúdo novo do site (jogos, notícias, fotos, benefícios...) precisa ser gerenciável pelo `/admin`.
 
 ### Fases e pendências
-- Fases 0–3 entregues (admin + site, área do sócio, mensalidade Stripe, votações/benefícios/marcação de fotos). Google Wallet em produção desde 2026-12-02. Ainda falta: **Apple Wallet**.
+- Fases 0–3 entregues (admin + site, área do sócio, mensalidade Stripe, votações/benefícios/marcação de fotos). Google Wallet em produção desde 2026-12-02. Apple Wallet: passe estático pelo site (ADR 0037); falta a atualização automática.
 - Pendências fora do código: domínio (`.com`/`.ie`, necessário para o login em produção), titular da conta Stripe, ensaio fotográfico real para substituir os placeholders.
 
 ## Git

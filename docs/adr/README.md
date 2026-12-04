@@ -40,6 +40,7 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0034](0034-estrutura-do-app-e-pacotes-compartilhados.md) | Estrutura do app: `apps/mobile` com UIs separadas e pacotes compartilhados | Aceito |
 | [0035](0035-sessao-no-app-nativo.md) | Sessão no app nativo: token no Keychain, Bearer e Universal Links | Proposto |
 | [0036](0036-sem-compra-dentro-do-app.md) | Sem compra dentro do app na primeira versão | Proposto |
+| [0037](0037-apple-wallet-pelo-site.md) | Carteirinha no Apple Wallet pelo site: `.pkpass` assinado pela API (estático; depois PassKit + APNs) | Aceito |
 
 ## Modelo
 
