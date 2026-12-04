@@ -1011,7 +1011,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/me": {
+    "/api/member/me": {
         parameters: {
             query?: never;
             header?: never;
@@ -1029,7 +1029,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/card": {
+    "/api/member/card": {
         parameters: {
             query?: never;
             header?: never;
@@ -1046,7 +1046,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/card.pdf": {
+    "/api/member/card.pdf": {
         parameters: {
             query?: never;
             header?: never;
@@ -1063,7 +1063,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/card/google-wallet": {
+    "/api/member/card/google-wallet": {
         parameters: {
             query?: never;
             header?: never;
@@ -1080,7 +1080,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/events": {
+    "/api/member/events": {
         parameters: {
             query?: never;
             header?: never;
@@ -1097,7 +1097,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/events/{id}/rsvp": {
+    "/api/member/events/{id}/rsvp": {
         parameters: {
             query?: never;
             header?: never;
@@ -1114,7 +1114,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/billing": {
+    "/api/member/billing": {
         parameters: {
             query?: never;
             header?: never;
@@ -1131,7 +1131,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/billing/portal": {
+    "/api/member/billing/portal": {
         parameters: {
             query?: never;
             header?: never;
@@ -1148,7 +1148,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/polls": {
+    "/api/member/polls": {
         parameters: {
             query?: never;
             header?: never;
@@ -1165,7 +1165,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/polls/{id}/vote": {
+    "/api/member/polls/{id}/vote": {
         parameters: {
             query?: never;
             header?: never;
@@ -1182,7 +1182,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/benefits": {
+    "/api/member/benefits": {
         parameters: {
             query?: never;
             header?: never;
@@ -1199,7 +1199,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/photos": {
+    "/api/member/photos": {
         parameters: {
             query?: never;
             header?: never;
@@ -1216,7 +1216,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/photos/{photoId}/tag": {
+    "/api/member/photos/{photoId}/tag": {
         parameters: {
             query?: never;
             header?: never;
@@ -1233,7 +1233,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/documents": {
+    "/api/member/documents": {
         parameters: {
             query?: never;
             header?: never;
@@ -1250,7 +1250,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/socio/documents/{id}/download": {
+    "/api/member/documents/{id}/download": {
         parameters: {
             query?: never;
             header?: never;
@@ -1267,7 +1267,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/conta": {
+    "/api/account": {
         parameters: {
             query?: never;
             header?: never;
@@ -1285,7 +1285,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/conta/deletion": {
+    "/api/account/deletion": {
         parameters: {
             query?: never;
             header?: never;
@@ -1302,7 +1302,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/conta/delete": {
+    "/api/account/delete": {
         parameters: {
             query?: never;
             header?: never;
@@ -1319,7 +1319,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/conta/whatsapp": {
+    "/api/account/whatsapp": {
         parameters: {
             query?: never;
             header?: never;

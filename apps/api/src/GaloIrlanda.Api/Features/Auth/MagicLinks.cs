@@ -29,7 +29,7 @@ public sealed class MagicLinks(AppDbContext db, IEmailSender email, IConfigurati
         });
         await db.SaveChangesAsync(ct);
 
-        var link = $"{configuration["Site:PublicUrl"]}/entrar?token={token}{ReturnPath.Query(returnTo)}";
+        var link = $"{configuration["Site:PublicUrl"]}/sign-in?token={token}{ReturnPath.Query(returnTo)}";
         await email.SendAsync(Message(user, link), ct);
     }
 

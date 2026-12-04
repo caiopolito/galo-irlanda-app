@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GaloIrlanda.Api.Features.Auth;
 
 /// <summary>
-/// Troca o token do link pelo cookie de sessão. É um POST chamado pela página /entrar do front:
+/// Troca o token do link pelo cookie de sessão. É um POST chamado pela página /sign-in do front:
 /// consumir em GET deixaria scanners de e-mail queimarem o link.
 /// </summary>
 public static class ConsumeMagicLink

@@ -47,7 +47,7 @@ public sealed class MagicLinkTests(ApiFactory api) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
         var email = Assert.Single(api.Email.Sent);
         Assert.Equal(EditorEmail, email.To);
-        Assert.Contains("https://site.teste/entrar?token=", email.Text);
+        Assert.Contains("https://site.teste/sign-in?token=", email.Text);
 
         var consumed = await Consume(browser, api.Email.LastTokenFor(EditorEmail));
         Assert.Equal(HttpStatusCode.OK, consumed.StatusCode);

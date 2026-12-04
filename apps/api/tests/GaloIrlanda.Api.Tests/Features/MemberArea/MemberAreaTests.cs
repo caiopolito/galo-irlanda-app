@@ -29,14 +29,14 @@ public sealed class MemberAreaTests(ApiFactory api) : IAsyncLifetime
     }
 
     private Task<HttpResponseMessage> Rsvp(HttpClient client, Guid eventId, RsvpAnswer answer) =>
-        client.PutAsJsonAsync($"/api/socio/events/{eventId}/rsvp", new SetRsvp.Request(answer), Json.Options, Ct);
+        client.PutAsJsonAsync($"/api/member/events/{eventId}/rsvp", new SetRsvp.Request(answer), Json.Options, Ct);
 
     [Fact]
     public async Task Dashboard_shows_the_member_and_their_status()
     {
         var (member, _) = await api.CreateMemberClientAsync();
 
-        var me = await member.GetFromJsonAsync<GetMemberDashboard.Response>("/api/socio/me", Json.Options, Ct);
+        var me = await member.GetFromJsonAsync<GetMemberDashboard.Response>("/api/member/me", Json.Options, Ct);
 
         Assert.Equal("Maria da Silva", me!.FullName);
         Assert.True(me.MemberNumber > 0);
@@ -49,7 +49,7 @@ public sealed class MemberAreaTests(ApiFactory api) : IAsyncLifetime
     {
         var editor = await api.CreateClientAsAsync(Roles.Editor);
 
-        Assert.Equal(HttpStatusCode.Forbidden, (await editor.GetAsync("/api/socio/me", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await editor.GetAsync("/api/member/me", Ct)).StatusCode);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class MemberAreaTests(ApiFactory api) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, (await Rsvp(other, ev.Id, RsvpAnswer.Going)).StatusCode); // 10 + 1 = lotado
         Assert.Equal(HttpStatusCode.NoContent, (await Rsvp(other, ev.Id, RsvpAnswer.Maybe)).StatusCode);
 
-        var mine = await member.GetFromJsonAsync<ListMemberEvents.Response>("/api/socio/events", Json.Options, Ct);
+        var mine = await member.GetFromJsonAsync<ListMemberEvents.Response>("/api/member/events", Json.Options, Ct);
         Assert.Equal(RsvpAnswer.Going, mine!.Next!.MyAnswer);
         Assert.Equal(11, mine.Next.Going);
         var landing = await api.CreateClient().GetFromJsonAsync<GetLanding.Response>("/api/public/landing", Json.Options, Ct);
@@ -83,9 +83,9 @@ public sealed class MemberAreaTests(ApiFactory api) : IAsyncLifetime
     public async Task Card_qr_is_verifiable_and_reissuing_invalidates_old_codes()
     {
         var (member, userId) = await api.CreateMemberClientAsync();
-        var card = await member.GetFromJsonAsync<GetMemberCard.Response>("/api/socio/card", Json.Options, Ct);
+        var card = await member.GetFromJsonAsync<GetMemberCard.Response>("/api/member/card", Json.Options, Ct);
         Assert.Contains("<svg", card!.QrSvg);
-        var token = card.VerificationUrl.Split("/carteirinha/")[1];
+        var token = card.VerificationUrl.Split("/card/")[1];
 
         var check = await api.CreateClient().GetFromJsonAsync<VerifyMemberCard.Response>($"/api/public/card/{token}", Json.Options, Ct);
         Assert.True(check!.Valid);
@@ -109,7 +109,7 @@ public sealed class MemberAreaTests(ApiFactory api) : IAsyncLifetime
     {
         var (member, _) = await api.CreateMemberClientAsync();
 
-        var response = await member.GetAsync("/api/socio/card.pdf", Ct);
+        var response = await member.GetAsync("/api/member/card.pdf", Ct);
 
         Assert.Equal("application/pdf", response.Content.Headers.ContentType?.MediaType);
         var bytes = await response.Content.ReadAsByteArrayAsync(Ct);
@@ -135,16 +135,16 @@ public sealed class MemberAreaTests(ApiFactory api) : IAsyncLifetime
         var poll = await SeedPollAsync(secret: true);
         var option = poll.Options[0].Id;
 
-        var before = await member.GetFromJsonAsync<List<ListMemberPolls.Item>>("/api/socio/polls", Json.Options, Ct);
+        var before = await member.GetFromJsonAsync<List<ListMemberPolls.Item>>("/api/member/polls", Json.Options, Ct);
         Assert.Null(before!.Single().TotalVotes); // resultado só depois de votar
 
-        Assert.Equal(HttpStatusCode.NoContent, (await member.PostAsJsonAsync($"/api/socio/polls/{poll.Id}/vote", new VotePoll.Request(option), Json.Options, Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await member.PostAsJsonAsync($"/api/socio/polls/{poll.Id}/vote", new VotePoll.Request(option), Json.Options, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await member.PostAsJsonAsync($"/api/member/polls/{poll.Id}/vote", new VotePoll.Request(option), Json.Options, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await member.PostAsJsonAsync($"/api/member/polls/{poll.Id}/vote", new VotePoll.Request(option), Json.Options, Ct)).StatusCode);
 
         await using var db = api.CreateDbContext();
         Assert.True(await db.PollParticipations.AnyAsync(p => p.UserId == userId, Ct));
         Assert.Null((await db.PollBallots.SingleAsync(Ct)).UserId);
-        var after = (await member.GetFromJsonAsync<List<ListMemberPolls.Item>>("/api/socio/polls", Json.Options, Ct))!.Single();
+        var after = (await member.GetFromJsonAsync<List<ListMemberPolls.Item>>("/api/member/polls", Json.Options, Ct))!.Single();
         Assert.True(after.HasVoted);
         Assert.Null(after.MyOptionId);
         Assert.Equal(1, after.Options.Single(o => o.Id == option).Votes);
@@ -158,11 +158,11 @@ public sealed class MemberAreaTests(ApiFactory api) : IAsyncLifetime
         var poll = await SeedPollAsync(secret: false);
         var option = poll.Options[1].Id;
 
-        await member.PostAsJsonAsync($"/api/socio/polls/{poll.Id}/vote", new VotePoll.Request(option), Json.Options, Ct);
-        var lateVote = await late.PostAsJsonAsync($"/api/socio/polls/{poll.Id}/vote", new VotePoll.Request(option), Json.Options, Ct);
+        await member.PostAsJsonAsync($"/api/member/polls/{poll.Id}/vote", new VotePoll.Request(option), Json.Options, Ct);
+        var lateVote = await late.PostAsJsonAsync($"/api/member/polls/{poll.Id}/vote", new VotePoll.Request(option), Json.Options, Ct);
 
         Assert.Equal(HttpStatusCode.Forbidden, lateVote.StatusCode);
-        var polls = await member.GetFromJsonAsync<List<ListMemberPolls.Item>>("/api/socio/polls", Json.Options, Ct);
+        var polls = await member.GetFromJsonAsync<List<ListMemberPolls.Item>>("/api/member/polls", Json.Options, Ct);
         Assert.Equal(option, polls!.Single().MyOptionId);
     }
 
@@ -172,8 +172,8 @@ public sealed class MemberAreaTests(ApiFactory api) : IAsyncLifetime
         var (member, _) = await api.CreateMemberClientAsync();
         api.Stripe.Billing = new BillingSummary("4242", [new InvoiceSummary(api.Clock.GetUtcNow(), 1500, "eur", "https://invoice.test/1")]);
 
-        var billing = await member.GetFromJsonAsync<GetBilling.Response>("/api/socio/billing", Json.Options, Ct);
-        var portal = await member.PostAsync("/api/socio/billing/portal", null, Ct);
+        var billing = await member.GetFromJsonAsync<GetBilling.Response>("/api/member/billing", Json.Options, Ct);
+        var portal = await member.PostAsync("/api/member/billing/portal", null, Ct);
 
         Assert.Equal(1500, billing!.FeeCents);
         Assert.Equal("4242", billing.CardLast4);
@@ -192,14 +192,14 @@ public sealed class MemberAreaTests(ApiFactory api) : IAsyncLifetime
         });
         await api.SeedAsync(new PhotoTag { PhotoId = photo.Id, UserId = userId, CreatedAt = api.Clock.GetUtcNow() });
 
-        var mine = await member.GetFromJsonAsync<MyPhotos.Response>("/api/socio/photos", Json.Options, Ct);
+        var mine = await member.GetFromJsonAsync<MyPhotos.Response>("/api/member/photos", Json.Options, Ct);
         Assert.Equal(1, mine!.Total);
 
-        var me = await member.GetFromJsonAsync<GetMemberDashboard.Response>("/api/socio/me", Json.Options, Ct);
-        await member.PutAsJsonAsync("/api/socio/me",
+        var me = await member.GetFromJsonAsync<GetMemberDashboard.Response>("/api/member/me", Json.Options, Ct);
+        await member.PutAsJsonAsync("/api/member/me",
             new UpdateMemberProfile.Request(me!.FullName, null, "DUB", PhotoTagOptIn: false, me.Version), Json.Options, Ct);
 
-        var after = await member.GetFromJsonAsync<MyPhotos.Response>("/api/socio/photos", Json.Options, Ct);
+        var after = await member.GetFromJsonAsync<MyPhotos.Response>("/api/member/photos", Json.Options, Ct);
         Assert.Equal(0, after!.Total);
     }
 
@@ -214,9 +214,9 @@ public sealed class MemberAreaTests(ApiFactory api) : IAsyncLifetime
             ContentType = "application/pdf", SizeBytes = 13, IsPublished = true,
         });
 
-        var list = await member.GetFromJsonAsync<List<MemberDocuments.Item>>("/api/socio/documents", Json.Options, Ct);
-        var file = await member.GetByteArrayAsync($"/api/socio/documents/{document.Id}/download", Ct);
-        var anonymous = await api.CreateClient().GetAsync($"/api/socio/documents/{document.Id}/download", Ct);
+        var list = await member.GetFromJsonAsync<List<MemberDocuments.Item>>("/api/member/documents", Json.Options, Ct);
+        var file = await member.GetByteArrayAsync($"/api/member/documents/{document.Id}/download", Ct);
+        var anonymous = await api.CreateClient().GetAsync($"/api/member/documents/{document.Id}/download", Ct);
 
         Assert.Equal("Estatuto", Assert.Single(list!).Title);
         Assert.Equal("%PDF-estatuto"u8.ToArray(), file);

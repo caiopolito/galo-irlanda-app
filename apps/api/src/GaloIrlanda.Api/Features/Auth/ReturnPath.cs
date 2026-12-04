@@ -11,6 +11,6 @@ public static class ReturnPath
         && (path.Length == 1 || path[1] is not ('/' or '\\'))
         && !path.Any(c => char.IsControl(c) || c == '\\');
 
-    /// <summary>"&amp;voltar=..." para o link do e-mail; vazio sem caminho válido.</summary>
-    public static string Query(string? path) => IsLocal(path) ? $"&voltar={Uri.EscapeDataString(path!)}" : "";
+    /// <summary>"&amp;returnTo=..." para o link do e-mail; vazio sem caminho válido.</summary>
+    public static string Query(string? path) => IsLocal(path) ? $"&returnTo={Uri.EscapeDataString(path!)}" : "";
 }

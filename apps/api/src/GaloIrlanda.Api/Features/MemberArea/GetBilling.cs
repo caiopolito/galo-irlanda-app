@@ -59,7 +59,7 @@ public static class GetBilling
         var subscription = await MemberStatus.LatestSubscriptionAsync(db, currentUser.Id!.Value, ct);
         if (subscription is null) return TypedResults.NotFound();
 
-        var url = await stripe.CreatePortalUrlAsync(subscription.StripeCustomerId, $"{configuration["Site:PublicUrl"]}/socio", ct);
+        var url = await stripe.CreatePortalUrlAsync(subscription.StripeCustomerId, $"{configuration["Site:PublicUrl"]}/member", ct);
         return TypedResults.Ok(new PortalResponse(url));
     }
 }

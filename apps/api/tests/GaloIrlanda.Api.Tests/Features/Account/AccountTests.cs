@@ -35,15 +35,15 @@ public sealed class AccountTests(ApiFactory api) : IAsyncLifetime
     }
 
     private static async Task<GetAccount.Response> ProfileAsync(HttpClient client, CancellationToken ct) =>
-        (await client.GetFromJsonAsync<GetAccount.Response>("/api/conta", Json.Options, ct))!;
+        (await client.GetFromJsonAsync<GetAccount.Response>("/api/account", Json.Options, ct))!;
 
     private Task<HttpResponseMessage> Save(HttpClient client, GetAccount.Response me, bool newsletter,
         string phone = "+353 85 123 4567", bool? tags = null, string name = "José da Silva") =>
-        client.PutAsJsonAsync("/api/conta",
+        client.PutAsJsonAsync("/api/account",
             new UpdateAccount.Request("Zé", name, phone, "dub", newsletter, tags, me.Version), Json.Options, Ct);
 
     private Task<HttpResponseMessage> Delete(HttpClient client, string email, bool keep) =>
-        client.PostAsJsonAsync("/api/conta/delete", new DeleteAccount.Request(email, keep), Json.Options, Ct);
+        client.PostAsJsonAsync("/api/account/delete", new DeleteAccount.Request(email, keep), Json.Options, Ct);
 
     [Fact]
     public async Task Account_without_membership_edits_its_profile()
@@ -110,7 +110,7 @@ public sealed class AccountTests(ApiFactory api) : IAsyncLifetime
     {
         var anonymous = await api.CreateClientAsAsync(role: null);
 
-        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/conta", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/account", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Delete(anonymous, "a@teste.local", false)).StatusCode);
     }
 
@@ -168,7 +168,7 @@ public sealed class AccountTests(ApiFactory api) : IAsyncLifetime
         var (client, userId) = await api.CreateMemberClientAsync();
         var email = (await ProfileAsync(client, Ct)).Email;
 
-        var check = await client.GetFromJsonAsync<GetAccountDeletion.Response>("/api/conta/deletion", Json.Options, Ct);
+        var check = await client.GetFromJsonAsync<GetAccountDeletion.Response>("/api/account/deletion", Json.Options, Ct);
         var response = await Delete(client, email, keep: false);
 
         Assert.NotNull(check!.Blocker);
@@ -189,7 +189,7 @@ public sealed class AccountTests(ApiFactory api) : IAsyncLifetime
         await api.SeedAsync(new KitOrder { UserId = userId, StripeCheckoutSessionId = "cs_1", PurchasedAt = api.Clock.GetUtcNow() });
         var email = (await ProfileAsync(client, Ct)).Email;
 
-        var check = await client.GetFromJsonAsync<GetAccountDeletion.Response>("/api/conta/deletion", Json.Options, Ct);
+        var check = await client.GetFromJsonAsync<GetAccountDeletion.Response>("/api/account/deletion", Json.Options, Ct);
         var response = await Delete(client, email, keep: false);
 
         Assert.Equal((null, true, true), (check!.Blocker, check.LosesPaidTime, check.PendingKit));
@@ -252,7 +252,7 @@ public sealed class AccountTests(ApiFactory api) : IAsyncLifetime
         Assert.Equal(3, lines.Length);
         Assert.Contains($"\"{email}\",\"'=1+1\"", csv);
         Assert.Contains("\"Fora \"\"da\"\" Silva\"", csv);
-        Assert.Contains("https://site.teste/descadastrar?token=", csv);
+        Assert.Contains("https://site.teste/unsubscribe?token=", csv);
     }
 
     [Theory]

@@ -87,7 +87,7 @@ public static class Signup
         });
         await db.SaveChangesAsync(ct);
 
-        var link = $"{configuration["Site:PublicUrl"]}/criar-conta/confirmar?token={token}{ReturnPath.Query(request.ReturnTo)}";
+        var link = $"{configuration["Site:PublicUrl"]}/sign-up/confirm?token={token}{ReturnPath.Query(request.ReturnTo)}";
         await email.SendAsync(Message(address, request.FullName.Trim(), link), ct);
         return response;
     }

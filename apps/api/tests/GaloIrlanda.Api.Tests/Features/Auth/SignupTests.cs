@@ -48,7 +48,7 @@ public sealed partial class SignupTests(ApiFactory api) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var email = Assert.Single(api.Email.Sent);
-        Assert.Contains("https://site.teste/criar-conta/confirmar?token=", email.Text);
+        Assert.Contains("https://site.teste/sign-up/confirm?token=", email.Text);
         await using var db = api.CreateDbContext();
         Assert.False(await db.Users.AnyAsync(Ct));
         Assert.Equal("+353851234567", (await db.SignupRequests.SingleAsync(Ct)).Phone);
@@ -66,7 +66,7 @@ public sealed partial class SignupTests(ApiFactory api) : IAsyncLifetime
         var me = await browser.GetFromJsonAsync<GetMe.Response>("/api/auth/me", Json.Options, Ct);
         Assert.Equal((Address, "Nova"), (me!.Email, me.DisplayName));
         Assert.Empty(me.Roles);
-        var group = await browser.GetFromJsonAsync<GetWhatsappGroup.Response>("/api/conta/whatsapp", Json.Options, Ct);
+        var group = await browser.GetFromJsonAsync<GetWhatsappGroup.Response>("/api/account/whatsapp", Json.Options, Ct);
         Assert.Equal(Group, group!.Url);
         await using var db = api.CreateDbContext();
         var user = await db.Users.SingleAsync(Ct);
@@ -97,11 +97,11 @@ public sealed partial class SignupTests(ApiFactory api) : IAsyncLifetime
         var fresh = await (await Ask(api.CreateBrowserClient(), "outra@teste.local")).Content.ReadAsStringAsync(Ct);
         await api.SeedAsync(new User { Email = Address, DisplayName = "Antiga" });
 
-        var response = await Ask(api.CreateBrowserClient(), Address.ToUpperInvariant(), returnTo: "/grupo");
+        var response = await Ask(api.CreateBrowserClient(), Address.ToUpperInvariant(), returnTo: "/group");
 
         Assert.Equal(fresh, await response.Content.ReadAsStringAsync(Ct));
-        Assert.Contains("https://site.teste/entrar?token=", api.Email.Sent[^1].Text);
-        Assert.Contains("&voltar=%2Fgrupo", api.Email.Sent[^1].Text);
+        Assert.Contains("https://site.teste/sign-in?token=", api.Email.Sent[^1].Text);
+        Assert.Contains("&returnTo=%2Fgroup", api.Email.Sent[^1].Text);
         await using var db = api.CreateDbContext();
         Assert.False(await db.SignupRequests.AnyAsync(r => r.Email == Address, Ct));
     }
@@ -114,7 +114,7 @@ public sealed partial class SignupTests(ApiFactory api) : IAsyncLifetime
     {
         await Ask(api.CreateBrowserClient(), returnTo: returnTo);
 
-        Assert.DoesNotContain("voltar=", Assert.Single(api.Email.Sent).Text);
+        Assert.DoesNotContain("returnTo=", Assert.Single(api.Email.Sent).Text);
     }
 
     [Fact]
@@ -151,6 +151,6 @@ public sealed partial class SignupTests(ApiFactory api) : IAsyncLifetime
         var landing = await anonymous.GetFromJsonAsync<GetLanding.Response>("/api/public/landing", Json.Options, Ct);
 
         Assert.Null(landing!.Settings.WhatsappUrl);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/conta/whatsapp", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/account/whatsapp", Ct)).StatusCode);
     }
 }

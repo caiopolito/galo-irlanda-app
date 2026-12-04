@@ -60,7 +60,7 @@ public static class InviteUser
         }
         await db.SaveChangesAsync(ct);
 
-        var link = $"{configuration["Site:PublicUrl"]}/entrar";
+        var link = $"{configuration["Site:PublicUrl"]}/sign-in";
         await email.SendAsync(new EmailMessage(
             To: user.Email,
             Subject: "Você foi convidado para o admin do Galo Irlanda",

@@ -38,14 +38,14 @@ public sealed class GoogleWalletCallbackTests(ApiFactory api) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
         Assert.Equal(now, await SavedAtAsync(userId));
-        var card = await member.GetFromJsonAsync<GetMemberCard.Response>("/api/socio/card", Json.Options, Ct);
+        var card = await member.GetFromJsonAsync<GetMemberCard.Response>("/api/member/card", Json.Options, Ct);
         Assert.True(card!.GoogleWalletSaved);
 
         var deleted = await SendAsync(GoogleWalletCallbacks.Body("del", ObjectId(userId), now));
 
         Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
         Assert.Null(await SavedAtAsync(userId));
-        card = await member.GetFromJsonAsync<GetMemberCard.Response>("/api/socio/card", Json.Options, Ct);
+        card = await member.GetFromJsonAsync<GetMemberCard.Response>("/api/member/card", Json.Options, Ct);
         Assert.False(card!.GoogleWalletSaved);
     }
 
