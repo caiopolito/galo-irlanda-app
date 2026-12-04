@@ -43,7 +43,7 @@ CREATE UNIQUE INDEX ux_users_email ON users (email);
 
 CREATE TABLE user_roles (
   user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  role        text NOT NULL CHECK (role IN ('admin','editor','member','socio')),  -- 'socio' = nome antigo, sai ao contrair (ADR 0030)
+  role        text NOT NULL CHECK (role IN ('admin','editor','member')),
   granted_at  timestamptz NOT NULL,
   granted_by  uuid REFERENCES users(id) ON DELETE SET NULL,
   PRIMARY KEY (user_id, role)
