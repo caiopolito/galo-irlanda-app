@@ -1,12 +1,12 @@
 # CLAUDE.md — Galo Irlanda
 
 Site da torcida de atleticanos na Irlanda: landing pública, área do sócio (`/member`) e painel admin (`/admin`).
-Código, comentários, mensagens de erro e textos de interface em **português** (tom mineiro, bem-humorado). Commits em inglês.
+Código e comentários em **português**; textos de interface em português (tom mineiro, bem-humorado) **e inglês** (ADR 0031). Commits em inglês.
 
 Antes de mexer em algo grande, leia a fonte da verdade:
 - `docs/DESIGN.md` — identidade visual, estrutura das páginas e **regras do produto** (obrigatórias).
 - `docs/api/ARQUITETURA.md` — como a API é organizada e as regras do time.
-- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0030).
+- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0031).
 - `docs/layout/*.dc.html` — telas de referência (HTML do canvas de design; estilos inline podem ser portados).
 
 ## Estrutura
@@ -169,6 +169,7 @@ styles/tokens.css   tokens de design (CSS custom properties)
 ### Convenções
 
 - **Endereços em inglês** (ADR 0030): caminhos, parâmetros, âncoras e nomes de arquivo de rota. Endereço antigo que sair do ar entra em `lib/legacy-routes.ts` (o `__root.tsx` redireciona com 301). Texto que a pessoa lê e comentários continuam em português.
+- **Dois idiomas** (ADR 0031): todo texto de tela é uma mensagem do Paraglide, em `apps/web/messages/pt-BR.json` **e** `en.json` (um teste quebra se faltar chave ou variável); no código, `m.chave()` de `#/paraglide/messages.js`. Constante de módulo guarda a função (`label: m.nav_pubs`) ou usa getter, nunca o texto já traduzido. `<Link>` já cuida do `/en`; `<a href>`, `history` e `location` passam por `localePath` (`lib/locale.ts`). Datas e dinheiro pelo `intlLocale()`. Já traduzidos: site público, cadastro, adesão e privacidade; área do sócio, conta e admin ainda não.
 - Imports internos com o alias `#/` (ex.: `import { api, unwrap } from "#/lib/api"`).
 - **Biome**: indentação com tab, aspas duplas, imports organizados. Rodar `npm run check -w apps/web` (ou `npx biome check --write`).
 - TypeScript estrito (`noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax` → usar `import type`).
@@ -222,6 +223,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0028 | Novidades e exclusão de conta | Consentimento separado e desmarcado; exclusão anonimiza; `newsletter_subscribers`; `/privacy` com `privacy@galoirlanda.com` |
 | 0029 | Telefone com código do país | `PhoneInput` no site e `PhoneRules` na API (libphonenumber); guardar em E.164 |
 | 0030 | Rotas e nomes em inglês | Web e API em inglês; endereços antigos redirecionam para sempre; `/api/socio` e `/api/conta` saem numa versão seguinte; o papel `socio` vira `member` por último |
+| 0031 | Português e inglês, com Paraglide | `pt-BR` sem prefixo, inglês em `/en`; mensagens nos dois JSON; `src/paraglide` é gerado (não versionar) e compilado por `npm run messages`; conteúdo do admin continua em português |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 

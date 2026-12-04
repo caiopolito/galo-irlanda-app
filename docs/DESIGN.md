@@ -93,6 +93,10 @@ Os componentes ficam em `components/feedback/`. Erro e sucesso usam os tokens `-
 `--color-success*` de `tokens.css`. Com `prefers-reduced-motion`, as animações param; texto e
 estado continuam.
 
+## Idiomas
+
+Português (padrão) e inglês em `/en` ([ADR 0031](adr/0031-site-em-portugues-e-ingles.md)). Idiomas **Português (Brasil)** e **English**: visitante tem a lista **PT ▾** no cabeçalho (no celular, dentro do menu); quem está logado escolhe dentro do menu da conta; navegador sem português recebe uma sugestão, sem redirecionamento. O inglês é escrito para manter o humor: sócio → *member*; "A Massa" e "Galo" não se traduzem. Abaixo de 1100 px o botão "Entrar no grupo" sai do cabeçalho (o convite segue no rodapé).
+
 ## Estrutura das páginas
 
 Endereços em inglês ([ADR 0030](adr/0030-rotas-e-nomes-em-ingles.md)); os antigos, em português, redirecionam.
