@@ -29,6 +29,9 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0023](0023-espn-buscada-pelo-workflow.md) | ESPN buscada pelo workflow do GitHub Actions, porque bloqueia o IP do Fly.io | Aceito |
 | [0024](0024-checks-obrigatorios-em-pr.md) | Testes e checagens obrigatórios em PR para a `main` (`ci.yml` reaproveitado pelo deploy) | Aceito |
 | [0025](0025-planos-de-socio-e-kit.md) | Planos de sócio (mensal e anual, com ou sem kit) e entrega do kit | Aceito |
+| [0026](0026-contas-sem-pagamento.md) | Contas sem pagamento: cadastro por link, perfil no usuário, Turnstile | Aceito |
+| [0027](0027-whatsapp-so-para-contas.md) | Grupo do WhatsApp só para quem tem conta | Aceito |
+| [0028](0028-newsletter-e-exclusao-de-conta.md) | Consentimento para novidades e exclusão de conta | Aceito |
 
 ## Modelo
 
