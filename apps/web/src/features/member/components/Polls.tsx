@@ -1,4 +1,5 @@
 import type { Schemas } from "@galo/api-client";
+import { memberKeys } from "@galo/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { LoadError } from "#/components/feedback/LoadError";
@@ -7,7 +8,6 @@ import { Spinner } from "#/components/feedback/Spinner";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
-import { memberKeys } from "../useMember";
 
 type Poll = Schemas["ListMemberPollsItem"];
 

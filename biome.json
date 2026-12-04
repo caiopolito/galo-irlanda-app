@@ -8,13 +8,17 @@
 	"files": {
 		"ignoreUnknown": false,
 		"includes": [
-			"**/src/**/*",
-			"**/.vscode/**/*",
-			"**/index.html",
-			"**/vite.config.ts",
-			"!**/src/routeTree.gen.ts",
-			"!**/src/paraglide",
-			"!**/src/styles.css"
+			"apps/web/src/**/*",
+			"apps/web/.vscode/**/*",
+			"apps/web/index.html",
+			"apps/web/vite.config.ts",
+			"packages/*/src/**/*",
+			"packages/*/scripts/**/*",
+			"packages/*/vitest.config.ts",
+			"!apps/web/src/routeTree.gen.ts",
+			"!apps/web/src/paraglide",
+			"!apps/web/src/styles.css",
+			"!packages/api-client/src/schema.d.ts"
 		]
 	},
 	"formatter": {

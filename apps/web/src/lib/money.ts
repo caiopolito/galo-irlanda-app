@@ -1,10 +1,4 @@
-import { intlLocale } from "./locale";
+// Dinheiro mora em @galo/shared (ADR 0034); o import de ./locale liga o idioma da tela.
+import "./locale";
 
-/** "€ 15" ou "€ 15,50" (em inglês, "€15"). */
-export function formatMoney(cents: number, currency = "EUR") {
-	return new Intl.NumberFormat(intlLocale(), {
-		style: "currency",
-		currency: currency.toUpperCase(),
-		minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
-	}).format(cents / 100);
-}
+export { formatMoney } from "@galo/shared";

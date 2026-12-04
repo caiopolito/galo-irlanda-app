@@ -1,3 +1,4 @@
+import { setIntlLocale } from "@galo/shared";
 import { getLocale, type Locale, localizeHref } from "#/paraglide/runtime.js";
 
 export type { Locale };
@@ -15,6 +16,9 @@ export function localePath(href: string, locale: Locale = getLocale()) {
 
 /** Para `Intl`: inglês como se escreve na Irlanda (dia antes do mês). */
 export const intlLocale = () => (getLocale() === "en" ? "en-IE" : "pt-BR");
+
+// Datas, dinheiro e países do @galo/shared seguem o idioma do endereço.
+setIntlLocale(intlLocale);
 
 const CHOICE = "galo.locale";
 

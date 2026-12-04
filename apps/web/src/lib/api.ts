@@ -1,4 +1,5 @@
 import { createApiClient } from "@galo/api-client";
+import { ApiError, setApiErrorTexts } from "@galo/shared";
 import { getLocale } from "#/lib/locale";
 import { m } from "#/paraglide/messages.js";
 
@@ -21,48 +22,22 @@ api.use({
 	},
 });
 
-export interface Problem {
-	title?: string;
-	errors?: Record<string, string[]>;
-}
+// Erros e respostas da API moram em @galo/shared (ADR 0034); aqui, os textos no idioma da tela.
+setApiErrorTexts({
+	conflict: m.error_conflict,
+	forbidden: m.error_forbidden,
+	fields: m.error_fields,
+	generic: m.error_generic,
+	network: m.error_network,
+});
 
-/** Erro de chamada à API, com os erros de validação por campo (ProblemDetails). */
-export class ApiError extends Error {
-	constructor(
-		readonly status: number,
-		readonly problem: Problem = {},
-	) {
-		super(problem.title ?? `Erro ${status}`);
-	}
-
-	/** Primeira mensagem de um campo (nome em camelCase, como vem da API). */
-	field(name: string) {
-		return this.problem.errors?.[name]?.[0];
-	}
-
-	get summary() {
-		if (this.status === 409) return this.problem.title ?? m.error_conflict();
-		if (this.status === 403) return m.error_forbidden();
-		if (this.problem.errors) return m.error_fields();
-		return this.problem.title ?? m.error_generic();
-	}
-}
-
-/** Mensagem para o aviso de uma ação que falhou. */
-export function errorMessage(error: unknown) {
-	if (!(error instanceof ApiError)) return m.error_network();
-	return Object.values(error.problem.errors ?? {})[0]?.[0] ?? error.summary;
-}
-
-/** Desembrulha a resposta do openapi-fetch: devolve `data` ou lança `ApiError`. */
-export async function unwrap<T>(
-	request: Promise<{ data?: T; error?: unknown; response: Response }>,
-): Promise<T> {
-	const { data, error, response } = await request;
-	if (!response.ok)
-		throw new ApiError(response.status, (error ?? {}) as Problem);
-	return data as T;
-}
+export {
+	ApiError,
+	errorMessage,
+	type Problem,
+	photoUrl,
+	unwrap,
+} from "@galo/shared";
 
 /** Upload de arquivo (multipart), fora do client tipado. */
 export async function uploadPhoto(file: File) {
@@ -89,9 +64,4 @@ export async function uploadPhoto(file: File) {
 		height: number;
 		version: number;
 	};
-}
-
-/** URL de uma variante de foto (480, 1024 ou 2048 px). */
-export function photoUrl(baseUrl: string, width: 480 | 1024 | 2048 = 480) {
-	return `${baseUrl}${width}.webp`;
 }

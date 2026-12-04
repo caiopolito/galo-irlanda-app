@@ -1,3 +1,4 @@
+import { memberKeys } from "@galo/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { BusyLabel } from "#/components/feedback/BusyLabel";
 import { LoadError } from "#/components/feedback/LoadError";
@@ -9,7 +10,6 @@ import { getLocale, intlLocale } from "#/lib/locale";
 import { useLeaving } from "#/lib/use-leaving";
 import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
-import { memberKeys } from "../useMember";
 
 /** O Google Wallet não existe no iPhone; lá o botão espera o Apple Wallet (ADR 0011). */
 const isApple = () =>

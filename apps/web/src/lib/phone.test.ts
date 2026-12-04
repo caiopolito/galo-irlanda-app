@@ -1,46 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { countryOptions, joinPhone, phoneProblem, splitPhone } from "./phone";
+import { phoneProblem } from "./phone";
 
+// As regras de país e dígitos são testadas em @galo/shared; aqui, só o texto.
 describe("telefone", () => {
-	it("separa país e número, inclusive os guardados com espaços", () => {
-		expect(splitPhone("+353 85 123 4567")).toEqual({
-			country: "IE",
-			digits: "851234567",
-		});
-		expect(splitPhone("+5531999998888")).toEqual({
-			country: "BR",
-			digits: "31999998888",
-		});
-		expect(splitPhone("")).toEqual({ country: "IE", digits: "" });
-		expect(splitPhone("+353 ")).toEqual({ country: "IE", digits: "" });
-	});
-
-	it("trata número sem código como irlandês e tira o zero nacional", () => {
-		expect(joinPhone(splitPhone("085 123 4567"))).toBe("+353851234567");
-		expect(joinPhone({ country: "IE", digits: "0851234567" })).toBe(
-			"+353851234567",
-		);
-		expect(joinPhone({ country: "BR", digits: "" })).toBe("");
-	});
-
-	it("confere a quantidade de dígitos por país", () => {
+	it("explica a quantidade de dígitos errada", () => {
 		expect(phoneProblem({ country: "IE", digits: "851234567" })).toBeNull();
-		expect(phoneProblem({ country: "BR", digits: "31999998888" })).toBeNull();
 		expect(phoneProblem({ country: "IE", digits: "8512" })).toMatch(/Faltam/);
 		expect(phoneProblem({ country: "IE", digits: "851234567890123" })).toMatch(
 			/demais/,
 		);
 		expect(phoneProblem({ country: "IE", digits: "" })).toBeNull();
-	});
-
-	it("põe Irlanda, Brasil e Reino Unido no topo, com bandeira e código", () => {
-		const { pinned, others } = countryOptions();
-		expect(pinned.map((o) => o.label)).toEqual(["🇮🇪 +353", "🇧🇷 +55", "🇬🇧 +44"]);
-		expect(pinned.map((o) => o.name)).toEqual([
-			"Irlanda",
-			"Brasil",
-			"Reino Unido",
-		]);
-		expect(others.some((o) => o.country === "IE")).toBe(false);
 	});
 });

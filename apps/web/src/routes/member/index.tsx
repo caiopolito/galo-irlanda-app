@@ -1,3 +1,4 @@
+import { useMemberProfile } from "@galo/shared";
 import { createFileRoute } from "@tanstack/react-router";
 import { LoadError } from "#/components/feedback/LoadError";
 import { PageLoader } from "#/components/feedback/PageLoader";
@@ -13,7 +14,6 @@ import { Greeting } from "#/features/member/components/Greeting";
 import { Polls } from "#/features/member/components/Polls";
 import { MyTrips, NextTrip } from "#/features/member/components/Trips";
 import styles from "#/features/member/member.module.css";
-import { useMemberProfile } from "#/features/member/useMember";
 import { useHashScroll } from "#/lib/scroll/use-hash-scroll";
 import { m } from "#/paraglide/messages.js";
 

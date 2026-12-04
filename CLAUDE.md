@@ -6,7 +6,7 @@ Código e comentários em **português**; textos de interface em português (tom
 Antes de mexer em algo grande, leia a fonte da verdade:
 - `docs/DESIGN.md` — identidade visual, estrutura das páginas e **regras do produto** (obrigatórias).
 - `docs/api/ARQUITETURA.md` — como a API é organizada e as regras do time.
-- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0032).
+- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0036; 0033, 0035 e 0036 ainda propostos). App nativo: `docs/mobile/plano-app-nativo.md`.
 - `docs/layout/*.dc.html` — telas de referência (HTML do canvas de design; estilos inline podem ser portados).
 
 ## Estrutura
@@ -15,6 +15,9 @@ Antes de mexer em algo grande, leia a fonte da verdade:
 apps/web             TanStack Start (React 19 + Vite 8) — SSR na Cloudflare Workers
 apps/api             .NET 10, Minimal APIs, Vertical Slice — Fly.io, Postgres (Neon) via EF Core
 packages/api-client  client TypeScript (openapi-fetch) gerado do OpenAPI da API
+packages/shared      @galo/shared: código sem DOM comum ao site e ao futuro app (ADR 0034) — erros da API, hooks de dados, horário, dinheiro, telefone
+packages/tokens      @galo/tokens: tokens de design (src/tokens.ts) → gera tokens.css do site
+biome.json, tsconfig.base.json  configuração comum a todos os workspaces
 docs/                design, ADRs, arquitetura, schema, layouts
 compose.yaml         Postgres 17 local (galo/galo/galo, porta 5432)
 .github/workflows/   ci.yml (testes e checagens: PR para a main e reaproveitado pelo deploy), deploy.yml (push na main: ci → Fly → Cloudflare), cron.yml (tick a cada 15 min) e fixtures.yml (sync diário dos jogos)
@@ -35,6 +38,9 @@ npm run db:seed-layout # conteúdo inicial do layout (só roda se o banco estive
 npm run api:types      # regenera packages/api-client/src/schema.d.ts (API precisa estar rodando)
 npm run check:web      # Biome + tsc
 npm run test:web       # Vitest (src/**/*.test.ts)
+npm run check:packages # Biome + tsc de packages/shared e packages/tokens
+npm run test:packages  # Vitest dos pacotes
+npm run tokens -w @galo/tokens  # regenera packages/tokens/tokens.css depois de mudar src/tokens.ts
 npm run test:api       # xUnit v3 + Testcontainers (precisa de Docker)
 npm run build:web
 ```
@@ -49,7 +55,7 @@ Login local: e-mail não é enviado em dev, o link mágico aparece no log da API
 ## Checklist de verificação antes de concluir
 
 - Mudou a API → `npm run test:api` e, se o contrato mudou, `npm run api:types` e `npm run check:web`.
-- Mudou o front → `npm run check:web` e `npm run test:web`.
+- Mudou o front → `npm run check:web` e `npm run test:web`. Mudou `packages/shared` ou `packages/tokens` → também `npm run check:packages` e `npm run test:packages`.
 - Mudou entidade/configuração EF → criar migration (uma por PR, nome descritivo) e conferir o SQL gerado.
 - Mudou comportamento, regra ou decisão → atualizar o doc correspondente em `docs/` (DESIGN, ARQUITETURA, schema, README). Decisão de arquitetura nova → **novo ADR** (não reescrever ADR antigo) e atualizar `docs/adr/README.md`.
 
@@ -162,9 +168,9 @@ routes/         rotas por arquivo (TanStack Router). routeTree.gen.ts é gerado 
 components/     layout/ (SiteHeader, SiteFooter, NotFound), ui/ (Button, Logo, Crest, Clover, FlapTile, StatusPill...),
                 boarding-pass/
 features/       landing/ (componentes por seção + board-status), admin/ (ui/, hooks/useMe, forms), member/, membership/ (tarifas), account/ (menu da conta, perfil, exclusão)
-lib/            api.ts (client, ApiError, unwrap, uploadPhoto, photoUrl), time.ts, money.ts, cx.ts, use-now.ts
+lib/            api.ts (client com cookie, uploadPhoto; reexporta ApiError/unwrap/photoUrl do @galo/shared), time.ts, money.ts e phone.ts
+                (reexportam o @galo/shared ligando o idioma da tela), cx.ts, use-now.ts
 config/links.ts links externos
-styles/tokens.css   tokens de design (CSS custom properties)
 ```
 
 ### Convenções
@@ -175,11 +181,12 @@ styles/tokens.css   tokens de design (CSS custom properties)
 - Imports internos com o alias `#/` (ex.: `import { api, unwrap } from "#/lib/api"`).
 - **Biome**: indentação com tab, aspas duplas, imports organizados. Rodar `npm run check -w apps/web` (ou `npx biome check --write`).
 - TypeScript estrito (`noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax` → usar `import type`).
-- Estilo com **CSS Modules** (`Xxx.module.css` ao lado do componente) usando só variáveis de `styles/tokens.css` — **nada de hex solto** nos módulos. Novo token → `tokens.css` + `docs/DESIGN.md`.
+- Estilo com **CSS Modules** (`Xxx.module.css` ao lado do componente) usando só variáveis de `tokens.css` (gerado de `packages/tokens/src/tokens.ts`; o `styles.css` importa `@galo/tokens/tokens.css`) — **nada de hex solto** nos módulos. Novo token → `packages/tokens/src/tokens.ts` (+ `css.ts` se for só do site), `npm run tokens -w @galo/tokens` e `docs/DESIGN.md`.
 - Dados da API: sempre `unwrap(api.GET|POST|PUT|DELETE("/api/...", { params: { path }, body }))` dentro de `useQuery`/`useMutation` do TanStack Query; tipos via `import type { Schemas } from "@galo/api-client"` (`Schemas["ListCitiesItem"]`). Nunca escrever tipos de resposta à mão nem usar `fetch` direto (exceção: upload multipart em `lib/api.ts`, que envia `X-Galo-Csrf`).
 - Retorno de ação (`docs/DESIGN.md` → "Retorno de ações"): toda mutação que falha já mostra um aviso (`lib/query-client.ts`); para anunciar sucesso, `meta: { success: "..." }`; se a tela mostra o erro ao lado do botão, `meta: { inlineError: true }`. Botão de mutação usa `busy`/`busyLabel` (`BusyLabel` fora do admin). Query nova mostra `Skeleton`/`PageLoader` e `LoadError`. Saída para site de fora usa `useLeaving`.
 - Erros: `const error = mutation.error instanceof ApiError ? mutation.error : null;` → `<Notice tone="error">{error.summary}</Notice>` e `error.field("campo")` no `<Field error=...>`.
-- Edições enviam o `version` recebido; depois do sucesso, `queryClient.invalidateQueries({ queryKey: [...] })`. Na área do sócio, usar as chaves de `memberKeys` (`features/member/useMember.ts`).
+- Edições enviam o `version` recebido; depois do sucesso, `queryClient.invalidateQueries({ queryKey: [...] })`. Na área do sócio, usar as chaves de `memberKeys` (`@galo/shared`).
+- **Código compartilhado** (ADR 0034): lógica sem DOM que o app também vai usar (hooks de dados, chaves de query, regras de horário, dinheiro, telefone) nasce em `packages/shared`, não em `apps/web/src/lib`. Hooks dali pegam o client com `useApi()` (o `__root.tsx` envolve o site em `<ApiProvider client={api}>`). Texto traduzido fica no site: o pacote devolve códigos (ex.: `phoneLengthProblem`) e o site converte com `m.*`.
 - Admin: telas com `PageHeader`, `Field` (`inputClass`/`textareaClass`), `AdminButton`, `Notice`, `Pager`, `PhotoPicker` e `admin.module.css`. Rótulos de enums em `features/admin/ui/labels.ts`. Nova tela de admin → arquivo em `routes/admin/` (slug em inglês: `benefits`, `venues`...) + item em `NAV` (ou `ADMIN_NAV`, se só admin) em `routes/admin.tsx`, com o rótulo num getter.
 - Rotas autenticadas usam `ssr: false` e `useMe()` (retorna `null` sem sessão → `<Navigate to="/sign-in" />`); páginas privadas têm `robots: noindex`.
 - Horários: sempre com `lib/time.ts` (`formatTime(date, "dublin" | "bh")` etc.) — exibir **Dublin e Brasília**, convertendo por fuso, nunca por diferença fixa (ADR 0009). Dinheiro com `lib/money.ts`.
@@ -227,6 +234,10 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0030 | Rotas e nomes em inglês | Web e API em inglês; endereços antigos redirecionam para sempre; `/api/socio`, `/api/conta` e o papel `socio` já saíram: hoje é `member` |
 | 0031 | Português e inglês, com Paraglide | `pt-BR` sem prefixo, inglês em `/en`; mensagens nos dois JSON; `src/paraglide` é gerado (não versionar) e compilado por `npm run messages`; conteúdo do admin em português, com inglês opcional (0032) |
 | 0032 | Verificação em inglês; votações bilíngues | O QR aponta para `/en/card/{token}` e `/card/{token}` redireciona; os campos opcionais em inglês incluem as votações |
+| 0033 | App nativo da área do sócio (proposto) | React Native + Expo, iOS primeiro; admin fica no web. Plano em `docs/mobile/plano-app-nativo.md` |
+| 0034 | Estrutura do app e pacotes compartilhados | `packages/shared` (sem DOM) e `packages/tokens` (fonte dos tokens); Biome e tsconfig na raiz; API muda só de forma aditiva; arquivos gerados em conflito: fica o da `main` e gera de novo |
+| 0035 | Sessão no app nativo (proposto) | Token opaco no Keychain, `Authorization: Bearer`, Universal Links, código de 6 dígitos no e-mail |
+| 0036 | Sem compra no app (proposto) | v1 do app não vende nem aponta para a adesão |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 

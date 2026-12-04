@@ -38,6 +38,8 @@ Cada jogo é um "voo" de volta pra BH. O site usa a linguagem de aeroporto (pain
 
 ### Cores
 
+Fonte única: `packages/tokens/src/tokens.ts`, que gera o `tokens.css` do site e serve ao futuro app ([ADR 0034](adr/0034-estrutura-do-app-e-pacotes-compartilhados.md)).
+
 | Token | Hex | Uso |
 |---|---|---|
 | `bg` | `#121110` | Fundo (preto quente, não preto puro) |
@@ -90,7 +92,7 @@ Cada jogo é um "voo" de volta pra BH. O site usa a linguagem de aeroporto (pain
 | Presença (RSVP) | A escolha já aparece marcada enquanto grava; volta se der erro | `Trips.tsx` |
 
 Os componentes ficam em `components/feedback/`. Erro e sucesso usam os tokens `--color-danger*` e
-`--color-success*` de `tokens.css`. Com `prefers-reduced-motion`, as animações param; texto e
+`--color-success*` de `tokens.css` (gerado de `packages/tokens/src/tokens.ts`). Com `prefers-reduced-motion`, as animações param; texto e
 estado continuam.
 
 ## Idiomas
@@ -173,7 +175,7 @@ Saudação ("Bom dia, [Nome]." / "ou boa madrugada, né") · carteirinha em form
 
 Decisões registradas em [`docs/adr/`](adr/README.md). Resumo:
 
-- Monorepo: `apps/web` (TanStack Start + React + Vite, Cloudflare), `apps/api` (.NET 10, Minimal APIs, Vertical Slice enxuta, Fly.io), `packages/api-client` (gerado do OpenAPI).
+- Monorepo: `apps/web` (TanStack Start + React + Vite, Cloudflare), `apps/api` (.NET 10, Minimal APIs, Vertical Slice enxuta, Fly.io), `packages/api-client` (gerado do OpenAPI), `packages/shared` (lógica sem DOM comum ao site e ao app) e `packages/tokens` (tokens de design).
 - Postgres no Neon (UE), arquivos no Cloudflare R2, login por link mágico com cookie, Stripe para mensalidade.
 - O código CRA/MUI atual será removido ([ADR 0013](adr/0013-remocao-codigo-legado.md)).
 

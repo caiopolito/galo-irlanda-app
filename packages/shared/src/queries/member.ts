@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, unwrap } from "#/lib/api";
+import { unwrap } from "../api";
+import { useApi } from "../api-context";
 
 export const memberKeys = {
 	me: ["member", "me"] as const,
@@ -12,8 +13,10 @@ export const memberKeys = {
 	documents: ["member", "documents"] as const,
 };
 
-export const useMemberProfile = () =>
-	useQuery({
+export const useMemberProfile = () => {
+	const api = useApi();
+	return useQuery({
 		queryKey: memberKeys.me,
 		queryFn: () => unwrap(api.GET("/api/member/me")),
 	});
+};
