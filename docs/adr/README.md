@@ -36,6 +36,10 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0030](0030-rotas-e-nomes-em-ingles.md) | Rotas e nomes em inglês, com redirecionamento dos endereços antigos | Aceito |
 | [0031](0031-site-em-portugues-e-ingles.md) | Site em português (padrão) e inglês (`/en`), com Paraglide | Aceito |
 | [0032](0032-verificacao-em-ingles-e-votacoes-bilingues.md) | Verificação da carteirinha sempre em inglês; votações com texto em inglês opcional | Aceito |
+| [0033](0033-app-nativo-da-area-do-socio.md) | App nativo (React Native + Expo) para a área do sócio, iOS primeiro | Proposto |
+| [0034](0034-estrutura-do-app-e-pacotes-compartilhados.md) | Estrutura do app: `apps/mobile` com UIs separadas e pacotes compartilhados | Proposto |
+| [0035](0035-sessao-no-app-nativo.md) | Sessão no app nativo: token no Keychain, Bearer e Universal Links | Proposto |
+| [0036](0036-sem-compra-dentro-do-app.md) | Sem compra dentro do app na primeira versão | Proposto |
 
 ## Modelo
 
