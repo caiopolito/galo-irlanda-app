@@ -75,6 +75,9 @@ export const ROLE: Record<string, string> = {
 	get editor() {
 		return m.adm_role_editor();
 	},
+	get member() {
+		return m.adm_member();
+	},
 	get socio() {
 		return m.adm_member();
 	},

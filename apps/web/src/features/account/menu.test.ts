@@ -5,7 +5,7 @@ const labels = (roles: string[]) => accountLinks(roles).map((l) => l.label);
 
 describe("menu da conta", () => {
 	it("leva o sócio à área dele e ao perfil", () => {
-		expect(labels(["socio"])).toEqual(["Área do sócio", "Meu perfil"]);
+		expect(labels(["member"])).toEqual(["Área do sócio", "Meu perfil"]);
 	});
 
 	it("convida quem não é sócio", () => {
@@ -18,8 +18,8 @@ describe("menu da conta", () => {
 			"Seja sócio",
 			"Painel admin",
 		]);
-		expect(labels(["editor", "socio"])).toContain("Painel admin");
-		expect(labels(["socio"])).not.toContain("Painel admin");
+		expect(labels(["editor", "member"])).toContain("Painel admin");
+		expect(labels(["member"])).not.toContain("Painel admin");
 	});
 
 	it("tira a inicial do nome", () => {

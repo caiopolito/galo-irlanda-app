@@ -13,6 +13,7 @@ import { formatDateTime, ROLE } from "#/features/admin/ui/labels";
 import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { ApiError, api, apiBaseUrl, unwrap } from "#/lib/api";
+import { isMember } from "#/lib/roles";
 import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/users")({ component: Users });
@@ -115,7 +116,7 @@ function UserRow({ user }: { user: Schemas["ListUsersItem"] }) {
 					{user.phone && ` · ${user.phone}`}
 				</div>
 				<div className={styles.muted}>
-					{user.roles.includes("socio") ? m.adm_member() : m.adm_account()}
+					{isMember(user.roles) ? m.adm_member() : m.adm_account()}
 					{user.newsletter && ` · ${m.adm_gets_news()}`}
 				</div>
 				{error && (
