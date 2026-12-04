@@ -59,9 +59,10 @@ function Privacy() {
 				<h2>Quem processa para nós</h2>
 				<ul>
 					<li>Stripe: pagamentos. O número do cartão nunca passa pelo site.</li>
-					<li>Resend: envio dos e-mails do site.</li>
-					<li>Cloudflare: o site e o armazenamento de fotos e documentos.</li>
-					<li>Fly.io e Neon: a aplicação e o banco de dados.</li>
+					<li>
+						Provedores de hospedagem, banco de dados, armazenamento e envio de
+						e-mails, que fazem o site funcionar.
+					</li>
 					<li>Google: só se você salvar a carteirinha no Google Wallet.</li>
 				</ul>
 

@@ -7,6 +7,7 @@ import { Skeleton } from "#/components/feedback/Skeleton";
 import { SiteFooter } from "#/components/layout/SiteFooter";
 import { SiteHeader } from "#/components/layout/SiteHeader";
 import { HandNote } from "#/components/ui/HandNote";
+import { PhoneInput } from "#/components/ui/PhoneInput";
 import { externalLinks } from "#/config/links";
 import { Field, inputClass, selectClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
@@ -180,14 +181,13 @@ function DetailsForm({
 					</Field>
 					<Field label="WhatsApp (opcional)" error={error?.field("phone")}>
 						{(id, invalid) => (
-							<input
+							<PhoneInput
 								id={id}
-								type="tel"
-								autoComplete="tel"
-								placeholder="+353 …"
-								className={inputClass(invalid)}
+								invalid={invalid}
+								inputClassName={inputClass(invalid)}
+								selectClassName={selectClass(false)}
 								value={values.phone}
-								onChange={(e) => set("phone", e.target.value)}
+								onChange={(phone) => set("phone", phone)}
 							/>
 						)}
 					</Field>
