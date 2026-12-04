@@ -1,4 +1,5 @@
 import type { Schemas } from "@galo/api-client";
+import { accountKey } from "@galo/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
@@ -11,7 +12,6 @@ import { Notice } from "#/features/admin/ui/Notice";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { joinPhone, splitPhone } from "#/lib/phone";
 import { m } from "#/paraglide/messages.js";
-import { accountKey } from "./useAccount";
 
 export function ProfileForm({
 	account,

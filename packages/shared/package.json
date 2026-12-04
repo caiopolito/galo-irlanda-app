@@ -1,0 +1,28 @@
+{
+  "name": "@galo/shared",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "biome check",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@galo/api-client": "*",
+    "libphonenumber-js": "^1.13.18"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.105.0",
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "^5.105.0",
+    "@types/react": "^19.2.0",
+    "react": "^19.2.0",
+    "typescript": "^6.0.2",
+    "vitest": "^5.0.5"
+  }
+}

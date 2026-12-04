@@ -1,4 +1,5 @@
 import type { Schemas } from "@galo/api-client";
+import { accountKey } from "@galo/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
 	createFileRoute,
@@ -16,7 +17,6 @@ import { HandNote } from "#/components/ui/HandNote";
 import { PhoneInput } from "#/components/ui/PhoneInput";
 import { Turnstile } from "#/components/ui/Turnstile";
 import { externalLinks } from "#/config/links";
-import { accountKey } from "#/features/account/useAccount";
 import { useMe } from "#/features/admin/hooks/useMe";
 import admin from "#/features/admin/ui/admin.module.css";
 import { Field, inputClass, selectClass } from "#/features/admin/ui/Field";

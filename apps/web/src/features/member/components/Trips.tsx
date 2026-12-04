@@ -1,4 +1,5 @@
 import type { Schemas } from "@galo/api-client";
+import { memberKeys } from "@galo/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoadError } from "#/components/feedback/LoadError";
 import { Skeleton } from "#/components/feedback/Skeleton";
@@ -9,7 +10,6 @@ import { getLocale } from "#/lib/locale";
 import { formatDayMonth, formatTime, formatWeekdayShort } from "#/lib/time";
 import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
-import { memberKeys } from "../useMember";
 
 type Answer = Schemas["RsvpAnswer"];
 

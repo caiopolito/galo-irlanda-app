@@ -1,3 +1,4 @@
+import { ApiProvider } from "@galo/shared";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
 	createRootRoute,
@@ -12,6 +13,7 @@ import { Toaster } from "#/components/feedback/Toaster";
 import { AlternateLanguages } from "#/components/layout/AlternateLanguages";
 import { LegacyAnchor } from "#/components/layout/LegacyAnchor";
 import { LocaleSuggestion } from "#/components/layout/LocaleSuggestion";
+import { api } from "#/lib/api";
 import { modernHref } from "#/lib/legacy-routes";
 import { getLocale, localePath } from "#/lib/locale";
 import { createQueryClient } from "#/lib/query-client";
@@ -54,13 +56,15 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<AlternateLanguages />
 			</head>
 			<body>
-				<QueryClientProvider client={queryClient}>
-					<ProgressBar />
-					<LegacyAnchor />
-					<LocaleSuggestion />
-					{children}
-					<Toaster />
-				</QueryClientProvider>
+				<ApiProvider client={api}>
+					<QueryClientProvider client={queryClient}>
+						<ProgressBar />
+						<LegacyAnchor />
+						<LocaleSuggestion />
+						{children}
+						<Toaster />
+					</QueryClientProvider>
+				</ApiProvider>
 				<Scripts />
 			</body>
 		</html>

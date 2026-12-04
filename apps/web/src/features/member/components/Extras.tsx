@@ -1,3 +1,4 @@
+import { memberKeys } from "@galo/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoadError } from "#/components/feedback/LoadError";
 import { Skeleton } from "#/components/feedback/Skeleton";
@@ -5,7 +6,6 @@ import { api, apiBaseUrl, photoUrl, unwrap } from "#/lib/api";
 import { localePath } from "#/lib/locale";
 import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
-import { memberKeys } from "../useMember";
 
 export function Benefits() {
 	const benefits = useQuery({

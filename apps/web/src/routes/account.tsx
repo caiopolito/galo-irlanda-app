@@ -1,3 +1,4 @@
+import { useAccount } from "@galo/shared";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LoadError } from "#/components/feedback/LoadError";
 import { PageLoader } from "#/components/feedback/PageLoader";
@@ -6,7 +7,6 @@ import { DeleteAccount } from "#/features/account/DeleteAccount";
 import { ProfileForm } from "#/features/account/ProfileForm";
 import { Sessions } from "#/features/account/Sessions";
 import { SignInRedirect } from "#/features/account/SignInRedirect";
-import { useAccount } from "#/features/account/useAccount";
 import { useMe } from "#/features/admin/hooks/useMe";
 import admin from "#/features/admin/ui/admin.module.css";
 import styles from "#/features/member/member.module.css";

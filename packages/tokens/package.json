@@ -1,0 +1,20 @@
+{
+  "name": "@galo/tokens",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./tokens.css"
+  },
+  "scripts": {
+    "tokens": "node scripts/build-css.ts",
+    "check": "biome check",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^6.0.2",
+    "vitest": "^5.0.5"
+  }
+}
