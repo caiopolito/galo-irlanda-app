@@ -1,13 +1,13 @@
 # Plano: app nativo (React Native)
 
-- Status: **Planejamento**. Conta do Apple Developer Program aprovada; decisões em ADR (0033–0036, propostos).
+- Status: **Em andamento**. Conta do Apple Developer Program aprovada; ADR 0034 aceito (PR 1, estrutura); 0033, 0035 e 0036 propostos.
 - Data: 2026-12-04
 - Alvo inicial: **iOS**; Android depois, com o mesmo código.
 
 | ADR | Assunto |
 |---|---|
 | [0033](../adr/0033-app-nativo-da-area-do-socio.md) | App nativo para a área do sócio (muda a regra "só PWA" do DESIGN.md) |
-| [0034](../adr/0034-estrutura-do-app-e-pacotes-compartilhados.md) | Estrutura: `apps/mobile` + pacotes compartilhados, e regras para web e app andarem em paralelo |
+| [0034](../adr/0034-estrutura-do-app-e-pacotes-compartilhados.md) | Estrutura: `apps/mobile` + pacotes compartilhados, e regras para web e app andarem em paralelo (**aceito**) |
 | [0035](../adr/0035-sessao-no-app-nativo.md) | Sessão no app: token no Keychain, universal links |
 | [0036](../adr/0036-sem-compra-dentro-do-app.md) | Sem compra dentro do app na primeira versão |
 
@@ -21,12 +21,12 @@
 | D2 | Escopo: só área do sócio + conta; admin fica no web; landing no máximo como tela fina | ADR 0033 |
 | D3 | Pagamento: v1 sem compra e sem link "seja sócio" (diretriz 3.1.1 da Apple) | ADR 0036 |
 | D4 | Auth: token opaco no Keychain, `Authorization: Bearer`, mesmas sessões do servidor | ADR 0035 |
-| D5 | Link mágico abre o app por Universal Links; código por e-mail como alternativa | ADR 0035 (código: a decidir) |
+| D5 | Link mágico abre o app por Universal Links; **código de 6 dígitos no e-mail** como alternativa (decidido) | ADR 0035 |
 | D6 | Cadastro: v1 pelo site (Turnstile é só web); App Attest depois | Em aberto |
 | D7 | Compatibilidade da API: só mudanças aditivas; `app-config` com versão mínima | ADR 0034. Os prefixos `/api/socio`/`/api/conta` e o papel `socio` já saíram (PR #23), então o app nasce só com os nomes novos |
-| D8 | Conta da Apple | **Aprovada.** Falta registrar no `docs/deploy.md` quem é o titular, o Team ID e o bundle id (`com.galoirlanda.app`) |
+| D8 | Conta da Apple | **Aprovada.** Bundle id e Pass Type ID sendo criados no portal da Apple. Registrar no `docs/deploy.md` o titular, o Team ID, o bundle id e o Pass Type ID |
 | D9 | Marca: ícone e loja com a logo do Galo Irlanda, não o escudo | ADR 0033 |
-| D10 | Idioma: o app também é pt-BR + EN. O site usa Paraglide (ADR 0031), com textos em `apps/web/messages/*.json` | Mover os catálogos para `packages/shared` e compilar o Paraglide também no app (estratégia de idioma sem URL: preferência da conta/aparelho). **Validar no PR 1**; se o Paraglide não rodar bem no Metro/Hermes, o app lê os mesmos JSON com outra biblioteca |
+| D10 | Idioma: o app também é pt-BR + EN. O site usa Paraglide (ADR 0031), com textos em `apps/web/messages/*.json` | Os catálogos ficam no site por enquanto. No início do app (PR 4), mover os que ele usar para os pacotes, depois de conferir se o Paraglide roda no Metro/Hermes (idioma pela conta/aparelho, sem URL); senão, o app lê os mesmos JSON com outra biblioteca. O `@galo/shared` já recebe o idioma de fora (`setIntlLocale`, `setApiErrorTexts`) e devolve códigos em vez de texto |
 
 ---
 
@@ -58,56 +58,74 @@ apps/
 packages/
   api-client/          já existe; funciona no RN como está
   shared/              NOVO (@galo/shared): tudo que não desenha nada
-    src/api/           ApiError, unwrap, errorMessage, ApiProvider/useApi (client injetado)
-    src/queries/       memberKeys, accountKeys e hooks do TanStack Query
-    src/lib/           time (ADR 0009), money, phone (+ testes)
-    src/labels/        rótulos de enums
-    messages/          catálogos pt-BR/en do Paraglide (saem de apps/web/messages)
-  tokens/              NOVO (@galo/tokens): tokens.ts → gera tokens.css do web; o app importa o objeto
+    src/api.ts         ApiError, unwrap, errorMessage, photoUrl, setApiErrorTexts
+    src/api-context.tsx ApiProvider/useApi (client injetado)
+    src/queries/       memberKeys, accountKey e hooks do TanStack Query
+    src/time.ts, money.ts, phone.ts, locale.ts (+ testes)
+    (depois)           rótulos de enums e catálogos de texto que o app usar
+  tokens/              NOVO (@galo/tokens): src/tokens.ts → gera tokens.css; o app importa os objetos
 biome.json             sobe para a raiz (vale para todos os workspaces)
 tsconfig.base.json     NOVO: opções estritas comuns
 ```
 
 | Fica no web | Fica no app | Vai para os pacotes |
 |---|---|---|
-| Rotas, SSR/loaders, CSS Modules, admin inteiro, `uploadPhoto`, `useLeaving`, toast do web | Telas, navegação, Keychain, push, Wallet, câmera, toast nativo | client e erros da API, hooks de dados, chaves de query, horário Dublin/Brasília, dinheiro, telefone, rótulos, tokens, textos traduzidos (Paraglide) |
+| Rotas, SSR/loaders, CSS Modules, admin inteiro, `uploadPhoto`, `useLeaving`, toast do web | Telas, navegação, Keychain, push, Wallet, câmera, toast nativo | client e erros da API, hooks de dados, chaves de query, horário Dublin/Brasília, dinheiro, telefone, tokens; depois rótulos e textos traduzidos |
 
 ---
 
-## 3. Fundação primeiro: dois PRs antes de qualquer feature
+## 3. Ordem dos PRs
 
-Objetivo: tudo que **move arquivo** ou **muda contrato** sai antes, de uma vez. Depois disso, quem trabalha no web e quem trabalha no app mexem em pastas diferentes e só se encontram em mudanças pequenas e aditivas.
+Objetivo: tudo que **move arquivo** sai antes, de uma vez. Depois, quem trabalha no web e quem trabalha no app mexem em pastas diferentes e só se encontram em mudanças pequenas e aditivas. Antes de entrar no app, a **Apple Wallet** chega pelo site: serve a todo sócio com iPhone já, sem esperar o app.
 
-### PR 1 — Estrutura (sem mudança de comportamento)
+```
+PR 1  estrutura: packages/shared, packages/tokens, configs na raiz, CI          (ADR 0034)   ✅ feito
+PR 2  Apple Wallet: passe estático (.pkpass) + botão no site                    (ADR 0037)
+PR 3  Apple Wallet: atualização automática (web service do PassKit + APNs)      (ADR 0037)
+PR 4  API para o app (Bearer, app-config, código por e-mail, AASA)
+      + esqueleto do apps/mobile                                                (ADRs 0033/0035)
+...   fases do app
+```
+
+### PR 1 — Estrutura (sem mudança de comportamento) ✅
 
 | Commit | O que faz |
 |---|---|
-| `chore: share workspace config across apps and packages` | `biome.json` da raiz (sai de `apps/web`), `tsconfig.base.json`, `apps/mobile` nos `workspaces`, scripts `check:shared`, `test:shared`, `check:mobile` |
-| `refactor(web): move platform-free logic to packages/shared` | Move `lib/time.ts`, `money.ts`, `phone.ts` (+ testes, `libphonenumber-js`), `ApiError`/`unwrap`/`errorMessage`, `features/member/useMember.ts`, `features/account/useAccount.ts`, rótulos de `features/admin/ui/labels.ts` que o sócio vê, catálogos `messages/*.json` (o web continua compilando o Paraglide a partir deles). Hooks passam a usar `useApi()` (client injetado por `ApiProvider`). `lib/api.ts` do web continua existindo, cria o client com cookie e reexporta o que mudou de lugar — o admin não precisa mudar imports |
-| `refactor(web): generate design tokens from packages/tokens` | `packages/tokens/src/tokens.ts` vira a fonte; um script gera `apps/web/src/styles/tokens.css` (commitado, com aviso "gerado"); teste falha se estiver fora de sincronia. Mesmos valores de hoje |
-| `feat(mobile): scaffold expo app` | Expo (SDK estável mais recente com React 19.x, igual ao web), Expo Router, fontes (Young Serif, Figtree, Reenie Beanie), tokens, `metro.config.js` enxergando a raiz, uma tela que chama `GET /api/health` pelo client compartilhado. `app.config.ts` com `com.galoirlanda.app`; `eas.json` com perfis development/preview/production |
-| `ci: check shared packages and mobile app` | `ci.yml` ganha `shared-checks` (Biome, tsc, Vitest) e `mobile-checks` (Biome, tsc, Jest). Build de iOS fica no EAS, não no GitHub |
-| `docs: ...` | `CLAUDE.md` (estrutura, comandos, "lógica sem DOM vai para `packages/shared`"), `docs/DESIGN.md` (tokens agora em `packages/tokens`), ADRs 0033–0036 aceitos |
+| `chore: share workspace config across apps and packages` | `biome.json` e `tsconfig.base.json` na raiz; Biome como dependência da raiz; scripts `check:packages` e `test:packages` |
+| `refactor(web): move platform-free logic to packages/shared` | `time`, `money`, `phone` (regras), `ApiError`/`unwrap`/`errorMessage`/`photoUrl`, `memberKeys`/`useMemberProfile`, `accountKey`/`useAccount` vão para `@galo/shared`. O idioma entra de fora (`setIntlLocale`, `setApiErrorTexts`); telefone devolve código (`phoneLengthProblem`) e o site traduz. Hooks usam `useApi()`; o `__root.tsx` envolve o site em `<ApiProvider>`. `lib/time.ts`, `money.ts`, `phone.ts` e `api.ts` viram reexportações: os ~60 arquivos que importam deles não mudam |
+| `refactor(web): generate design tokens from packages/tokens` | `packages/tokens/src/tokens.ts` é a fonte; `npm run tokens -w @galo/tokens` gera `packages/tokens/tokens.css` (idêntico ao antigo, fora o cabeçalho); o `styles.css` importa `@galo/tokens/tokens.css`. Testes: arquivo em dia e nenhum azul |
+| `ci: check shared packages` | Job "Pacotes · Biome, tipos e testes" no `ci.yml` |
+| `docs: ...` | `CLAUDE.md`, `docs/DESIGN.md`, ADR 0034 aceito, este plano |
 
-Critério de pronto: `check:web`, `test:web`, `build:web`, `test:api` verdes e o site idêntico; o app abre no simulador e mostra a resposta do `/api/health`.
+Ficou para depois: rótulos de enums e catálogos de texto (dependem do Paraglide no app, D10) e o esqueleto do `apps/mobile` (precisa do bundle id e é o começo do app, ADR 0033).
 
-### PR 2 — API pronta para o app (contrato só aditivo)
+### PR 2 e 3 — Apple Wallet pelo site (ADR 0037, a escrever)
+
+O iPhone adiciona um `.pkpass` baixado do Safari, sem app. Ao lado do Google Wallet (`MemberWallet`, ADRs 0017/0019), com o mesmo QR (`/en/card/{token}`, ADR 0032).
+
+- **PR 2, passe estático**: `GET /api/member/card/apple-wallet` monta e assina o `.pkpass` (manifesto assinado com o certificado do Pass Type ID via `System.Security.Cryptography.Pkcs`, imagens, `pt.lproj`/`en.lproj`); botão "Adicionar à Apple Wallet" na carteirinha do site; sem configuração, o botão fica "em breve" e o endpoint responde 503, como o Google. Carteirinha reemitida = adicionar de novo.
+- **PR 3, atualização automática**: web service do PassKit (registrar/desregistrar aparelho, números de série alterados, passe mais recente, log), tabela `apple_wallet_registrations`, push pelo APNs com o certificado do passe, chamado junto do `MemberWallet.SyncAsync`. A conexão com o APNs fica atrás de uma interface (fronteira de I/O) que o push do app reaproveita depois.
+- **No portal da Apple**: Pass Type ID (ex.: `pass.com.galoirlanda.card`) e o certificado dele; o certificado expira e precisa de dono (`docs/deploy.md`).
+
+### PR 4 — API para o app + esqueleto do `apps/mobile`
 
 | Commit | O que faz |
 |---|---|
 | `feat(api): bearer sessions for native clients` | ADR 0035: `ConsumeMagicLink` (e `ConfirmSignup`) aceitam `client: "native"` e devolvem `sessionToken`; esquema de auth que escolhe Bearer quando há `Authorization` e cookie nos demais; só o SHA-256 do token no banco; sair e "sair de todos" revogam; sessões listadas em `/account` mostram o aparelho. Testes de integração (caminho feliz, token inválido/revogado, cookie continua igual) |
+| `feat(api): sign in with an emailed code` | Código de 6 dígitos no mesmo e-mail do link (D5): validade curta, poucas tentativas, consumo atômico, rate limit por e-mail e IP |
 | `feat(api): app config with minimum supported version` | `GET /api/public/app-config` → `{ minSupportedVersion }` (config `App__MinSupportedVersion`) |
 | `feat(web): serve apple app site association` | `apps/web/public/.well-known/apple-app-site-association` com Team ID + bundle id, cobrindo `/sign-in`, `/sign-up/confirm` e as versões com `/en`. A verificação da carteirinha (`/en/card/*`, ADR 0032) continua no site: quem lê o QR é o pub |
+| `feat(mobile): scaffold expo app` | `apps/mobile` nos `workspaces`; Expo (SDK estável com o mesmo React 19.x do web), Expo Router, fontes, `@galo/tokens`, `metro.config.js` enxergando a raiz; uma tela que chama `GET /api/health` pelo client compartilhado; `app.config.ts` com o bundle id; `eas.json` (development/preview/production); job `mobile-checks` no CI |
 | `chore: regenerate api client` | `npm run api:types` |
 
-Critério de pronto: o web continua usando cookie sem perceber nada; um `curl` com Bearer acessa `/api/member/me`.
+Critério de pronto: o web continua usando cookie sem perceber nada; um `curl` com Bearer acessa `/api/member/me`; o app abre no simulador e mostra a resposta do `/api/health`.
 
 ### Depois da fundação: trilhas em paralelo
 
 ```
-main ──PR1──PR2──┬── web: entregas restantes do ADR 0031, features do site ...
-                 ├── app: Fase 1 (login) → Fase 2 (área do sócio) → ...
-                 └── api: Apple Wallet, push (aditivos; servem às duas trilhas)
+main ──PR1──PR2──PR3──PR4──┬── web: features do site ...
+                           ├── app: Fase 1 (login) → Fase 2 (área do sócio) → ...
+                           └── api: push e o que as duas trilhas pedirem (aditivo)
 ```
 
 Regras para uma trilha não travar a outra (ADR 0034):
@@ -137,11 +155,10 @@ Regras para uma trilha não travar a outra (ADR 0034):
 
 ---
 
-## 5. Mudanças na API (além da fundação)
+## 5. Mudanças na API (além dos PRs 1–4)
 
-1. **Aparelhos e push**: `device_tokens` (user_id, plataforma, token, app_version, last_seen_at); `Account/RegisterDevice` / `UnregisterDevice`; `IPushSender` (fronteira de I/O); disparos pelo tick do `/internal` ("Embarcando em 1h", votação nova, lembrete de RSVP). Opt-in por categoria; conteúdo nunca no audit_log. ADR próprio.
-2. **Apple Wallet** (pendente no DESIGN.md): `GET /api/member/card/apple-wallet` com `.pkpass` assinado e o mesmo QR; depois o web service do PassKit (espelho do `MemberWallet.SyncAsync`). Serve ao site também.
-3. **Exclusão de conta** acessível no app (Apple 5.1.1(v)) — já existe (ADR 0028).
+1. **Aparelhos e push**: `device_tokens` (user_id, plataforma, token, app_version, last_seen_at); `Account/RegisterDevice` / `UnregisterDevice`; `IPushSender` (fronteira de I/O, sobre a mesma conexão APNs da Apple Wallet); disparos pelo tick do `/internal` ("Embarcando em 1h", votação nova, lembrete de RSVP). Opt-in por categoria; conteúdo nunca no audit_log. ADR próprio.
+2. **Exclusão de conta** acessível no app (Apple 5.1.1(v)) — já existe (ADR 0028).
 
 ---
 
@@ -151,7 +168,7 @@ Regras para uma trilha não travar a outra (ADR 0034):
 
 **Fase 2 — paridade da área do sócio (MVP)**: saudação, carteirinha em cartão de embarque com QR (**cache offline**), próximo embarque com RSVP (Vou / Talvez / Não vou), horário sempre Dublin + Brasília; meus embarques, votações, benefícios, fotos em que apareço, documentos, perfil, exclusão de conta, "Adicionar à Wallet"; estado "ainda não é sócio" sem botão de compra; barra inferior Carteirinha · Jogos · Votações · Perfil; Dynamic Type, VoiceOver, alvos ≥ 44 pt.
 
-**Fase 3 — o que só o nativo dá**: push (permissão pedida em momento oportuno), Apple Wallet, "Pôr na agenda" com `expo-calendar`, widget do próximo jogo (opcional).
+**Fase 3 — o que só o nativo dá**: push (permissão pedida em momento oportuno), "Adicionar à Apple Wallet" direto no app (PassKit, com o mesmo `.pkpass` dos PRs 2–3), "Pôr na agenda" com `expo-calendar`, widget do próximo jogo (opcional).
 
 **Fase 4 — App Store**: rótulos de privacidade + privacy manifest; notas de revisão com conta de sócio de demonstração; TestFlight externo com sócios; política de versões (runtime version ligada a mudanças nativas).
 
