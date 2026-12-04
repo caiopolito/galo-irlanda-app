@@ -5,7 +5,7 @@ Referência de desenho do banco (PostgreSQL no Neon). A **fonte da verdade** sã
 ## Relacionamentos
 
 ```
-users 1─N user_roles            (admin | editor | socio)
+users 1─N user_roles            (admin | editor | member)
 users 1─N login_tokens          (hash, uso único, 15 min)
 users 1─N sessions              (cookie opaco, hash no banco)
 users 1─N audit_log.actor       (ON DELETE SET NULL)
@@ -43,7 +43,7 @@ CREATE UNIQUE INDEX ux_users_email ON users (email);
 
 CREATE TABLE user_roles (
   user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  role        text NOT NULL CHECK (role IN ('admin','editor','socio')),
+  role        text NOT NULL CHECK (role IN ('admin','editor','member','socio')),  -- 'socio' = nome antigo, sai ao contrair (ADR 0030)
   granted_at  timestamptz NOT NULL,
   granted_by  uuid REFERENCES users(id) ON DELETE SET NULL,
   PRIMARY KEY (user_id, role)

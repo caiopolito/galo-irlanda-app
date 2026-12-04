@@ -73,7 +73,7 @@ Admin__BootstrapEmail=voce@exemplo.com npm run dev:api
 2. Configure `Stripe__SecretKey` (`sk_test_...`), `Stripe__WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly` (só a mensal é obrigatória).
 3. Localmente, encaminhe os eventos com a Stripe CLI: `stripe listen --forward-to localhost:5137/stripe/webhook` (ela mostra o `whsec_...`).
 
-Sem o Stripe configurado, o checkout responde 503. Para testar a área do sócio assim mesmo, dá para tornar um usuário local sócio direto no banco (papel `socio` + linhas em `members` e `subscriptions`).
+Sem o Stripe configurado, o checkout responde 503. Para testar a área do sócio assim mesmo, dá para tornar um usuário local sócio direto no banco (papel `member` + linhas em `members` e `subscriptions`).
 
 ### Calendário de jogos
 

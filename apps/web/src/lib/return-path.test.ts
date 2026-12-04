@@ -41,8 +41,8 @@ describe("volta depois de entrar", () => {
 	});
 
 	it("sem destino, leva o sócio à área dele e os demais à conta", () => {
-		expect(afterSignIn(undefined, ["socio"])).toBe("/member");
+		expect(afterSignIn(undefined, ["member"])).toBe("/member");
 		expect(afterSignIn(undefined, ["admin"])).toBe("/account");
-		expect(afterSignIn("/group", ["socio"])).toBe("/group");
+		expect(afterSignIn("/group", ["member"])).toBe("/group");
 	});
 });

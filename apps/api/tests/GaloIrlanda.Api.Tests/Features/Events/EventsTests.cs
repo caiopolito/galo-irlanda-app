@@ -79,7 +79,7 @@ public sealed class EventsTests(ApiFactory api) : IAsyncLifetime
 
     [Theory]
     [InlineData(null, HttpStatusCode.Unauthorized)]
-    [InlineData(Roles.Socio, HttpStatusCode.Forbidden)]
+    [InlineData(Roles.Member, HttpStatusCode.Forbidden)]
     public async Task Only_editors_can_create(string? role, HttpStatusCode expected)
     {
         var response = await (await api.CreateClientAsAsync(role)).PostAsJsonAsync("/api/admin/events", NewMatch(), Json.Options, Ct);

@@ -14,6 +14,7 @@ import { SignInRedirect } from "#/features/account/SignInRedirect";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { Notice } from "#/features/admin/ui/Notice";
 import styles from "#/features/member/member.module.css";
+import { isMember } from "#/lib/roles";
 import { useActiveSection } from "#/lib/scroll/use-active-section";
 import { m } from "#/paraglide/messages.js";
 
@@ -102,7 +103,7 @@ function MemberShell() {
 	if (me.isError)
 		return <LoadError query={me}>{m.api_unreachable()}</LoadError>;
 
-	if (!me.data.roles.includes("socio")) {
+	if (!isMember(me.data.roles)) {
 		const staff =
 			me.data.roles.includes("admin") || me.data.roles.includes("editor");
 		return (
