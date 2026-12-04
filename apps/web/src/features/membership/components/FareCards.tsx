@@ -1,14 +1,15 @@
 import { Clover } from "#/components/ui/Clover";
 import { cx } from "#/lib/cx";
+import { m } from "#/paraglide/messages.js";
 import styles from "../membership.module.css";
 import {
 	money,
 	PLACEHOLDER,
-	PLAN_LETTERS,
 	PLAN_NAMES,
 	type Plan,
 	type PlanId,
 	period,
+	planLetters,
 	yearlySaving,
 } from "../plans";
 
@@ -32,56 +33,49 @@ export function FareCards({
 }: FareCardsProps) {
 	const saving = yearlySaving(plans);
 	const kitPerks = [
-		`Kit de boas-vindas: ${kitContents ?? PLACEHOLDER.kitContents}`,
+		m.kit_perk({ contents: kitContents ?? PLACEHOLDER.kitContents }),
 		kitDelivery ?? PLACEHOLDER.kitDelivery,
 	];
 	const savingText = saving
-		? `Economize ${money(saving.cents, currency)} (≈ ${saving.percent}%) por ano`
-		: "Um pagamento por ano";
+		? m.saving({
+				amount: money(saving.cents, currency),
+				percent: saving.percent,
+			})
+		: m.one_payment();
 
 	const copy = (plan: Plan) => {
 		const joining = money(plan.kitCents, currency, PLACEHOLDER.joining);
 		switch (plan.plan) {
 			case "monthly":
 				return {
-					blurb: "Para começar já: paga mês a mês e cancela quando quiser.",
-					note: "Renova todo mês",
-					perks: [
-						"Carteirinha digital com QR",
-						"Desconto nos pubs parceiros",
-						"Voto nas decisões da torcida",
-					],
+					blurb: m.blurb_monthly(),
+					note: m.renews_monthly(),
+					perks: [m.perk_card(), m.perk_pubs(), m.perk_vote()],
 				};
 			case "monthly_kit":
 				return {
-					blurb:
-						"A mensal de sempre, com o kit de boas-vindas da torcida na adesão.",
-					note: `+ ${joining} uma vez, na adesão`,
-					perks: ["Tudo da Mensal", ...kitPerks],
+					blurb: m.blurb_monthly_kit(),
+					note: m.once_joining({ amount: joining }),
+					perks: [m.all_monthly(), ...kitPerks],
 				};
 			case "yearly":
 				return {
-					blurb: "Um pagamento por ano, mais barato que 12 meses na Mensal.",
+					blurb: m.blurb_yearly(),
 					note: savingText,
-					perks: [
-						"Tudo da Mensal",
-						"Uma cobrança só por ano",
-						"Cancele quando quiser; vale até o fim do ano pago",
-					],
+					perks: [m.all_monthly(), m.perk_once(), m.perk_cancel()],
 				};
 			case "yearly_kit":
 				return {
-					blurb:
-						"O preço da Anual, com o kit de boas-vindas da torcida na adesão.",
-					note: `+ ${joining} uma vez, na adesão`,
-					perks: ["Tudo da Anual", ...kitPerks],
+					blurb: m.blurb_yearly_kit(),
+					note: m.once_joining({ amount: joining }),
+					perks: [m.all_yearly(), ...kitPerks],
 				};
 		}
 	};
 
 	return (
 		<fieldset className={styles.fares}>
-			<legend className="sr-only">Tarifas</legend>
+			<legend className="sr-only">{m.fares()}</legend>
 			{plans.map((plan) => {
 				const { blurb, note, perks } = copy(plan);
 				const checked = plan.plan === selected;
@@ -101,12 +95,12 @@ export function FareCards({
 						{plan.plan === "yearly" && (
 							<span className={styles.seal}>
 								<Clover filled size={14} />
-								melhor preço
+								{m.best_price()}
 							</span>
 						)}
 						<span className={styles.fareHead}>
 							<span className={styles.flaps} aria-hidden="true">
-								{PLAN_LETTERS[plan.plan].map((letter, index) => (
+								{planLetters(plan.plan).map((letter, index) => (
 									// biome-ignore lint/suspicious/noArrayIndexKey: letras fixas, podem repetir
 									<span key={index} className={styles.flap}>
 										{letter}
@@ -133,8 +127,8 @@ export function FareCards({
 							</span>
 							<span className={styles.pick} aria-hidden="true">
 								{checked
-									? "✓ Tarifa escolhida"
-									: `Escolher ${PLAN_NAMES[plan.plan]}`}
+									? m.fare_picked()
+									: m.choose_fare({ name: PLAN_NAMES[plan.plan] })}
 							</span>
 						</span>
 					</label>

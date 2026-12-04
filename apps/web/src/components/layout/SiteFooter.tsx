@@ -1,6 +1,8 @@
 import { Clover } from "#/components/ui/Clover";
 import { Logo } from "#/components/ui/Logo";
 import { type ExternalLinks, externalLinks, links } from "#/config/links";
+import { localePath } from "#/lib/locale";
+import { m } from "#/paraglide/messages.js";
 import styles from "./SiteFooter.module.css";
 
 export function SiteFooter({
@@ -11,9 +13,9 @@ export function SiteFooter({
 	const footerLinks = [
 		{ href: external.instagram, label: "Instagram" },
 		{ href: links.group, label: "WhatsApp" },
-		{ href: links.partnerPubs, label: "Pubs parceiros" },
-		{ href: external.contact, label: "Contato" },
-		{ href: "/privacy", label: "Privacidade" },
+		{ href: links.partnerPubs, label: m.footer_pubs() },
+		{ href: external.contact, label: m.footer_contact() },
+		{ href: "/privacy", label: m.footer_privacy() },
 	];
 
 	return (
@@ -21,20 +23,21 @@ export function SiteFooter({
 			<div className={styles.inner}>
 				<p className={styles.tagline}>
 					<Logo size={56} />
-					Eu acredito. Em qualquer fuso.
+					{m.footer_tagline()}
 					<Clover size={26} className={styles.clover} />
 				</p>
-				<nav aria-label="Rodapé" className={styles.nav}>
+				<nav aria-label={m.footer_nav()} className={styles.nav}>
 					{footerLinks.map((link) => (
-						<a key={link.label} href={link.href} className={styles.link}>
+						<a
+							key={link.href}
+							href={localePath(link.href)}
+							className={styles.link}
+						>
 							{link.label}
 						</a>
 					))}
 				</nav>
-				<p className={styles.legal}>
-					Torcida independente de atleticanos na Irlanda. Sem vínculo oficial
-					com o Clube Atlético Mineiro.
-				</p>
+				<p className={styles.legal}>{m.legal_notice()}</p>
 			</div>
 		</footer>
 	);

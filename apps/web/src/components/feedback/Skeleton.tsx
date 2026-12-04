@@ -1,3 +1,4 @@
+import { m } from "#/paraglide/messages.js";
 import styles from "./feedback.module.css";
 
 const WIDTHS = ["72%", "100%", "56%", "88%"];
@@ -8,7 +9,7 @@ const keys = (count: number) => Array.from({ length: count }, (_, i) => i);
 export function Skeleton({ lines = 3 }: { lines?: number }) {
 	return (
 		<output className={styles.skeleton}>
-			<span className="sr-only">Carregando…</span>
+			<span className="sr-only">{m.loading()}</span>
 			{keys(lines).map((i) => (
 				<span
 					key={i}
@@ -33,7 +34,7 @@ export function SkeletonRows({
 			{keys(columns).map((column) => (
 				<td key={column}>
 					{row === 0 && column === 0 && (
-						<span className="sr-only">Carregando…</span>
+						<span className="sr-only">{m.loading()}</span>
 					)}
 					<span
 						className={styles.bar}

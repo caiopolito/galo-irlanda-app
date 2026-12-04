@@ -177,3 +177,29 @@
 	gap: 8px;
 	color: var(--color-muted);
 }
+
+.languages {
+	margin: 6px 0;
+	padding: 6px 0;
+	border-block: 1px solid var(--color-line);
+}
+
+.languages ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.groupTitle {
+	display: block;
+	padding: 4px 12px;
+	color: var(--color-muted);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.language {
+	justify-content: space-between;
+}

@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import type { MouseEvent, ReactNode } from "react";
+import { localePath } from "#/lib/locale";
 
 interface SectionLinkProps {
 	/** A página onde as seções estão. */
@@ -52,7 +53,7 @@ export function SectionLink({
 
 	return (
 		<a
-			href={section ? `${page}#${section}` : page}
+			href={localePath(section ? `${page}#${section}` : page)}
 			className={active ? `${className} ${activeClassName}` : className}
 			aria-current={active ? "location" : undefined}
 			onClick={go}

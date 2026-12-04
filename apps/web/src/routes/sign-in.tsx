@@ -10,7 +10,9 @@ import styles from "#/features/admin/ui/admin.module.css";
 import { Field, inputClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { localePath } from "#/lib/locale";
 import { afterSignIn, safeReturnPath } from "#/lib/return-path";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/sign-in")({
 	ssr: false,
@@ -21,10 +23,7 @@ export const Route = createFileRoute("/sign-in")({
 		returnTo: safeReturnPath(search.returnTo),
 	}),
 	head: () => ({
-		meta: [
-			{ title: "Entrar · Galo Irlanda" },
-			{ name: "robots", content: "noindex" },
-		],
+		meta: [{ title: m.signin_title() }, { name: "robots", content: "noindex" }],
 	}),
 	component: Login,
 });
@@ -46,7 +45,7 @@ function Login() {
 			<div className={styles.page}>
 				<div className={styles.actions}>
 					<Logo size={56} />
-					<h1 className={styles.pageTitle}>Entrar</h1>
+					<h1 className={styles.pageTitle}>{m.sign_in()}</h1>
 				</div>
 				{token ? (
 					<ConsumeToken token={token} returnTo={returnTo} />
@@ -54,9 +53,9 @@ function Login() {
 					<>
 						<RequestLink returnTo={returnTo} />
 						<p className={styles.muted}>
-							Ainda não tem conta?{" "}
+							{m.no_account()}{" "}
 							<Link to="/sign-up" search={{ returnTo }}>
-								Criar conta grátis
+								{m.create_free()}
 							</Link>
 						</p>
 					</>
@@ -87,8 +86,7 @@ function RequestLink({ returnTo }: { returnTo: string | undefined }) {
 	if (request.isSuccess) {
 		return (
 			<Notice tone="success">
-				{request.data.message} Confira a caixa de entrada (e o spam) de{" "}
-				<strong>{email}</strong>.
+				{m.signin_sent()} {m.check_inbox()} <strong>{email}</strong>.
 			</Notice>
 		);
 	}
@@ -96,9 +94,9 @@ function RequestLink({ returnTo }: { returnTo: string | undefined }) {
 	return (
 		<form className={styles.card} onSubmit={submit}>
 			<p className={styles.muted} style={{ margin: 0 }}>
-				Mandamos um link de acesso para o seu e-mail. Sem senha.
+				{m.signin_lead()}
 			</p>
-			<Field label="E-mail" error={error?.field("email")}>
+			<Field label={m.email()} error={error?.field("email")}>
 				{(id, invalid) => (
 					<input
 						id={id}
@@ -118,9 +116,9 @@ function RequestLink({ returnTo }: { returnTo: string | undefined }) {
 				type="submit"
 				variant="primary"
 				busy={request.isPending}
-				busyLabel="Enviando o link…"
+				busyLabel={m.sending_link()}
 			>
-				Enviar link de acesso
+				{m.send_link()}
 			</AdminButton>
 		</form>
 	);
@@ -141,7 +139,7 @@ function ConsumeToken({
 		meta: { inlineError: true },
 		onSuccess: async (user) => {
 			await queryClient.invalidateQueries({ queryKey: meQueryKey });
-			router.history.replace(afterSignIn(returnTo, user.roles));
+			router.history.replace(localePath(afterSignIn(returnTo, user.roles)));
 		},
 	});
 
@@ -158,12 +156,10 @@ function ConsumeToken({
 		return (
 			<div className={styles.page}>
 				<Notice tone="error">
-					{error?.field("token") ??
-						error?.summary ??
-						"Não foi possível entrar."}
+					{error?.field("token") ?? error?.summary ?? m.signin_failed()}
 				</Notice>
-				<a href="/sign-in" className={styles.rowLink}>
-					Pedir um novo link
+				<a href={localePath("/sign-in")} className={styles.rowLink}>
+					{m.new_link()}
 				</a>
 			</div>
 		);

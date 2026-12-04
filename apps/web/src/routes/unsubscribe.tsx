@@ -5,6 +5,7 @@ import { AdminButton } from "#/features/admin/ui/AdminButton";
 import { Notice } from "#/features/admin/ui/Notice";
 import styles from "#/features/member/signup.module.css";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/unsubscribe")({
 	ssr: false,
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/unsubscribe")({
 		typeof search.token === "string" ? { token: search.token } : {},
 	head: () => ({
 		meta: [
-			{ title: "Parar de receber novidades · Galo Irlanda" },
+			{ title: m.unsub_page_title() },
 			{ name: "robots", content: "noindex" },
 		],
 	}),
@@ -37,36 +38,30 @@ function Unsubscribe() {
 		<>
 			<SimpleHeader />
 			<main className={styles.result}>
-				<h1 className={styles.title}>Novidades por e-mail</h1>
+				<h1 className={styles.title}>{m.unsub_title()}</h1>
 				{!token ? (
-					<Notice tone="error">
-						Link incompleto. Abra o endereço que veio no e-mail.
-					</Notice>
+					<Notice tone="error">{m.incomplete_link()}</Notice>
 				) : unsubscribe.isSuccess ? (
-					<Notice tone="success">
-						Pronto: você não vai mais receber as novidades da torcida.
-					</Notice>
+					<Notice tone="success">{m.unsub_done()}</Notice>
 				) : (
 					<>
-						<p className={styles.lead}>
-							Quer parar de receber as novidades da torcida?
-						</p>
+						<p className={styles.lead}>{m.unsub_ask()}</p>
 						{unsubscribe.isError && (
 							<Notice tone="error">
-								{error?.field("token") ?? "Não deu certo. Tente de novo."}
+								{error?.field("token") ?? m.unsub_failed()}
 							</Notice>
 						)}
 						<AdminButton
 							variant="primary"
 							busy={unsubscribe.isPending}
-							busyLabel="Descadastrando…"
+							busyLabel={m.unsub_busy()}
 							onClick={() => unsubscribe.mutate(token)}
 						>
-							Parar de receber
+							{m.unsub_button()}
 						</AdminButton>
 					</>
 				)}
-				<Link to="/">Voltar para o site</Link>
+				<Link to="/">{m.back_to_site()}</Link>
 			</main>
 		</>
 	);

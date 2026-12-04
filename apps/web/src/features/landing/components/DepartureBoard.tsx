@@ -4,6 +4,7 @@ import { SectionHeader } from "#/components/ui/SectionHeader";
 import { StatusPill } from "#/components/ui/StatusPill";
 import { formatTime } from "#/lib/time";
 import { useNow } from "#/lib/use-now";
+import { m } from "#/paraglide/messages.js";
 import { boardStatus } from "../board-status";
 import type { BoardEvent } from "../types";
 import styles from "./DepartureBoard.module.css";
@@ -25,22 +26,18 @@ export function DepartureBoard({ events }: { events: BoardEvent[] }) {
 		>
 			<SectionHeader
 				id="matches-title"
-				title="Painel de partidas"
-				subtitle="Onde a Massa se encontra nas próximas semanas."
+				title={m.board_title()}
+				subtitle={m.board_subtitle()}
 				aside={<WorldClocks />}
 			/>
 
 			<div className={styles.board}>
 				{rows.length === 0 ? (
-					<p className={styles.empty}>
-						Nenhum embarque marcado. Fica de olho no grupo!
-					</p>
+					<p className={styles.empty}>{m.board_empty()}</p>
 				) : (
 					<>
 						<table className={styles.table}>
-							<caption className="sr-only">
-								Próximos jogos e encontros, com horário da Irlanda
-							</caption>
+							<caption className="sr-only">{m.board_caption()}</caption>
 							<colgroup>
 								<col className={styles.colTime} />
 								<col className={styles.colTitle} />
@@ -50,11 +47,11 @@ export function DepartureBoard({ events }: { events: BoardEvent[] }) {
 							</colgroup>
 							<thead>
 								<tr>
-									<th scope="col">Hora (IRL)</th>
-									<th scope="col">Jogo / encontro</th>
-									<th scope="col">Onde</th>
-									<th scope="col">Cidade</th>
-									<th scope="col">Situação</th>
+									<th scope="col">{m.col_time()}</th>
+									<th scope="col">{m.col_title()}</th>
+									<th scope="col">{m.col_where()}</th>
+									<th scope="col">{m.col_city()}</th>
+									<th scope="col">{m.col_status()}</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -86,10 +83,7 @@ export function DepartureBoard({ events }: { events: BoardEvent[] }) {
 							</tbody>
 						</table>
 
-						<ol
-							className={styles.cards}
-							aria-label="Próximos jogos e encontros"
-						>
+						<ol className={styles.cards} aria-label={m.board_list()}>
 							{rows.map(({ event, time, status }) => (
 								<li key={event.id} className={styles.card}>
 									<div className={styles.cardTiles}>
@@ -120,7 +114,7 @@ export function DepartureBoard({ events }: { events: BoardEvent[] }) {
 			</div>
 
 			<HandNote tone="soft" className={styles.note}>
-				↑ chega cedo, que o pub enche rápido!
+				{m.board_note()}
 			</HandNote>
 		</section>
 	);

@@ -1,6 +1,7 @@
 import { Clover } from "#/components/ui/Clover";
 import { formatTime } from "#/lib/time";
 import { useNow } from "#/lib/use-now";
+import { m } from "#/paraglide/messages.js";
 import styles from "./WorldClocks.module.css";
 
 export function WorldClocks() {
@@ -22,7 +23,7 @@ export function WorldClocks() {
 						{clock.accent && (
 							<Clover filled size={12} className={styles.clover} />
 						)}
-						<span className={styles.prefix}>Agora em </span>
+						<span className={styles.prefix}>{m.now_in()} </span>
 						{clock.city}
 					</span>
 					<time className={clock.accent ? styles.timeAccent : styles.time}>

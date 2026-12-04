@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteFooter } from "#/components/layout/SiteFooter";
 import { SiteHeader } from "#/components/layout/SiteHeader";
 import styles from "#/features/account/privacy.module.css";
+import { m } from "#/paraglide/messages.js";
 
 /** Quem responde pelos dados. */
 const CONTROLLER = "Galo Irlanda";
@@ -10,10 +11,10 @@ const CONTACT = "privacy@galoirlanda.com";
 export const Route = createFileRoute("/privacy")({
 	head: () => ({
 		meta: [
-			{ title: "Privacidade · Galo Irlanda" },
+			{ title: m.privacy_page_title() },
 			{
 				name: "description",
-				content: "O que o site da torcida guarda sobre você, e por quê.",
+				content: m.privacy_description(),
 			},
 		],
 	}),
@@ -25,67 +26,47 @@ function Privacy() {
 		<>
 			<SiteHeader />
 			<main className={styles.page}>
-				<h1>Privacidade</h1>
+				<h1>{m.p_title()}</h1>
 				<p>
-					Quem responde pelos dados deste site é {CONTROLLER}. Para qualquer
-					assunto sobre os seus dados, escreva para{" "}
+					{m.p_who({ controller: CONTROLLER })}{" "}
 					<a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
 				</p>
 
-				<h2>O que guardamos</h2>
+				<h2>{m.p_keep()}</h2>
 				<ul>
 					<li>
-						<strong>Conta:</strong> e-mail, nome, telefone, cidade (se você
-						informar) e se quer receber novidades.
+						<strong>{m.p_account_h()}</strong> {m.p_account()}
 					</li>
 					<li>
-						<strong>Sócios:</strong> número da carteirinha, situação e tipo da
-						assinatura, kit, presenças em eventos, participação em votações e as
-						fotos em que você foi marcado (só se aceitar; sem reconhecimento
-						facial).
+						<strong>{m.p_member_h()}</strong> {m.p_member()}
 					</li>
 					<li>
-						<strong>Acesso:</strong> um cookie para manter você logado, e o
-						navegador usado em cada sessão. Não usamos cookies de propaganda.
+						<strong>{m.p_access_h()}</strong> {m.p_access()}
 					</li>
 				</ul>
 
-				<h2>Para quê</h2>
-				<p>
-					Para você entrar no site, ter a carteirinha e os benefícios de sócio,
-					receber o kit e, se quiser, as novidades. Não vendemos seus dados.
-				</p>
+				<h2>{m.p_why()}</h2>
+				<p>{m.p_why_text()}</p>
 
-				<h2>Quem processa para nós</h2>
+				<h2>{m.p_processors()}</h2>
 				<ul>
-					<li>Stripe: pagamentos. O número do cartão nunca passa pelo site.</li>
-					<li>
-						Provedores de hospedagem, banco de dados, armazenamento e envio de
-						e-mails, que fazem o site funcionar.
-					</li>
-					<li>Google: só se você salvar a carteirinha no Google Wallet.</li>
+					<li>{m.p_stripe()}</li>
+					<li>{m.p_hosting()}</li>
+					<li>{m.p_google()}</li>
 				</ul>
 
-				<h2>Por quanto tempo</h2>
-				<p>
-					Enquanto a conta existir. Links de acesso e sessões vencidos são
-					apagados automaticamente. O Stripe mantém os registros de pagamento
-					pelo prazo que a lei exige dele.
-				</p>
+				<h2>{m.p_how_long()}</h2>
+				<p>{m.p_how_long_text()}</p>
 
-				<h2>Seus direitos</h2>
+				<h2>{m.p_rights()}</h2>
 				<ul>
 					<li>
-						Ver e corrigir seus dados, e mudar o envio de novidades, em{" "}
-						<Link to="/account">Sua conta</Link>.
+						{m.p_right_see()} <Link to="/account">{m.p_your_account()}</Link>.
 					</li>
+					<li>{m.p_right_delete()}</li>
+					<li>{m.p_right_copy()}</li>
 					<li>
-						Excluir a conta no mesmo lugar. Os dados pessoais são anonimizados
-						na hora.
-					</li>
-					<li>Pedir uma cópia dos seus dados pelo e-mail acima.</li>
-					<li>
-						Reclamar à autoridade de proteção de dados da Irlanda, a{" "}
+						{m.p_right_complain()}{" "}
 						<a href="https://www.dataprotection.ie">
 							Data Protection Commission
 						</a>

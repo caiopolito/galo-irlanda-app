@@ -1,3 +1,4 @@
+import { m } from "#/paraglide/messages.js";
 import type { LandingContent } from "../types";
 import styles from "./Timeline.module.css";
 
@@ -15,7 +16,7 @@ export function Timeline({
 			aria-labelledby="timeline-title"
 		>
 			<h2 id="timeline-title" className={styles.title}>
-				Escalas de uma história que começou em 1908.
+				{m.timeline_title()}
 			</h2>
 			<ol className={styles.list}>
 				{milestones.map((milestone) => (

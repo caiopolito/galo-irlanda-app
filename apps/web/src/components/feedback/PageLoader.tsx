@@ -1,4 +1,5 @@
 import { useDelayed } from "#/lib/use-delayed";
+import { m } from "#/paraglide/messages.js";
 import styles from "./feedback.module.css";
 import { Spinner } from "./Spinner";
 
@@ -8,7 +9,7 @@ export function PageLoader() {
 	return (
 		<output className={styles.pageLoader}>
 			<Spinner />
-			<span>{slow ? "A API tá acordando, só um cadinho…" : "Carregando…"}</span>
+			<span>{slow ? m.api_waking() : m.loading()}</span>
 		</output>
 	);
 }

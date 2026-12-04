@@ -29,6 +29,7 @@ import { usePlans } from "#/features/membership/usePlans";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { joinPhone, splitPhone } from "#/lib/phone";
 import { useLeaving } from "#/lib/use-leaving";
+import { m } from "#/paraglide/messages.js";
 
 interface Search {
 	ref?: string;
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/join/details")({
 	loader: () => unwrap(api.GET("/api/public/landing")),
 	head: () => ({
 		meta: [
-			{ title: "Seus dados · Seja sócio · Galo Irlanda" },
+			{ title: m.details_page_title() },
 			{ name: "robots", content: "noindex" },
 		],
 	}),
@@ -153,42 +154,34 @@ function DetailsForm({
 		<form className={styles.checkout} onSubmit={submit}>
 			<div className={styles.fields}>
 				<div className={styles.intro}>
-					<HandNote>falta pouco</HandNote>
+					<HandNote>{m.almost()}</HandNote>
 					<h1 className={`${styles.title} ${styles.titleSmall}`}>
-						Quem vai embarcar?
+						{m.who_boards()}
 					</h1>
-					<p className={styles.lead}>
-						A carteirinha sai no seu nome, e é por este e-mail que você entra na
-						área do sócio.
-					</p>
+					<p className={styles.lead}>{m.details_lead()}</p>
 				</div>
 				{account ? (
 					<Notice>
-						Assinando com a conta <strong>{account.email}</strong>.
+						{m.signing_as()} <strong>{account.email}</strong>.
 					</Notice>
 				) : (
 					<p className={styles.lead}>
-						Já tem conta?{" "}
+						{m.have_account()}{" "}
 						<Link to="/sign-in" search={{ returnTo: href }}>
-							Entre para assinar
+							{m.sign_in_to_join()}
 						</Link>
 						.
 					</p>
 				)}
-				{canceled && (
-					<Notice>
-						Pagamento cancelado. Seus dados não foram salvos; é só tentar de
-						novo.
-					</Notice>
-				)}
+				{canceled && <Notice>{m.canceled()}</Notice>}
 				{!account?.fullName && (
-					<Field label="Nome completo" error={error?.field("fullName")}>
+					<Field label={m.full_name()} error={error?.field("fullName")}>
 						{(id, invalid) => (
 							<input
 								id={id}
 								required
 								autoComplete="name"
-								placeholder="Como vai na carteirinha"
+								placeholder={m.name_placeholder()}
 								className={inputClass(invalid)}
 								value={values.fullName}
 								onChange={(e) => set("fullName", e.target.value)}
@@ -197,14 +190,14 @@ function DetailsForm({
 					</Field>
 				)}
 				{!account && (
-					<Field label="E-mail" error={error?.field("email")}>
+					<Field label={m.email()} error={error?.field("email")}>
 						{(id, invalid) => (
 							<input
 								id={id}
 								type="email"
 								required
 								autoComplete="email"
-								placeholder="voce@exemplo.com"
+								placeholder={m.email_placeholder()}
 								className={inputClass(invalid)}
 								value={values.email}
 								onChange={(e) => set("email", e.target.value)}
@@ -214,7 +207,7 @@ function DetailsForm({
 				)}
 				<div className={styles.pair}>
 					{!account?.cityCode && (
-						<Field label="Cidade" error={error?.field("cityCode")}>
+						<Field label={m.city()} error={error?.field("cityCode")}>
 							{(id, invalid) => (
 								<select
 									id={id}
@@ -232,7 +225,7 @@ function DetailsForm({
 						</Field>
 					)}
 					{!account?.phone && (
-						<Field label="Telefone (WhatsApp)" error={error?.field("phone")}>
+						<Field label={m.phone_label()} error={error?.field("phone")}>
 							{(id, invalid) => (
 								<PhoneInput
 									id={id}
@@ -254,24 +247,16 @@ function DetailsForm({
 							checked={values.newsletter}
 							onChange={(e) => set("newsletter", e.target.checked)}
 						/>
-						Quero receber novidades da torcida por e-mail
+						{m.newsletter_optin()}
 					</label>
 				)}
-				{ref && (
-					<Notice tone="success">
-						Você veio por indicação de um sócio. Bem-vindo à Massa!
-					</Notice>
-				)}
+				{ref && <Notice tone="success">{m.referred()}</Notice>}
 			</div>
 
 			<Ticket plan={plan} currency={currency} referral={ref} />
 
 			<div className={styles.pay}>
-				{!available && (
-					<Notice>
-						O pagamento ainda não está configurado. Fale com a diretoria.
-					</Notice>
-				)}
+				{!available && <Notice>{m.payment_unset()}</Notice>}
 				{!account && <Turnstile key={attempt} onToken={setToken} />}
 				{error?.field("turnstileToken") && (
 					<Notice tone="error">{error.field("turnstileToken")}</Notice>
@@ -281,7 +266,7 @@ function DetailsForm({
 						{error.summary}{" "}
 						{!account && error.status === 409 && (
 							<Link to="/sign-in" search={{ returnTo: href }}>
-								Entrar
+								{m.sign_in()}
 							</Link>
 						)}
 					</Notice>
@@ -290,7 +275,7 @@ function DetailsForm({
 					<Notice tone="error">
 						{error.field("plan")}{" "}
 						<Link to="/join" search={{ ref }}>
-							Escolher outra
+							{m.choose_other()}
 						</Link>
 					</Notice>
 				)}
@@ -300,16 +285,14 @@ function DetailsForm({
 					disabled={!available || busy || (!account && !token)}
 					aria-busy={busy || undefined}
 				>
-					<BusyLabel busy={busy} busyLabel="Abrindo o pagamento…">
-						Ir para o pagamento →
+					<BusyLabel busy={busy} busyLabel={m.opening_payment()}>
+						{m.go_to_payment()}
 					</BusyLabel>
 				</button>
 				<p className={styles.fine}>
-					Pagamento seguro pelo Stripe.{" "}
-					{plan.includesKit ? "A adesão é cobrada só hoje; a " : "A "}
-					{yearly ? "anuidade renova todo ano" : "mensalidade renova todo mês"}{" "}
-					e você cancela quando quiser. Veja como cuidamos dos seus dados em{" "}
-					<Link to="/privacy">privacidade</Link>.
+					{m.pay_secure()} {plan.includesKit && `${m.pay_kit_once()} `}
+					{yearly ? m.pay_renews_year() : m.pay_renews_month()}{" "}
+					{m.data_care_at()} <Link to="/privacy">{m.privacy_link()}</Link>.
 				</p>
 			</div>
 		</form>

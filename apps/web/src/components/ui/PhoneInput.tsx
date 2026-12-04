@@ -9,6 +9,7 @@ import {
 	phoneProblem,
 	splitPhone,
 } from "#/lib/phone";
+import { m } from "#/paraglide/messages.js";
 import styles from "./PhoneInput.module.css";
 
 interface PhoneInputProps {
@@ -59,7 +60,7 @@ export function PhoneInput({
 		<>
 			<div className={styles.row}>
 				<select
-					aria-label="Código do país"
+					aria-label={m.country_code()}
 					autoComplete="tel-country-code"
 					className={cx(selectClassName, styles.country)}
 					value={parts.country}
@@ -70,7 +71,7 @@ export function PhoneInput({
 					{[options.pinned, options.others].map((group, index) => (
 						<optgroup
 							key={index === 0 ? "pinned" : "others"}
-							label={index === 0 ? "Mais usados" : "Todos os países"}
+							label={index === 0 ? m.most_used() : m.all_countries()}
 						>
 							{group.map((option) => (
 								<option

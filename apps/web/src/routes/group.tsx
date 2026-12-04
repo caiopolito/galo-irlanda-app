@@ -9,12 +9,13 @@ import { Notice } from "#/features/admin/ui/Notice";
 import styles from "#/features/member/signup.module.css";
 import { api, unwrap } from "#/lib/api";
 import { withReturn } from "#/lib/return-path";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/group")({
 	ssr: false,
 	head: () => ({
 		meta: [
-			{ title: "Grupo da torcida · Galo Irlanda" },
+			{ title: m.group_page_title() },
 			{ name: "robots", content: "noindex" },
 		],
 	}),
@@ -29,13 +30,13 @@ function Group() {
 	if (me.data === null)
 		return <RedirectOnce to={() => withReturn("/sign-up", "/group")} />;
 	if (me.isError)
-		return <LoadError query={me}>Não foi possível falar com a API.</LoadError>;
+		return <LoadError query={me}>{m.api_unreachable()}</LoadError>;
 
 	return (
 		<>
 			<SimpleHeader />
 			<main className={styles.result}>
-				<h1 className={styles.title}>O grupo da torcida</h1>
+				<h1 className={styles.title}>{m.group_title()}</h1>
 				<Invite />
 			</main>
 		</>
@@ -50,17 +51,13 @@ function Invite() {
 
 	if (group.isPending) return <PageLoader />;
 	if (group.isError) return <LoadError query={group} />;
-	if (!group.data.url)
-		return <Notice>O link do grupo ainda não foi cadastrado.</Notice>;
+	if (!group.data.url) return <Notice>{m.group_missing()}</Notice>;
 
 	return (
 		<>
-			<p className={styles.lead}>
-				É no WhatsApp que a Massa combina o pub, a pelada e a carona. O convite
-				é só para quem tem conta: não repasse.
-			</p>
+			<p className={styles.lead}>{m.group_lead()}</p>
 			<a className={styles.join} href={group.data.url} rel="noreferrer">
-				Abrir o grupo no WhatsApp →
+				{m.group_open()}
 			</a>
 		</>
 	);

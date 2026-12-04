@@ -12,10 +12,8 @@ import { NextMatch } from "#/features/landing/components/NextMatch";
 import { PhotoWall } from "#/features/landing/components/PhotoWall";
 import { Timeline } from "#/features/landing/components/Timeline";
 import { api, unwrap } from "#/lib/api";
-
-const TITLE = "Galo Irlanda · O Galo nunca joga sozinho";
-const DESCRIPTION =
-	"Torcida de atleticanos em Dublin, Cork e Galway. Jogos no pub, pelada, churrasco e uma saudade danada de BH.";
+import { getLocale } from "#/lib/locale";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/")({
 	// Conteúdo editado no admin (GET /api/public/landing), lido na renderização da página.
@@ -26,14 +24,19 @@ export const Route = createFileRoute("/")({
 		const image = loaderData?.hero
 			? `${loaderData.hero.baseUrl}1024.webp`
 			: undefined;
+		const title = m.home_title();
+		const description = m.home_description();
 		return {
 			meta: [
-				{ title: TITLE },
-				{ name: "description", content: DESCRIPTION },
+				{ title },
+				{ name: "description", content: description },
 				{ property: "og:type", content: "website" },
-				{ property: "og:locale", content: "pt_BR" },
-				{ property: "og:title", content: TITLE },
-				{ property: "og:description", content: DESCRIPTION },
+				{
+					property: "og:locale",
+					content: getLocale() === "en" ? "en_IE" : "pt_BR",
+				},
+				{ property: "og:title", content: title },
+				{ property: "og:description", content: description },
 				...(image ? [{ property: "og:image", content: image }] : []),
 			],
 		};
@@ -75,9 +78,7 @@ function LandingError() {
 					padding: "64px var(--gutter)",
 				}}
 			>
-				<Notice tone="error">
-					Não conseguimos carregar a página agora. Tente de novo em instantes.
-				</Notice>
+				<Notice tone="error">{m.home_error()}</Notice>
 			</main>
 			<SiteFooter />
 		</>

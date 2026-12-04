@@ -1,5 +1,6 @@
 import { Crest } from "#/components/ui/Crest";
 import { cx } from "#/lib/cx";
+import { m } from "#/paraglide/messages.js";
 import styles from "./BoardingPass.module.css";
 
 interface BoardingPassProps {
@@ -21,7 +22,7 @@ export function BoardingPass({
 			<div className={styles.main}>
 				<div className={styles.top}>
 					<span className={styles.club}>Galo Irlanda</span>
-					<span className={styles.label}>SÓCIO ATIVO</span>
+					<span className={styles.label}>{m.active_member()}</span>
 				</div>
 				<div className={styles.route}>
 					<span className={styles.dub}>DUB</span>
@@ -32,11 +33,11 @@ export function BoardingPass({
 				</div>
 				<dl className={styles.fields}>
 					<div>
-						<dt>Passageiro</dt>
+						<dt>{m.passenger()}</dt>
 						<dd>{passenger}</dd>
 					</div>
 					<div>
-						<dt>Assento</dt>
+						<dt>{m.seat()}</dt>
 						<dd>{seat}</dd>
 					</div>
 				</dl>

@@ -14,6 +14,7 @@ import { Notice } from "#/features/admin/ui/Notice";
 import styles from "#/features/member/signup.module.css";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { afterSignIn, safeReturnPath } from "#/lib/return-path";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/sign-up/")({
 	ssr: false,
@@ -22,10 +23,10 @@ export const Route = createFileRoute("/sign-up/")({
 	}),
 	head: () => ({
 		meta: [
-			{ title: "Criar conta · Galo Irlanda" },
+			{ title: m.signup_title() },
 			{
 				name: "description",
-				content: "Crie sua conta grátis na torcida de atleticanos na Irlanda.",
+				content: m.signup_description(),
 			},
 		],
 	}),
@@ -47,18 +48,15 @@ function CreateAccount() {
 		<>
 			<SimpleHeader />
 			<main className={styles.result}>
-				<h1 className={styles.title}>Criar conta</h1>
-				<p className={styles.lead}>
-					É de graça: você ganha um perfil e entra no grupo da torcida no
-					WhatsApp. Sem senha, a gente confirma pelo e-mail.
-				</p>
+				<h1 className={styles.title}>{m.create_account()}</h1>
+				<p className={styles.lead}>{m.signup_lead()}</p>
 				<SignupForm returnTo={returnTo} />
 				<p>
-					Já tem conta?{" "}
+					{m.have_account()}{" "}
 					<Link to="/sign-in" search={{ returnTo }}>
-						Entrar
+						{m.sign_in()}
 					</Link>
-					. Quer carteirinha e benefícios? <Link to="/join">Seja sócio</Link>.
+					. {m.want_card()} <Link to="/join">{m.become_member()}</Link>.
 				</p>
 			</main>
 		</>
@@ -109,14 +107,13 @@ function SignupForm({ returnTo }: { returnTo: string | undefined }) {
 	if (signup.isSuccess)
 		return (
 			<Notice tone="success">
-				{signup.data.message} Confira <strong>{values.email}</strong> (e o
-				spam).
+				{m.signup_sent()} {m.check_inbox()} <strong>{values.email}</strong>.
 			</Notice>
 		);
 
 	return (
 		<form className={admin.card} onSubmit={submit} style={{ width: "100%" }}>
-			<Field label="Nome completo" error={error?.field("fullName")}>
+			<Field label={m.full_name()} error={error?.field("fullName")}>
 				{(id, invalid) => (
 					<input
 						id={id}
@@ -129,7 +126,7 @@ function SignupForm({ returnTo }: { returnTo: string | undefined }) {
 					/>
 				)}
 			</Field>
-			<Field label="E-mail" error={error?.field("email")}>
+			<Field label={m.email()} error={error?.field("email")}>
 				{(id, invalid) => (
 					<input
 						id={id}
@@ -142,7 +139,7 @@ function SignupForm({ returnTo }: { returnTo: string | undefined }) {
 					/>
 				)}
 			</Field>
-			<Field label="Telefone (WhatsApp)" error={error?.field("phone")}>
+			<Field label={m.phone_label()} error={error?.field("phone")}>
 				{(id, invalid) => (
 					<PhoneInput
 						id={id}
@@ -155,7 +152,7 @@ function SignupForm({ returnTo }: { returnTo: string | undefined }) {
 					/>
 				)}
 			</Field>
-			<Field label="Cidade (opcional)" error={error?.field("cityCode")}>
+			<Field label={m.city_optional()} error={error?.field("cityCode")}>
 				{(id, invalid) => (
 					<select
 						id={id}
@@ -163,7 +160,7 @@ function SignupForm({ returnTo }: { returnTo: string | undefined }) {
 						value={values.cityCode}
 						onChange={(e) => set("cityCode", e.target.value)}
 					>
-						<option value="">Prefiro não dizer</option>
+						<option value="">{m.prefer_not()}</option>
 						{landing.data?.cities.map((city) => (
 							<option key={city.code} value={city.code.trim()}>
 								{city.name}
@@ -178,10 +175,10 @@ function SignupForm({ returnTo }: { returnTo: string | undefined }) {
 					checked={values.newsletter}
 					onChange={(e) => set("newsletter", e.target.checked)}
 				/>
-				Quero receber novidades da torcida por e-mail
+				{m.newsletter_optin()}
 			</label>
 			<span className={admin.hint}>
-				Como cuidamos dos seus dados: <Link to="/privacy">privacidade</Link>.
+				{m.data_care()} <Link to="/privacy">{m.privacy_link()}</Link>.
 			</span>
 			<Turnstile key={attempt} onToken={setToken} />
 			{error?.field("turnstileToken") && (
@@ -195,9 +192,9 @@ function SignupForm({ returnTo }: { returnTo: string | undefined }) {
 				variant="primary"
 				disabled={!token}
 				busy={signup.isPending}
-				busyLabel="Enviando…"
+				busyLabel={m.sending()}
 			>
-				Criar conta
+				{m.create_account()}
 			</AdminButton>
 		</form>
 	);

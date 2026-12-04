@@ -1,3 +1,4 @@
+import { m } from "#/paraglide/messages.js";
 export interface AccountLink {
 	to: "/member" | "/account" | "/join" | "/admin";
 	label: string;
@@ -8,10 +9,10 @@ export function accountLinks(roles: readonly string[]): AccountLink[] {
 	const member = roles.includes("socio");
 	const staff = roles.includes("admin") || roles.includes("editor");
 	return [
-		...(member ? ([{ to: "/member", label: "Área do sócio" }] as const) : []),
-		{ to: "/account", label: "Meu perfil" },
-		...(member ? [] : ([{ to: "/join", label: "Seja sócio" }] as const)),
-		...(staff ? ([{ to: "/admin", label: "Painel admin" }] as const) : []),
+		...(member ? ([{ to: "/member", label: m.member_area() }] as const) : []),
+		{ to: "/account", label: m.my_profile() },
+		...(member ? [] : ([{ to: "/join", label: m.become_member() }] as const)),
+		...(staff ? ([{ to: "/admin", label: m.admin_panel() }] as const) : []),
 	];
 }
 

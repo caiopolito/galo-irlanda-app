@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { HandNote } from "#/components/ui/HandNote";
+import { m } from "#/paraglide/messages.js";
 
 export function NotFound() {
 	return (
@@ -18,12 +19,12 @@ export function NotFound() {
 					margin: 0,
 				}}
 			>
-				Portão não encontrado.
+				{m.not_found_title()}
 			</h1>
-			<HandNote>esse voo não existe</HandNote>
+			<HandNote>{m.not_found_note()}</HandNote>
 			<p>
 				<Link to="/" style={{ color: "var(--color-amber)" }}>
-					Voltar para a página inicial
+					{m.back_home()}
 				</Link>
 			</p>
 		</main>

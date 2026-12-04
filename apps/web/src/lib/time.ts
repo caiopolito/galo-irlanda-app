@@ -1,3 +1,5 @@
+import { intlLocale } from "./locale";
+
 // Horários chegam em UTC e são sempre exibidos por fuso, nunca por diferença fixa (ADR 0009).
 export const TIME_ZONES = {
 	dublin: "Europe/Dublin",
@@ -10,7 +12,7 @@ function format(
 	date: Date,
 	zone: Zone,
 	options: Intl.DateTimeFormatOptions,
-	locale = "pt-BR",
+	locale: string = intlLocale(),
 ) {
 	return new Intl.DateTimeFormat(locale, {
 		timeZone: TIME_ZONES[zone],

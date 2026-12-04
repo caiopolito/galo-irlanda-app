@@ -1,6 +1,7 @@
 import { HandNote } from "#/components/ui/HandNote";
 import { Photo } from "#/components/ui/Photo";
 import { SectionHeader } from "#/components/ui/SectionHeader";
+import { m } from "#/paraglide/messages.js";
 import type { LandingContent } from "../types";
 import styles from "./PhotoWall.module.css";
 
@@ -18,13 +19,13 @@ export function PhotoWall({
 			<div className={styles.inner}>
 				<SectionHeader
 					id="photos-title"
-					title="Bagagem de mão"
-					subtitle="As fotos de cada madrugada. Mande as suas no grupo."
-					aside={<HandNote>foto tremida também vale</HandNote>}
+					title={m.photos_title()}
+					subtitle={m.photos_subtitle()}
+					aside={<HandNote>{m.photos_note()}</HandNote>}
 				/>
 				{/* A seção fica mesmo vazia: o menu "Fotos" precisa ter para onde ir. */}
 				{photos.length === 0 && (
-					<p className={styles.empty}>Nenhuma foto no mural ainda.</p>
+					<p className={styles.empty}>{m.photos_empty()}</p>
 				)}
 				<ul className={styles.grid}>
 					{photos.map((item) => (
