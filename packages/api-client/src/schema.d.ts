@@ -1383,6 +1383,7 @@ export interface components {
             blurb: null | string;
             /** Format: int16 */
             sortOrder: number;
+            blurbEn?: null | string;
         };
         CreateCityResponse: {
             code: string;
@@ -1412,6 +1413,9 @@ export interface components {
             publish: boolean;
             /** Format: uuid */
             fixtureId?: null | string;
+            titleEn?: null | string;
+            venueNoteEn?: null | string;
+            homeTripEn?: null | string;
         };
         CreateEventResponse: {
             /** Format: uuid */
@@ -1429,6 +1433,7 @@ export interface components {
             /** Format: int16 */
             sortOrder: number;
             isPublished: boolean;
+            textEn?: null | string;
         };
         CreateMilestoneResponse: {
             /** Format: uuid */
@@ -1447,6 +1452,10 @@ export interface components {
             closesAt: string;
             options: string[];
             publish: boolean;
+            titleEn?: null | string;
+            descriptionEn?: null | string;
+            handNoteEn?: null | string;
+            optionsEn?: null | string[];
         };
         CreatePollResponse: {
             /** Format: uuid */
@@ -1571,6 +1580,9 @@ export interface components {
             updatedAt: string;
             /** Format: uint32 */
             version: number;
+            titleEn: null | string;
+            venueNoteEn: null | string;
+            homeTripEn: null | string;
         };
         GetGoogleWalletLinkResponse: {
             url: string;
@@ -1774,6 +1786,8 @@ export interface components {
             updatedAt: string;
             /** Format: uint32 */
             version: number;
+            kitContentsEn: null | string;
+            kitDeliveryInfoEn: null | string;
         };
         GetWhatsappGroupResponse: {
             url: null | string;
@@ -1826,6 +1840,9 @@ export interface components {
             isActive: boolean;
             /** Format: uint32 */
             version: number;
+            headlineEn: null | string;
+            titleEn: null | string;
+            descriptionEn: null | string;
         };
         ListChangesItem: {
             /** Format: int64 */
@@ -1849,6 +1866,7 @@ export interface components {
             isActive: boolean;
             /** Format: uint32 */
             version: number;
+            blurbEn: null | string;
         };
         ListEventsItem: {
             /** Format: uuid */
@@ -1988,6 +2006,7 @@ export interface components {
             isPublished: boolean;
             /** Format: uint32 */
             version: number;
+            textEn: null | string;
         };
         ListPhotosItem: {
             /** Format: uuid */
@@ -2019,6 +2038,9 @@ export interface components {
             options: components["schemas"]["ListPollsOption"][];
             /** Format: uint32 */
             version: number;
+            titleEn: null | string;
+            descriptionEn: null | string;
+            handNoteEn: null | string;
         };
         ListPollsOption: {
             /** Format: uuid */
@@ -2026,6 +2048,7 @@ export interface components {
             label: string;
             /** Format: int32 */
             votes: number;
+            labelEn: null | string;
         };
         ListPostCategoriesItem: {
             /** Format: int16 */
@@ -2275,6 +2298,9 @@ export interface components {
             isActive: boolean;
             /** Format: uint32 */
             version: null | number;
+            headlineEn?: null | string;
+            titleEn?: null | string;
+            descriptionEn?: null | string;
         };
         SaveBenefitResponse: {
             /** Format: uuid */
@@ -2362,6 +2388,7 @@ export interface components {
             isActive: boolean;
             /** Format: uint32 */
             version: number;
+            blurbEn?: null | string;
         };
         UpdateCityResponse: {
             code: string;
@@ -2390,6 +2417,9 @@ export interface components {
             spotsTaken: number;
             /** Format: uint32 */
             version: number;
+            titleEn?: null | string;
+            venueNoteEn?: null | string;
+            homeTripEn?: null | string;
         };
         UpdateEventResponse: {
             /** Format: uuid */
@@ -2421,6 +2451,7 @@ export interface components {
             isPublished: boolean;
             /** Format: uint32 */
             version: number;
+            textEn?: null | string;
         };
         UpdateMilestoneResponse: {
             /** Format: uuid */
@@ -2464,6 +2495,10 @@ export interface components {
             isPublished: boolean;
             /** Format: uint32 */
             version: number;
+            titleEn?: null | string;
+            descriptionEn?: null | string;
+            handNoteEn?: null | string;
+            optionsEn?: null | string[];
         };
         UpdatePollResponse: {
             /** Format: uuid */
@@ -2500,6 +2535,8 @@ export interface components {
             version: number;
             kitContents?: null | string;
             kitDeliveryInfo?: null | string;
+            kitContentsEn?: null | string;
+            kitDeliveryInfoEn?: null | string;
         };
         UpdateSiteSettingsResponse: {
             /** Format: uint32 */

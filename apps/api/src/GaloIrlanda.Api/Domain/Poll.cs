@@ -11,13 +11,16 @@ public sealed class Poll : AuditableEntity
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
     public required string Title { get; set; }
+    public string? TitleEn { get; set; }
     public string? Description { get; set; }
+    public string? DescriptionEn { get; set; }
     public bool IsSecret { get; set; } = true;
     public DateTimeOffset OpensAt { get; set; }
     public DateTimeOffset ClosesAt { get; set; }
     public bool IsPublished { get; set; }
     /// <summary>Anotação à mão do layout ("se chover, é no pub mesmo").</summary>
     public string? HandNote { get; set; }
+    public string? HandNoteEn { get; set; }
     public List<PollOption> Options { get; } = [];
     public uint Version { get; private set; }
 
@@ -29,6 +32,7 @@ public sealed class PollOption
     public Guid Id { get; init; } = Guid.CreateVersion7();
     public Guid PollId { get; init; }
     public required string Label { get; set; }
+    public string? LabelEn { get; set; }
     public short SortOrder { get; set; }
 }
 
@@ -55,8 +59,11 @@ internal sealed class PollConfiguration : IEntityTypeConfiguration<Poll>
     {
         b.ConfigureAudit();
         b.Property(p => p.Title).HasMaxLength(160);
+        b.Property(p => p.TitleEn).HasMaxLength(160);
         b.Property(p => p.Description).HasMaxLength(1000);
+        b.Property(p => p.DescriptionEn).HasMaxLength(1000);
         b.Property(p => p.HandNote).HasMaxLength(80);
+        b.Property(p => p.HandNoteEn).HasMaxLength(80);
         b.Property(p => p.Version).IsRowVersion();
         b.HasMany(p => p.Options).WithOne().HasForeignKey(o => o.PollId).OnDelete(DeleteBehavior.Cascade);
         b.ToTable(t => t.HasCheckConstraint("ck_polls_period", "closes_at > opens_at"));
@@ -65,7 +72,11 @@ internal sealed class PollConfiguration : IEntityTypeConfiguration<Poll>
 
 internal sealed class PollOptionConfiguration : IEntityTypeConfiguration<PollOption>
 {
-    public void Configure(EntityTypeBuilder<PollOption> b) => b.Property(o => o.Label).HasMaxLength(120);
+    public void Configure(EntityTypeBuilder<PollOption> b)
+    {
+        b.Property(o => o.Label).HasMaxLength(120);
+        b.Property(o => o.LabelEn).HasMaxLength(120);
+    }
 }
 
 internal sealed class PollParticipationConfiguration : IEntityTypeConfiguration<PollParticipation>

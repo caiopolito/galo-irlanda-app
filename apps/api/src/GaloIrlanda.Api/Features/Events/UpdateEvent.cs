@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Localization;
+using GaloIrlanda.Api.Common.Text;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -26,7 +27,10 @@ public static class UpdateEvent
         EventStatus Status,
         int? Capacity,
         int SpotsTaken,
-        uint Version);
+        uint Version,
+        string? TitleEn = null,
+        string? VenueNoteEn = null,
+        string? HomeTripEn = null);
 
     public sealed record Response(Guid Id, string Slug, uint Version);
 
@@ -45,6 +49,9 @@ public static class UpdateEvent
                 .WithMessage(_ => Texts.EventNeedsPlace);
             RuleFor(x => x.VenueNote).MaximumLength(120);
             RuleFor(x => x.HomeTrip).MaximumLength(200);
+            RuleFor(x => x.TitleEn).MaximumLength(120);
+            RuleFor(x => x.VenueNoteEn).MaximumLength(120);
+            RuleFor(x => x.HomeTripEn).MaximumLength(200);
             RuleFor(x => x.Capacity).GreaterThan(0).When(x => x.Capacity is not null);
             RuleFor(x => x.SpotsTaken).GreaterThanOrEqualTo(0);
             RuleFor(x => x.SpotsTaken).LessThanOrEqualTo(x => x.Capacity ?? int.MaxValue)
@@ -88,13 +95,16 @@ public static class UpdateEvent
 
         ev.Kind = request.Kind;
         ev.Title = request.Title.Trim();
+        ev.TitleEn = OptionalText.Clean(request.TitleEn);
         ev.StartsAt = request.StartsAt.ToUniversalTime();
         ev.CityCode = cityCode;
         ev.VenueId = request.VenueId;
         ev.VenueNote = request.VenueNote;
+        ev.VenueNoteEn = OptionalText.Clean(request.VenueNoteEn);
         ev.Opponent = request.Opponent;
         ev.Competition = request.Competition;
         ev.HomeTrip = request.HomeTrip;
+        ev.HomeTripEn = OptionalText.Clean(request.HomeTripEn);
         ev.DescriptionMd = request.DescriptionMd;
         ev.CoverPhotoId = request.CoverPhotoId;
         ev.Status = request.Status;

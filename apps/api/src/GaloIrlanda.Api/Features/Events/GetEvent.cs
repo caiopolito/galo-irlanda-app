@@ -28,7 +28,10 @@ public static class GetEvent
         int SpotsTaken,
         Guid? FixtureId,
         DateTimeOffset UpdatedAt,
-        uint Version);
+        uint Version,
+        string? TitleEn,
+        string? VenueNoteEn,
+        string? HomeTripEn);
 
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/{id:guid}", Handle).WithName(nameof(GetEvent)).WithSummary("Detalhe de um evento");
@@ -39,7 +42,8 @@ public static class GetEvent
             .Where(e => e.Id == id)
             .Select(e => new Response(e.Id, e.Slug, e.Kind, e.Title, e.StartsAt, e.CityCode, e.VenueId, e.VenueNote,
                 e.Opponent, e.Competition, e.HomeTrip, e.DescriptionMd, e.CoverPhotoId, e.Status, e.IsPublished,
-                e.Capacity, e.SpotsTaken, e.FixtureId, e.UpdatedAt, e.Version))
+                e.Capacity, e.SpotsTaken, e.FixtureId, e.UpdatedAt, e.Version,
+                e.TitleEn, e.VenueNoteEn, e.HomeTripEn))
             .FirstOrDefaultAsync(ct);
 
         return response is null ? TypedResults.NotFound() : TypedResults.Ok(response);

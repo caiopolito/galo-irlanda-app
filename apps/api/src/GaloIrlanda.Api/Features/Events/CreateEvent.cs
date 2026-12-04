@@ -29,7 +29,10 @@ public static class CreateEvent
         int SpotsTaken,
         bool Publish,
         /// <summary>Jogo do calendário: horário, adversário e competição vêm dele e o título nasce "Atlético x Adversário".</summary>
-        Guid? FixtureId = null);
+        Guid? FixtureId = null,
+        string? TitleEn = null,
+        string? VenueNoteEn = null,
+        string? HomeTripEn = null);
 
     public sealed record Response(Guid Id, string Slug, uint Version);
 
@@ -48,6 +51,9 @@ public static class CreateEvent
                 .WithMessage(_ => Texts.EventNeedsPlace);
             RuleFor(x => x.VenueNote).MaximumLength(120);
             RuleFor(x => x.HomeTrip).MaximumLength(200);
+            RuleFor(x => x.TitleEn).MaximumLength(120);
+            RuleFor(x => x.VenueNoteEn).MaximumLength(120);
+            RuleFor(x => x.HomeTripEn).MaximumLength(200);
             RuleFor(x => x.Capacity).GreaterThan(0).When(x => x.Capacity is not null);
             RuleFor(x => x.SpotsTaken).GreaterThanOrEqualTo(0);
             RuleFor(x => x.SpotsTaken).LessThanOrEqualTo(x => x.Capacity ?? int.MaxValue)
@@ -92,13 +98,16 @@ public static class CreateEvent
             Slug = Slug.From($"{startsAt:yyyy-MM-dd} {title}"),
             Kind = fixture is null ? request.Kind : EventKind.Match,
             Title = title,
+            TitleEn = OptionalText.Clean(request.TitleEn),
             StartsAt = startsAt,
             CityCode = cityCode,
             VenueId = request.VenueId,
             VenueNote = request.VenueNote,
+            VenueNoteEn = OptionalText.Clean(request.VenueNoteEn),
             Opponent = request.Opponent,
             Competition = request.Competition,
             HomeTrip = request.HomeTrip,
+            HomeTripEn = OptionalText.Clean(request.HomeTripEn),
             DescriptionMd = request.DescriptionMd,
             CoverPhotoId = request.CoverPhotoId,
             Status = request.Status,

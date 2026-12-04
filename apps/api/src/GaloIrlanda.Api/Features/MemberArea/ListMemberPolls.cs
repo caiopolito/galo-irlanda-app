@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -38,6 +39,7 @@ public static class ListMemberPolls
         var userId = currentUser.Id!.Value;
         var now = clock.GetUtcNow();
         var recentlyClosed = now.AddDays(-30);
+        var english = Languages.Current == Languages.English;
 
         var polls = await db.Polls
             .Include(p => p.Options)
@@ -59,11 +61,16 @@ public static class ListMemberPolls
             var hasVoted = voted.Contains(p.Id);
             var isOpen = p.IsOpen(now);
             var showResults = hasVoted || !isOpen;
-            return new Item(p.Id, p.Title, p.Description, p.HandNote, p.IsSecret, p.ClosesAt, isOpen, hasVoted,
+            return new Item(p.Id,
+                english ? p.TitleEn ?? p.Title : p.Title,
+                english ? p.DescriptionEn ?? p.Description : p.Description,
+                english ? p.HandNoteEn ?? p.HandNote : p.HandNote,
+                p.IsSecret, p.ClosesAt, isOpen, hasVoted,
                 p.IsSecret ? null : myOpenBallots.GetValueOrDefault(p.Id) is var mine && mine != Guid.Empty ? mine : null,
                 showResults ? p.Options.Sum(o => counts.GetValueOrDefault(o.Id)) : null,
                 p.Options.OrderBy(o => o.SortOrder)
-                    .Select(o => new Option(o.Id, o.Label, showResults ? counts.GetValueOrDefault(o.Id) : null))
+                    .Select(o => new Option(o.Id, english ? o.LabelEn ?? o.Label : o.Label,
+                        showResults ? counts.GetValueOrDefault(o.Id) : null))
                     .ToList());
         }).ToList());
     }

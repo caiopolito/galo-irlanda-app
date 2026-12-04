@@ -8,8 +8,11 @@ public sealed class Benefit : AuditableEntity
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
     public required string Headline { get; set; }
+    public string? HeadlineEn { get; set; }
     public required string Title { get; set; }
+    public string? TitleEn { get; set; }
     public string? Description { get; set; }
+    public string? DescriptionEn { get; set; }
     public Guid? VenueId { get; set; }
     public bool Highlight { get; set; }
     public short SortOrder { get; set; }
@@ -23,8 +26,11 @@ internal sealed class BenefitConfiguration : IEntityTypeConfiguration<Benefit>
     {
         b.ConfigureAudit();
         b.Property(x => x.Headline).HasMaxLength(20);
+        b.Property(x => x.HeadlineEn).HasMaxLength(20);
         b.Property(x => x.Title).HasMaxLength(80);
+        b.Property(x => x.TitleEn).HasMaxLength(80);
         b.Property(x => x.Description).HasMaxLength(200);
+        b.Property(x => x.DescriptionEn).HasMaxLength(200);
         b.HasOne<Venue>().WithMany().HasForeignKey(x => x.VenueId).OnDelete(DeleteBehavior.SetNull);
         b.Property(x => x.Version).IsRowVersion();
     }

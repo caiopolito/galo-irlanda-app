@@ -94,11 +94,21 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("description");
 
+                    b.Property<string>("DescriptionEn")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("description_en");
+
                     b.Property<string>("Headline")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("headline");
+
+                    b.Property<string>("HeadlineEn")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("headline_en");
 
                     b.Property<bool>("Highlight")
                         .HasColumnType("boolean")
@@ -117,6 +127,11 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)")
                         .HasColumnName("title");
+
+                    b.Property<string>("TitleEn")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("title_en");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -161,6 +176,11 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)")
                         .HasColumnName("blurb");
+
+                    b.Property<string>("BlurbEn")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("blurb_en");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -347,6 +367,11 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("home_trip");
 
+                    b.Property<string>("HomeTripEn")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("home_trip_en");
+
                     b.Property<bool>("IsPublished")
                         .HasColumnType("boolean")
                         .HasColumnName("is_published");
@@ -385,6 +410,11 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("title");
 
+                    b.Property<string>("TitleEn")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("title_en");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -401,6 +431,11 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)")
                         .HasColumnName("venue_note");
+
+                    b.Property<string>("VenueNoteEn")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("venue_note_en");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
@@ -794,6 +829,11 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("text");
 
+                    b.Property<string>("TextEn")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("text_en");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -1057,10 +1097,20 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("character varying(1000)")
                         .HasColumnName("description");
 
+                    b.Property<string>("DescriptionEn")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("description_en");
+
                     b.Property<string>("HandNote")
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)")
                         .HasColumnName("hand_note");
+
+                    b.Property<string>("HandNoteEn")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("hand_note_en");
 
                     b.Property<bool>("IsPublished")
                         .HasColumnType("boolean")
@@ -1079,6 +1129,11 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)")
                         .HasColumnName("title");
+
+                    b.Property<string>("TitleEn")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("title_en");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1154,6 +1209,11 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)")
                         .HasColumnName("label");
+
+                    b.Property<string>("LabelEn")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("label_en");
 
                     b.Property<Guid>("PollId")
                         .HasColumnType("uuid")
@@ -1533,10 +1593,20 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("kit_contents");
 
+                    b.Property<string>("KitContentsEn")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("kit_contents_en");
+
                     b.Property<string>("KitDeliveryInfo")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("kit_delivery_info");
+
+                    b.Property<string>("KitDeliveryInfoEn")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("kit_delivery_info_en");
 
                     b.Property<string>("MembershipCurrency")
                         .IsRequired()

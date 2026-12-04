@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Localization;
+using GaloIrlanda.Api.Common.Text;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -9,7 +10,8 @@ namespace GaloIrlanda.Api.Features.Cities;
 
 public static class UpdateCity
 {
-    public sealed record Request(string Name, string? Blurb, Guid? PhotoId, short SortOrder, bool IsActive, uint Version);
+    public sealed record Request(string Name, string? Blurb, Guid? PhotoId, short SortOrder, bool IsActive, uint Version,
+        string? BlurbEn = null);
 
     public sealed record Response(string Code, uint Version);
 
@@ -19,6 +21,7 @@ public static class UpdateCity
         {
             RuleFor(x => x.Name).NotEmpty().MaximumLength(60);
             RuleFor(x => x.Blurb).MaximumLength(400);
+            RuleFor(x => x.BlurbEn).MaximumLength(400);
         }
     }
 
@@ -38,6 +41,7 @@ public static class UpdateCity
         db.Entry(city).Property(c => c.Version).OriginalValue = request.Version;
         city.Name = request.Name.Trim();
         city.Blurb = request.Blurb;
+        city.BlurbEn = OptionalText.Clean(request.BlurbEn);
         city.PhotoId = request.PhotoId;
         city.SortOrder = request.SortOrder;
         city.IsActive = request.IsActive;

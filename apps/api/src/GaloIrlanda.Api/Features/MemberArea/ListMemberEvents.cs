@@ -1,4 +1,5 @@
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -31,16 +32,17 @@ public static class ListMemberEvents
     {
         var userId = currentUser.Id!.Value;
         var since = clock.GetUtcNow().AddHours(-3);
+        var english = Languages.Current == Languages.English;
 
         var events = await db.Events
             .Where(e => e.IsPublished && e.Status != EventStatus.Cancelled && e.StartsAt >= since)
             .OrderBy(e => e.StartsAt)
             .Take(20)
             .Select(e => new Item(
-                e.Id, e.Slug, e.Kind, e.Title, e.StartsAt,
+                e.Id, e.Slug, e.Kind, english ? e.TitleEn ?? e.Title : e.Title, e.StartsAt,
                 e.Venue != null
                     ? (e.Venue.Neighborhood != null ? e.Venue.Name + ", " + e.Venue.Neighborhood : e.Venue.Name)
-                    : e.VenueNote ?? "",
+                    : (english ? e.VenueNoteEn ?? e.VenueNote : e.VenueNote) ?? "",
                 e.City.Name,
                 e.Status,
                 db.EventRsvps.Where(r => r.EventId == e.Id && r.UserId == userId).Select(r => (RsvpAnswer?)r.Answer).FirstOrDefault(),

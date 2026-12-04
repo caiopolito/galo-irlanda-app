@@ -1,3 +1,4 @@
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -29,12 +30,14 @@ public static class ListUpcomingEvents
     private static async Task<Ok<List<Item>>> Handle(AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
         var since = clock.GetUtcNow().AddHours(-3);
+        var english = Languages.Current == Languages.English;
         var items = await db.Events
             .Where(e => e.IsPublished && e.Status != EventStatus.Cancelled && e.StartsAt >= since)
             .OrderBy(e => e.StartsAt)
             .Take(Limit)
-            .Select(e => new Item(e.Id, e.Slug, e.Kind, e.Title, e.StartsAt, e.CityCode, e.City.Name,
-                e.Venue != null ? e.Venue.Name : e.VenueNote ?? "", e.Status, e.Capacity,
+            .Select(e => new Item(e.Id, e.Slug, e.Kind, english ? e.TitleEn ?? e.Title : e.Title, e.StartsAt,
+                e.CityCode, e.City.Name,
+                e.Venue != null ? e.Venue.Name : (english ? e.VenueNoteEn ?? e.VenueNote : e.VenueNote) ?? "", e.Status, e.Capacity,
                 e.SpotsTaken + db.EventRsvps.Count(r => r.EventId == e.Id && r.Answer == RsvpAnswer.Going)))
             .ToListAsync(ct);
 

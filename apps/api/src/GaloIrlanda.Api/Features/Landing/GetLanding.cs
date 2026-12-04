@@ -1,3 +1,4 @@
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Features.Membership;
@@ -56,6 +57,7 @@ public static class GetLanding
     {
         var now = clock.GetUtcNow();
         var since = now - InProgressWindow;
+        var english = Languages.Current == Languages.English;
 
         // Fotos públicas indexadas por id; cada seção só guarda o id.
         var publicPhotos = await db.Photos
@@ -71,8 +73,8 @@ public static class GetLanding
         var events = await upcoming
             .OrderBy(e => e.StartsAt)
             .Take(BoardLimit)
-            .Select(e => new BoardEvent(e.Id, e.Slug, e.Kind, e.Title, e.StartsAt,
-                e.Venue != null ? e.Venue.Name : e.VenueNote ?? "", e.CityCode, e.City.Name, e.Status, e.Capacity,
+            .Select(e => new BoardEvent(e.Id, e.Slug, e.Kind, english ? e.TitleEn ?? e.Title : e.Title, e.StartsAt,
+                e.Venue != null ? e.Venue.Name : (english ? e.VenueNoteEn ?? e.VenueNote : e.VenueNote) ?? "", e.CityCode, e.City.Name, e.Status, e.Capacity,
                 e.SpotsTaken + db.EventRsvps.Count(r => r.EventId == e.Id && r.Answer == RsvpAnswer.Going)))
             .ToListAsync(ct);
 
@@ -81,18 +83,19 @@ public static class GetLanding
             .OrderBy(e => e.StartsAt)
             .Select(e => new
             {
-                e.Slug, e.Title, e.StartsAt, e.HomeTrip, e.CoverPhotoId,
+                e.Slug, Title = english ? e.TitleEn ?? e.Title : e.Title, e.StartsAt,
+                HomeTrip = english ? e.HomeTripEn ?? e.HomeTrip : e.HomeTrip, e.CoverPhotoId,
                 SpotsTaken = e.SpotsTaken + db.EventRsvps.Count(r => r.EventId == e.Id && r.Answer == RsvpAnswer.Going),
                 Place = e.Venue != null
                     ? (e.Venue.Neighborhood != null ? e.Venue.Name + ", " + e.Venue.Neighborhood : e.Venue.Name)
-                    : e.VenueNote ?? "",
+                    : (english ? e.VenueNoteEn ?? e.VenueNote : e.VenueNote) ?? "",
             })
             .FirstOrDefaultAsync(ct);
 
         var cities = await db.Cities
             .Where(c => c.IsActive)
             .OrderBy(c => c.SortOrder)
-            .Select(c => new { c.Code, c.Name, c.Blurb, c.PhotoId })
+            .Select(c => new { c.Code, c.Name, Blurb = english ? c.BlurbEn ?? c.Blurb : c.Blurb, c.PhotoId })
             .ToListAsync(ct);
 
         var news = await db.Posts
@@ -105,7 +108,7 @@ public static class GetLanding
         var milestones = await db.Milestones
             .Where(m => m.IsPublished)
             .OrderBy(m => m.Year).ThenBy(m => m.SortOrder)
-            .Select(m => new MilestoneItem(m.Year, m.Text))
+            .Select(m => new MilestoneItem(m.Year, english ? m.TextEn ?? m.Text : m.Text))
             .ToListAsync(ct);
 
         var settings = await db.SiteSettings.SingleAsync(ct);
