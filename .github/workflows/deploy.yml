@@ -42,9 +42,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Sem a chave do site o cadastro e a adesão param: melhor não publicar (ADR 0026).
+      - run: test -n "$VITE_TURNSTILE_SITE_KEY" || { echo "Falta o segredo TURNSTILE_SITE_KEY no GitHub"; exit 1; }
+        env:
+          VITE_TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
       - run: npm run build:web
         env:
           VITE_API_URL: https://api.galoirlanda.com
+          VITE_TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

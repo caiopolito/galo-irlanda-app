@@ -1,7 +1,6 @@
 import {
 	createFileRoute,
 	Link,
-	Navigate,
 	Outlet,
 	useLocation,
 } from "@tanstack/react-router";
@@ -11,6 +10,7 @@ import { Brand } from "#/components/layout/Brand";
 import { SectionLink } from "#/components/layout/SectionLink";
 import { SimpleHeader } from "#/components/layout/SimpleHeader";
 import { AccountMenu } from "#/features/account/AccountMenu";
+import { SignInRedirect } from "#/features/account/SignInRedirect";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { Notice } from "#/features/admin/ui/Notice";
 import styles from "#/features/member/member.module.css";
@@ -93,7 +93,7 @@ function MemberShell() {
 	const bottomSection = useActiveSection(BOTTOM_SECTIONS, hash, ready);
 
 	if (me.isPending) return <PageLoader />;
-	if (me.data === null) return <Navigate to="/entrar" />;
+	if (me.data === null) return <SignInRedirect />;
 	if (me.isError)
 		return <LoadError query={me}>Não foi possível falar com a API.</LoadError>;
 

@@ -103,3 +103,20 @@
 	color: #a3261a;
 	font-weight: 800;
 }
+
+.join {
+	display: inline-flex;
+	align-items: center;
+	min-height: 52px;
+	padding: 0 28px;
+	border-radius: var(--radius-pill);
+	background: var(--color-amber);
+	color: var(--color-ink);
+	font-weight: 800;
+	text-decoration: none;
+}
+
+.join:hover {
+	background: var(--color-amber-hover);
+	color: var(--color-ink);
+}

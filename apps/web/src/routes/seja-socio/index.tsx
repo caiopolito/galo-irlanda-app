@@ -57,7 +57,7 @@ function ChooseFare() {
 
 	return (
 		<>
-			<SiteHeader external={externalLinks(content.settings)} />
+			<SiteHeader />
 			<main className={styles.page}>
 				<Steps current={1} />
 				<section className={styles.intro}>

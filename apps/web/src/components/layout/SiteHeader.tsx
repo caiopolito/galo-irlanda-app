@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Brand } from "#/components/layout/Brand";
 import { SectionLink } from "#/components/layout/SectionLink";
 import { Button } from "#/components/ui/Button";
-import { type ExternalLinks, externalLinks } from "#/config/links";
+import { links } from "#/config/links";
 import { AccountMenu } from "#/features/account/AccountMenu";
 import { cx } from "#/lib/cx";
 import { useActiveSection } from "#/lib/scroll/use-active-section";
@@ -24,11 +24,7 @@ const PAGE_SECTIONS = [
 	"socio",
 ];
 
-export function SiteHeader({
-	external = externalLinks(),
-}: {
-	external?: ExternalLinks;
-}) {
+export function SiteHeader() {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const location = useLocation();
 	const current = useActiveSection(
@@ -65,7 +61,7 @@ export function SiteHeader({
 				<div className={styles.actions}>
 					<AccountMenu />
 					<Button
-						href={external.whatsappGroup}
+						href={links.group}
 						variant="light"
 						size="md"
 						arrow
