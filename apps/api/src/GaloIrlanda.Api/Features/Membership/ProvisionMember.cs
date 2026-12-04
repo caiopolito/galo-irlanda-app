@@ -103,7 +103,7 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
 
     private async Task SendWelcomeAsync(User user, Member member, CancellationToken ct)
     {
-        var link = $"{configuration["Site:PublicUrl"]}/entrar";
+        var link = $"{configuration["Site:PublicUrl"]}/sign-in";
         var number = member.MemberNumber.ToString("0000");
         await email.SendAsync(new EmailMessage(
             To: user.Email,

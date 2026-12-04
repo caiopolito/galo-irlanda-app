@@ -68,6 +68,6 @@ Se usar *restricted key*, ela precisa ler **Prices**, além do que o checkout, a
 2. No webhook live, acrescente o evento `checkout.session.async_payment_succeeded`.
 3. Faça o merge e espere o deploy (a migration entra sozinha). Até aqui só a mensal é vendida, pelo `Stripe__PriceId` antigo.
 4. Preencha os quatro `Stripe__Prices__*` no `apps/api/.env.production` e envie com `fly secrets set` ([`deploy.md`](../deploy.md), "Dia a dia").
-5. Em `/admin/configuracoes`, preencha "O que vem no kit" e "Como o kit chega".
+5. Em `/admin/settings`, preencha "O que vem no kit" e "Como o kit chega".
 6. Faça uma compra real (reembolsável) e confira o sócio, o kit e o recibo.
 7. Com tudo certo, `fly secrets unset Stripe__PriceId` e apague a linha do `.env.production`.

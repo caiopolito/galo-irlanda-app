@@ -13,18 +13,18 @@ export function safeReturnPath(value: unknown): string | undefined {
 
 /** Vale a pena voltar para cá? Da página inicial e das telas de entrada, não. */
 export function returnFrom(pathname: string, href: string) {
-	return /^\/($|entrar|criar-conta)/.test(pathname)
+	return /^\/($|sign-in|sign-up)/.test(pathname)
 		? undefined
 		: safeReturnPath(href);
 }
 
 export function afterSignIn(
-	voltar: string | undefined,
+	returnTo: string | undefined,
 	roles: readonly string[],
 ) {
-	return voltar ?? (roles.includes("socio") ? "/socio" : "/conta");
+	return returnTo ?? (roles.includes("socio") ? "/member" : "/account");
 }
 
-export function withReturn(path: string, voltar: string | undefined) {
-	return voltar ? `${path}?voltar=${encodeURIComponent(voltar)}` : path;
+export function withReturn(path: string, returnTo: string | undefined) {
+	return returnTo ? `${path}?returnTo=${encodeURIComponent(returnTo)}` : path;
 }

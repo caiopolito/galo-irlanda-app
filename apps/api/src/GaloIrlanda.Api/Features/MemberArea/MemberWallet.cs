@@ -115,7 +115,7 @@ public sealed class MemberWallet(
             {
                 ["uris"] = new JsonArray
                 {
-                    new JsonObject { ["id"] = "socio", ["uri"] = $"{SiteUrl}/socio", ["description"] = "Área do sócio" },
+                    new JsonObject { ["id"] = "socio", ["uri"] = $"{SiteUrl}/member", ["description"] = "Área do sócio" },
                 },
             },
         };

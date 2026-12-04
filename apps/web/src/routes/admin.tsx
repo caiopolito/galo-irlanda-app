@@ -25,23 +25,23 @@ export const Route = createFileRoute("/admin")({
 });
 
 const NAV = [
-	{ to: "/admin/eventos", label: "Eventos" },
-	{ to: "/admin/noticias", label: "Notícias" },
-	{ to: "/admin/fotos", label: "Fotos" },
-	{ to: "/admin/cidades", label: "Cidades" },
-	{ to: "/admin/locais", label: "Locais" },
-	{ to: "/admin/marcos", label: "Marcos" },
-	{ to: "/admin/socios", label: "Sócios" },
+	{ to: "/admin/events", label: "Eventos" },
+	{ to: "/admin/posts", label: "Notícias" },
+	{ to: "/admin/photos", label: "Fotos" },
+	{ to: "/admin/cities", label: "Cidades" },
+	{ to: "/admin/venues", label: "Locais" },
+	{ to: "/admin/milestones", label: "Marcos" },
+	{ to: "/admin/members", label: "Sócios" },
 	{ to: "/admin/kits", label: "Kits" },
-	{ to: "/admin/votacoes", label: "Votações" },
-	{ to: "/admin/beneficios", label: "Benefícios" },
-	{ to: "/admin/documentos", label: "Documentos" },
-	{ to: "/admin/configuracoes", label: "Configurações" },
+	{ to: "/admin/polls", label: "Votações" },
+	{ to: "/admin/benefits", label: "Benefícios" },
+	{ to: "/admin/documents", label: "Documentos" },
+	{ to: "/admin/settings", label: "Configurações" },
 ] as const;
 
 const ADMIN_NAV = [
-	{ to: "/admin/usuarios", label: "Usuários" },
-	{ to: "/admin/historico", label: "Histórico" },
+	{ to: "/admin/users", label: "Usuários" },
+	{ to: "/admin/history", label: "Histórico" },
 ] as const;
 
 function AdminLayout() {

@@ -35,7 +35,7 @@ public sealed class MemberAdminTests(ApiFactory api) : IAsyncLifetime
             .Content.ReadFromJsonAsync<CreatePoll.Response>(Json.Options, Ct);
 
         var poll = (await editor.GetFromJsonAsync<List<ListPolls.Item>>("/api/admin/polls", Json.Options, Ct))!.Single();
-        await member.PostAsJsonAsync($"/api/socio/polls/{poll.Id}/vote", new VotePoll.Request(poll.Options[0].Id), Json.Options, Ct);
+        await member.PostAsJsonAsync($"/api/member/polls/{poll.Id}/vote", new VotePoll.Request(poll.Options[0].Id), Json.Options, Ct);
 
         var renameOptions = await editor.PutAsJsonAsync($"/api/admin/polls/{poll.Id}",
             new UpdatePoll.Request("Churrasco onde?", null, null, true, now.AddHours(-1), now.AddDays(2), ["Quintal", "Pub"], true, created!.Version),
@@ -62,7 +62,7 @@ public sealed class MemberAdminTests(ApiFactory api) : IAsyncLifetime
         await editor.PostAsJsonAsync("/api/admin/benefits",
             new SaveBenefit.Request("Kit", "camisa", null, null, false, 2, false, null), Json.Options, Ct);
 
-        var benefits = await member.GetFromJsonAsync<List<ListMemberBenefits.Item>>("/api/socio/benefits", Json.Options, Ct);
+        var benefits = await member.GetFromJsonAsync<List<ListMemberBenefits.Item>>("/api/member/benefits", Json.Options, Ct);
         Assert.Equal("10%", Assert.Single(benefits!).Headline);
     }
 
@@ -77,14 +77,14 @@ public sealed class MemberAdminTests(ApiFactory api) : IAsyncLifetime
 
         var upload = await editor.PostAsync("/api/admin/documents", form, Ct);
         var created = await upload.Content.ReadFromJsonAsync<UploadDocument.Response>(Json.Options, Ct);
-        Assert.Empty((await member.GetFromJsonAsync<List<MemberDocuments.Item>>("/api/socio/documents", Json.Options, Ct))!);
+        Assert.Empty((await member.GetFromJsonAsync<List<MemberDocuments.Item>>("/api/member/documents", Json.Options, Ct))!);
 
         await editor.PutAsJsonAsync($"/api/admin/documents/{created!.Id}",
             new ManageDocuments.UpdateRequest("Ata de outubro", 1, true, created.Version), Json.Options, Ct);
 
-        var listed = Assert.Single((await member.GetFromJsonAsync<List<MemberDocuments.Item>>("/api/socio/documents", Json.Options, Ct))!);
+        var listed = Assert.Single((await member.GetFromJsonAsync<List<MemberDocuments.Item>>("/api/member/documents", Json.Options, Ct))!);
         Assert.Equal("ata-de-outubro.pdf", listed.FileName);
-        Assert.Equal("%PDF-ata"u8.ToArray(), await member.GetByteArrayAsync($"/api/socio/documents/{listed.Id}/download", Ct));
+        Assert.Equal("%PDF-ata"u8.ToArray(), await member.GetByteArrayAsync($"/api/member/documents/{listed.Id}/download", Ct));
     }
 
     [Fact]

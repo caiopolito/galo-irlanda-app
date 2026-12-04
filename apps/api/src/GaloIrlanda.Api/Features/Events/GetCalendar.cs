@@ -50,7 +50,7 @@ public static class GetCalendar
                 .AppendLine($"DTEND:{Utc(e.StartsAt + DefaultDuration)}")
                 .AppendLine($"SUMMARY:{Escape(e.Title)}")
                 .AppendLine($"LOCATION:{Escape(string.Join(", ", new[] { e.Place, e.CityName }.Where(p => !string.IsNullOrEmpty(p))))}")
-                .AppendLine($"URL:{site}/#partidas")
+                .AppendLine($"URL:{site}/#matches")
                 .AppendLine("END:VEVENT");
         }
         ics.AppendLine("END:VCALENDAR");

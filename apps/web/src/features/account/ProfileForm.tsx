@@ -38,7 +38,7 @@ export function ProfileForm({
 	const save = useMutation({
 		mutationFn: () =>
 			unwrap(
-				api.PUT("/api/conta", {
+				api.PUT("/api/account", {
 					body: {
 						...values,
 						cityCode: values.cityCode || null,
@@ -49,7 +49,7 @@ export function ProfileForm({
 			),
 		onSuccess: () =>
 			Promise.all(
-				[accountKey, meQueryKey, ["socio"]].map((queryKey) =>
+				[accountKey, meQueryKey, ["member"]].map((queryKey) =>
 					queryClient.invalidateQueries({ queryKey }),
 				),
 			),
@@ -159,8 +159,7 @@ export function ProfileForm({
 				</label>
 			)}
 			<span className={admin.hint}>
-				Como cuidamos dos seus dados: <Link to="/privacidade">privacidade</Link>
-				.
+				Como cuidamos dos seus dados: <Link to="/privacy">privacidade</Link>.
 			</span>
 			<AdminButton
 				type="submit"

@@ -1,13 +1,25 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+	createRootRoute,
+	HeadContent,
+	redirect,
+	Scripts,
+} from "@tanstack/react-router";
 import { useState } from "react";
 
 import { ProgressBar } from "#/components/feedback/ProgressBar";
 import { Toaster } from "#/components/feedback/Toaster";
+import { LegacyAnchor } from "#/components/layout/LegacyAnchor";
+import { modernHref } from "#/lib/legacy-routes";
 import { createQueryClient } from "#/lib/query-client";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
+	// Endereços antigos (ADR 0030): no servidor, um 301 de verdade.
+	beforeLoad: ({ location }) => {
+		const target = modernHref(location.href);
+		if (target) throw redirect({ href: target, statusCode: 301 });
+	},
 	head: () => ({
 		meta: [
 			{ charSet: "utf-8" },
@@ -40,6 +52,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			<body>
 				<QueryClientProvider client={queryClient}>
 					<ProgressBar />
+					<LegacyAnchor />
 					{children}
 					<Toaster />
 				</QueryClientProvider>

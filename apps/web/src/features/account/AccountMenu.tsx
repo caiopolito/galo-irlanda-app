@@ -34,7 +34,7 @@ export function AccountMenu({ placement = "down" }: AccountMenuProps) {
 		mutationFn: () => unwrap(api.POST("/api/auth/logout")),
 		onSuccess: async () => {
 			// Sai de tela privada antes de limpar, para ela não mandar para o /entrar.
-			if (/^\/(socio|admin|conta)(\/|$)/.test(pathname))
+			if (/^\/(member|admin|account)(\/|$)/.test(pathname))
 				await navigate({ to: "/" });
 			forgetSession(queryClient);
 			setOpen(false);
@@ -70,8 +70,8 @@ export function AccountMenu({ placement = "down" }: AccountMenuProps) {
 	if (!user)
 		return (
 			<Link
-				to="/entrar"
-				search={{ voltar: returnFrom(pathname, href) }}
+				to="/sign-in"
+				search={{ returnTo: returnFrom(pathname, href) }}
 				className={styles.signIn}
 			>
 				<svg

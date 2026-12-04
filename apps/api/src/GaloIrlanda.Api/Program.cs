@@ -77,6 +77,8 @@ if (args is [SeedLayoutContent.Command, ..])
 app.UseExceptionHandler();
 app.UseLocalMedia();
 app.UseStatusCodePages();
+app.UseLegacyApiPaths();
+app.UseRouting();
 app.UseCors(CorsSetup.PolicyName);
 app.UseRateLimiter();
 app.UseAuthentication();

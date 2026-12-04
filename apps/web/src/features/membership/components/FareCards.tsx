@@ -92,7 +92,7 @@ export function FareCards({
 					>
 						<input
 							type="radio"
-							name="tarifa"
+							name="plan"
 							value={plan.plan}
 							checked={checked}
 							onChange={() => onSelect(plan.plan)}

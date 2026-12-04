@@ -26,10 +26,10 @@ public static class EndpointGroupsExtensions
 
         var auth = api.MapGroup("/auth").WithTags("Auth");
 
-        var member = api.MapGroup("/socio").RequireAuthorization(Policies.Socio).WithTags("Sócio");
+        var member = api.MapGroup("/member").RequireAuthorization(Policies.Socio).WithTags("Sócio");
 
         // Qualquer pessoa logada, sócia ou não (ADR 0026).
-        var account = api.MapGroup("/conta").RequireAuthorization().WithTags("Conta");
+        var account = api.MapGroup("/account").RequireAuthorization().WithTags("Conta");
 
         var @internal = app.MapGroup("/internal")
             .AddEndpointFilter<InternalSecretFilter>()

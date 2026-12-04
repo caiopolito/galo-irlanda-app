@@ -11,7 +11,7 @@ public sealed class NewsletterLinks(IDataProtectionProvider dataProtection, ICon
     public string Token(string email) => _protector.Protect(email);
 
     public string UnsubscribeUrl(string email) =>
-        $"{configuration["Site:PublicUrl"]}/descadastrar?token={Uri.EscapeDataString(Token(email))}";
+        $"{configuration["Site:PublicUrl"]}/unsubscribe?token={Uri.EscapeDataString(Token(email))}";
 
     public string? ReadEmail(string token)
     {

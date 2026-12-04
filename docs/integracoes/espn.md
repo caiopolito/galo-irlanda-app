@@ -13,7 +13,7 @@ Os jogos do Atlético entram sozinhos a partir da API pública da [ESPN](https:/
 
    A API (`EspnSchedule`) junta as respostas por id, grava em `fixtures` e responde `{ fetched, created, updated, eventsUpdated, failedCompetitions }`. O workflow imprime a resposta e **fica vermelho** se `failedCompetitions` vier preenchido. O job inteiro leva uns 20 s.
 3. Eventos vinculados a um jogo (`events.fixture_id`) recebem horário, adversário e campeonato. Jogo adiado ou cancelado muda o status do evento; "em votação" e "confirmado" ficam como a torcida decidiu.
-4. No `/admin/eventos/novo`, o seletor **Jogo do calendário** lista os jogos que ainda não têm evento. O título nasce `Atlético x Adversário` (Atlético sempre primeiro) e pode ser editado depois. Nos eventos já existentes, o cartão **Calendário de jogos** vincula ou desvincula.
+4. No `/admin/events/novo`, o seletor **Jogo do calendário** lista os jogos que ainda não têm evento. O título nasce `Atlético x Adversário` (Atlético sempre primeiro) e pode ser editado depois. Nos eventos já existentes, o cartão **Calendário de jogos** vincula ou desvincula.
 
 ## Competições
 Definidas em `Features/Fixtures/FixtureCompetitions.cs`:

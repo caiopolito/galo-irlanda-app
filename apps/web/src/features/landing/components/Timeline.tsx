@@ -10,11 +10,11 @@ export function Timeline({
 
 	return (
 		<section
-			id="escalas"
+			id="timeline"
 			className={styles.section}
-			aria-labelledby="escalas-title"
+			aria-labelledby="timeline-title"
 		>
-			<h2 id="escalas-title" className={styles.title}>
+			<h2 id="timeline-title" className={styles.title}>
 				Escalas de uma história que começou em 1908.
 			</h2>
 			<ol className={styles.list}>

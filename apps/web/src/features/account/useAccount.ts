@@ -6,5 +6,5 @@ export const accountKey = ["account"] as const;
 export const useAccount = () =>
 	useQuery({
 		queryKey: accountKey,
-		queryFn: () => unwrap(api.GET("/api/conta")),
+		queryFn: () => unwrap(api.GET("/api/account")),
 	});

@@ -112,8 +112,8 @@ public static class StartCheckout
         var url = await stripe.CreateCheckoutUrlAsync(new CheckoutRequest(
             email,
             priceIds,
-            SuccessUrl: $"{site}/seja-socio/obrigado",
-            CancelUrl: $"{site}/seja-socio/dados?tarifa={planText}&cancelado=1",
+            SuccessUrl: $"{site}/join/thanks",
+            CancelUrl: $"{site}/join/details?plan={planText}&canceled=1",
             Metadata: new Dictionary<string, string>
             {
                 [MembershipMetadata.FullName] = fullName,

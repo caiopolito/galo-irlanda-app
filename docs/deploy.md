@@ -78,9 +78,9 @@ Faça o merge da branch de trabalho na `main` (PR). O workflow **Deploy** roda o
 
 ### 9. Conferência
 - https://galoirlanda.com abre a landing (vazia até cadastrar conteúdo no admin).
-- https://galoirlanda.com/entrar com o `ADMIN_BOOTSTRAP_EMAIL`: o link chega por e-mail (Resend) e o `/admin` abre.
-- `/admin/configuracoes`: conteúdo e entrega do kit; cidades, eventos e fotos (upload vai para o R2 e aparece em `fotos.galoirlanda.com`).
-- `/seja-socio` com um cartão real (dá para reembolsar no Stripe depois): o webhook cria o sócio e a carteirinha aparece em `/socio`.
+- https://galoirlanda.com/sign-in com o `ADMIN_BOOTSTRAP_EMAIL`: o link chega por e-mail (Resend) e o `/admin` abre.
+- `/admin/settings`: conteúdo e entrega do kit; cidades, eventos e fotos (upload vai para o R2 e aparece em `fotos.galoirlanda.com`).
+- `/join` com um cartão real (dá para reembolsar no Stripe depois): o webhook cria o sócio e a carteirinha aparece em `/member`.
 - GitHub → Actions → **Cron** → *Run workflow*: termina verde.
 
 ## Dia a dia

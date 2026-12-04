@@ -19,12 +19,12 @@ export function DepartureBoard({ events }: { events: BoardEvent[] }) {
 
 	return (
 		<section
-			id="partidas"
+			id="matches"
 			className={styles.section}
-			aria-labelledby="partidas-title"
+			aria-labelledby="matches-title"
 		>
 			<SectionHeader
-				id="partidas-title"
+				id="matches-title"
 				title="Painel de partidas"
 				subtitle="Onde a Massa se encontra nas próximas semanas."
 				aside={<WorldClocks />}

@@ -10,44 +10,48 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as ContaRouteImport } from './routes/conta'
-import { Route as DescadastrarRouteImport } from './routes/descadastrar'
-import { Route as EntrarRouteImport } from './routes/entrar'
-import { Route as GrupoRouteImport } from './routes/grupo'
-import { Route as PrivacidadeRouteImport } from './routes/privacidade'
-import { Route as SocioRouteImport } from './routes/socio'
+import { Route as GroupRouteImport } from './routes/group'
+import { Route as MemberRouteImport } from './routes/member'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as AdminBeneficiosRouteImport } from './routes/admin/beneficios'
-import { Route as AdminCidadesRouteImport } from './routes/admin/cidades'
-import { Route as AdminConfiguracoesRouteImport } from './routes/admin/configuracoes'
-import { Route as AdminDocumentosRouteImport } from './routes/admin/documentos'
-import { Route as AdminFotosRouteImport } from './routes/admin/fotos'
-import { Route as AdminHistoricoRouteImport } from './routes/admin/historico'
+import { Route as AdminBenefitsRouteImport } from './routes/admin/benefits'
+import { Route as AdminCitiesRouteImport } from './routes/admin/cities'
+import { Route as AdminDocumentsRouteImport } from './routes/admin/documents'
+import { Route as AdminHistoryRouteImport } from './routes/admin/history'
 import { Route as AdminKitsRouteImport } from './routes/admin/kits'
-import { Route as AdminLocaisRouteImport } from './routes/admin/locais'
-import { Route as AdminMarcosRouteImport } from './routes/admin/marcos'
-import { Route as AdminSociosRouteImport } from './routes/admin/socios'
-import { Route as AdminUsuariosRouteImport } from './routes/admin/usuarios'
-import { Route as AdminVotacoesRouteImport } from './routes/admin/votacoes'
-import { Route as CarteirinhaTokenRouteImport } from './routes/carteirinha/$token'
-import { Route as CriarContaIndexRouteImport } from './routes/criar-conta/index'
-import { Route as CriarContaConfirmarRouteImport } from './routes/criar-conta/confirmar'
-import { Route as SejaSocioIndexRouteImport } from './routes/seja-socio/index'
-import { Route as SejaSocioDadosRouteImport } from './routes/seja-socio/dados'
-import { Route as SejaSocioObrigadoRouteImport } from './routes/seja-socio/obrigado'
-import { Route as SocioIndexRouteImport } from './routes/socio/index'
-import { Route as SocioPerfilRouteImport } from './routes/socio/perfil'
-import { Route as AdminEventosIndexRouteImport } from './routes/admin/eventos/index'
-import { Route as AdminEventosIdRouteImport } from './routes/admin/eventos/$id'
-import { Route as AdminEventosNovoRouteImport } from './routes/admin/eventos/novo'
-import { Route as AdminNoticiasIndexRouteImport } from './routes/admin/noticias/index'
-import { Route as AdminNoticiasIdRouteImport } from './routes/admin/noticias/$id'
-import { Route as AdminNoticiasNovoRouteImport } from './routes/admin/noticias/novo'
+import { Route as AdminMembersRouteImport } from './routes/admin/members'
+import { Route as AdminMilestonesRouteImport } from './routes/admin/milestones'
+import { Route as AdminPhotosRouteImport } from './routes/admin/photos'
+import { Route as AdminPollsRouteImport } from './routes/admin/polls'
+import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
+import { Route as AdminUsersRouteImport } from './routes/admin/users'
+import { Route as AdminVenuesRouteImport } from './routes/admin/venues'
+import { Route as CardTokenRouteImport } from './routes/card/$token'
+import { Route as JoinIndexRouteImport } from './routes/join/index'
+import { Route as JoinDetailsRouteImport } from './routes/join/details'
+import { Route as JoinThanksRouteImport } from './routes/join/thanks'
+import { Route as MemberIndexRouteImport } from './routes/member/index'
+import { Route as SignUpIndexRouteImport } from './routes/sign-up/index'
+import { Route as SignUpConfirmRouteImport } from './routes/sign-up/confirm'
+import { Route as AdminEventsIndexRouteImport } from './routes/admin/events/index'
+import { Route as AdminEventsIdRouteImport } from './routes/admin/events/$id'
+import { Route as AdminEventsNewRouteImport } from './routes/admin/events/new'
+import { Route as AdminPostsIndexRouteImport } from './routes/admin/posts/index'
+import { Route as AdminPostsIdRouteImport } from './routes/admin/posts/$id'
+import { Route as AdminPostsNewRouteImport } from './routes/admin/posts/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -55,34 +59,29 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ContaRoute = ContaRouteImport.update({
-  id: '/conta',
-  path: '/conta',
+const GroupRoute = GroupRouteImport.update({
+  id: '/group',
+  path: '/group',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DescadastrarRoute = DescadastrarRouteImport.update({
-  id: '/descadastrar',
-  path: '/descadastrar',
+const MemberRoute = MemberRouteImport.update({
+  id: '/member',
+  path: '/member',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EntrarRoute = EntrarRouteImport.update({
-  id: '/entrar',
-  path: '/entrar',
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GrupoRoute = GrupoRouteImport.update({
-  id: '/grupo',
-  path: '/grupo',
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PrivacidadeRoute = PrivacidadeRouteImport.update({
-  id: '/privacidade',
-  path: '/privacidade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SocioRoute = SocioRouteImport.update({
-  id: '/socio',
-  path: '/socio',
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -90,34 +89,24 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminBeneficiosRoute = AdminBeneficiosRouteImport.update({
-  id: '/beneficios',
-  path: '/beneficios',
+const AdminBenefitsRoute = AdminBenefitsRouteImport.update({
+  id: '/benefits',
+  path: '/benefits',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminCidadesRoute = AdminCidadesRouteImport.update({
-  id: '/cidades',
-  path: '/cidades',
+const AdminCitiesRoute = AdminCitiesRouteImport.update({
+  id: '/cities',
+  path: '/cities',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
-  id: '/configuracoes',
-  path: '/configuracoes',
+const AdminDocumentsRoute = AdminDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminDocumentosRoute = AdminDocumentosRouteImport.update({
-  id: '/documentos',
-  path: '/documentos',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminFotosRoute = AdminFotosRouteImport.update({
-  id: '/fotos',
-  path: '/fotos',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminHistoricoRoute = AdminHistoricoRouteImport.update({
-  id: '/historico',
-  path: '/historico',
+const AdminHistoryRoute = AdminHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminKitsRoute = AdminKitsRouteImport.update({
@@ -125,339 +114,338 @@ const AdminKitsRoute = AdminKitsRouteImport.update({
   path: '/kits',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminLocaisRoute = AdminLocaisRouteImport.update({
-  id: '/locais',
-  path: '/locais',
+const AdminMembersRoute = AdminMembersRouteImport.update({
+  id: '/members',
+  path: '/members',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminMarcosRoute = AdminMarcosRouteImport.update({
-  id: '/marcos',
-  path: '/marcos',
+const AdminMilestonesRoute = AdminMilestonesRouteImport.update({
+  id: '/milestones',
+  path: '/milestones',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminSociosRoute = AdminSociosRouteImport.update({
-  id: '/socios',
-  path: '/socios',
+const AdminPhotosRoute = AdminPhotosRouteImport.update({
+  id: '/photos',
+  path: '/photos',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
-  id: '/usuarios',
-  path: '/usuarios',
+const AdminPollsRoute = AdminPollsRouteImport.update({
+  id: '/polls',
+  path: '/polls',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminVotacoesRoute = AdminVotacoesRouteImport.update({
-  id: '/votacoes',
-  path: '/votacoes',
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
-const CarteirinhaTokenRoute = CarteirinhaTokenRouteImport.update({
-  id: '/carteirinha/$token',
-  path: '/carteirinha/$token',
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminVenuesRoute = AdminVenuesRouteImport.update({
+  id: '/venues',
+  path: '/venues',
+  getParentRoute: () => AdminRoute,
+} as any)
+const CardTokenRoute = CardTokenRouteImport.update({
+  id: '/card/$token',
+  path: '/card/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CriarContaIndexRoute = CriarContaIndexRouteImport.update({
-  id: '/criar-conta/',
-  path: '/criar-conta/',
+const JoinIndexRoute = JoinIndexRouteImport.update({
+  id: '/join/',
+  path: '/join/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CriarContaConfirmarRoute = CriarContaConfirmarRouteImport.update({
-  id: '/criar-conta/confirmar',
-  path: '/criar-conta/confirmar',
+const JoinDetailsRoute = JoinDetailsRouteImport.update({
+  id: '/join/details',
+  path: '/join/details',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SejaSocioIndexRoute = SejaSocioIndexRouteImport.update({
-  id: '/seja-socio/',
-  path: '/seja-socio/',
+const JoinThanksRoute = JoinThanksRouteImport.update({
+  id: '/join/thanks',
+  path: '/join/thanks',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SejaSocioDadosRoute = SejaSocioDadosRouteImport.update({
-  id: '/seja-socio/dados',
-  path: '/seja-socio/dados',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SejaSocioObrigadoRoute = SejaSocioObrigadoRouteImport.update({
-  id: '/seja-socio/obrigado',
-  path: '/seja-socio/obrigado',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SocioIndexRoute = SocioIndexRouteImport.update({
+const MemberIndexRoute = MemberIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => SocioRoute,
+  getParentRoute: () => MemberRoute,
 } as any)
-const SocioPerfilRoute = SocioPerfilRouteImport.update({
-  id: '/perfil',
-  path: '/perfil',
-  getParentRoute: () => SocioRoute,
+const SignUpIndexRoute = SignUpIndexRouteImport.update({
+  id: '/sign-up/',
+  path: '/sign-up/',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AdminEventosIndexRoute = AdminEventosIndexRouteImport.update({
-  id: '/eventos/',
-  path: '/eventos/',
+const SignUpConfirmRoute = SignUpConfirmRouteImport.update({
+  id: '/sign-up/confirm',
+  path: '/sign-up/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminEventsIndexRoute = AdminEventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminEventosIdRoute = AdminEventosIdRouteImport.update({
-  id: '/eventos/$id',
-  path: '/eventos/$id',
+const AdminEventsIdRoute = AdminEventsIdRouteImport.update({
+  id: '/events/$id',
+  path: '/events/$id',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminEventosNovoRoute = AdminEventosNovoRouteImport.update({
-  id: '/eventos/novo',
-  path: '/eventos/novo',
+const AdminEventsNewRoute = AdminEventsNewRouteImport.update({
+  id: '/events/new',
+  path: '/events/new',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminNoticiasIndexRoute = AdminNoticiasIndexRouteImport.update({
-  id: '/noticias/',
-  path: '/noticias/',
+const AdminPostsIndexRoute = AdminPostsIndexRouteImport.update({
+  id: '/posts/',
+  path: '/posts/',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminNoticiasIdRoute = AdminNoticiasIdRouteImport.update({
-  id: '/noticias/$id',
-  path: '/noticias/$id',
+const AdminPostsIdRoute = AdminPostsIdRouteImport.update({
+  id: '/posts/$id',
+  path: '/posts/$id',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminNoticiasNovoRoute = AdminNoticiasNovoRouteImport.update({
-  id: '/noticias/novo',
-  path: '/noticias/novo',
+const AdminPostsNewRoute = AdminPostsNewRouteImport.update({
+  id: '/posts/new',
+  path: '/posts/new',
   getParentRoute: () => AdminRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
-  '/conta': typeof ContaRoute
-  '/descadastrar': typeof DescadastrarRoute
-  '/entrar': typeof EntrarRoute
-  '/grupo': typeof GrupoRoute
-  '/privacidade': typeof PrivacidadeRoute
-  '/socio': typeof SocioRouteWithChildren
-  '/admin/beneficios': typeof AdminBeneficiosRoute
-  '/admin/cidades': typeof AdminCidadesRoute
-  '/admin/configuracoes': typeof AdminConfiguracoesRoute
-  '/admin/documentos': typeof AdminDocumentosRoute
-  '/admin/fotos': typeof AdminFotosRoute
-  '/admin/historico': typeof AdminHistoricoRoute
+  '/group': typeof GroupRoute
+  '/member': typeof MemberRouteWithChildren
+  '/privacy': typeof PrivacyRoute
+  '/sign-in': typeof SignInRoute
+  '/unsubscribe': typeof UnsubscribeRoute
+  '/admin/benefits': typeof AdminBenefitsRoute
+  '/admin/cities': typeof AdminCitiesRoute
+  '/admin/documents': typeof AdminDocumentsRoute
+  '/admin/history': typeof AdminHistoryRoute
   '/admin/kits': typeof AdminKitsRoute
-  '/admin/locais': typeof AdminLocaisRoute
-  '/admin/marcos': typeof AdminMarcosRoute
-  '/admin/socios': typeof AdminSociosRoute
-  '/admin/usuarios': typeof AdminUsuariosRoute
-  '/admin/votacoes': typeof AdminVotacoesRoute
-  '/carteirinha/$token': typeof CarteirinhaTokenRoute
-  '/criar-conta/confirmar': typeof CriarContaConfirmarRoute
-  '/seja-socio/dados': typeof SejaSocioDadosRoute
-  '/seja-socio/obrigado': typeof SejaSocioObrigadoRoute
-  '/socio/perfil': typeof SocioPerfilRoute
+  '/admin/members': typeof AdminMembersRoute
+  '/admin/milestones': typeof AdminMilestonesRoute
+  '/admin/photos': typeof AdminPhotosRoute
+  '/admin/polls': typeof AdminPollsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/admin/venues': typeof AdminVenuesRoute
+  '/card/$token': typeof CardTokenRoute
+  '/join/details': typeof JoinDetailsRoute
+  '/join/thanks': typeof JoinThanksRoute
+  '/sign-up/confirm': typeof SignUpConfirmRoute
   '/admin/': typeof AdminIndexRoute
-  '/criar-conta/': typeof CriarContaIndexRoute
-  '/seja-socio/': typeof SejaSocioIndexRoute
-  '/socio/': typeof SocioIndexRoute
-  '/admin/eventos/$id': typeof AdminEventosIdRoute
-  '/admin/eventos/novo': typeof AdminEventosNovoRoute
-  '/admin/noticias/$id': typeof AdminNoticiasIdRoute
-  '/admin/noticias/novo': typeof AdminNoticiasNovoRoute
-  '/admin/eventos/': typeof AdminEventosIndexRoute
-  '/admin/noticias/': typeof AdminNoticiasIndexRoute
+  '/join/': typeof JoinIndexRoute
+  '/member/': typeof MemberIndexRoute
+  '/sign-up/': typeof SignUpIndexRoute
+  '/admin/events/$id': typeof AdminEventsIdRoute
+  '/admin/events/new': typeof AdminEventsNewRoute
+  '/admin/posts/$id': typeof AdminPostsIdRoute
+  '/admin/posts/new': typeof AdminPostsNewRoute
+  '/admin/events/': typeof AdminEventsIndexRoute
+  '/admin/posts/': typeof AdminPostsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/conta': typeof ContaRoute
-  '/descadastrar': typeof DescadastrarRoute
-  '/entrar': typeof EntrarRoute
-  '/grupo': typeof GrupoRoute
-  '/privacidade': typeof PrivacidadeRoute
-  '/admin/beneficios': typeof AdminBeneficiosRoute
-  '/admin/cidades': typeof AdminCidadesRoute
-  '/admin/configuracoes': typeof AdminConfiguracoesRoute
-  '/admin/documentos': typeof AdminDocumentosRoute
-  '/admin/fotos': typeof AdminFotosRoute
-  '/admin/historico': typeof AdminHistoricoRoute
+  '/account': typeof AccountRoute
+  '/group': typeof GroupRoute
+  '/privacy': typeof PrivacyRoute
+  '/sign-in': typeof SignInRoute
+  '/unsubscribe': typeof UnsubscribeRoute
+  '/admin/benefits': typeof AdminBenefitsRoute
+  '/admin/cities': typeof AdminCitiesRoute
+  '/admin/documents': typeof AdminDocumentsRoute
+  '/admin/history': typeof AdminHistoryRoute
   '/admin/kits': typeof AdminKitsRoute
-  '/admin/locais': typeof AdminLocaisRoute
-  '/admin/marcos': typeof AdminMarcosRoute
-  '/admin/socios': typeof AdminSociosRoute
-  '/admin/usuarios': typeof AdminUsuariosRoute
-  '/admin/votacoes': typeof AdminVotacoesRoute
-  '/carteirinha/$token': typeof CarteirinhaTokenRoute
-  '/criar-conta/confirmar': typeof CriarContaConfirmarRoute
-  '/seja-socio/dados': typeof SejaSocioDadosRoute
-  '/seja-socio/obrigado': typeof SejaSocioObrigadoRoute
-  '/socio/perfil': typeof SocioPerfilRoute
+  '/admin/members': typeof AdminMembersRoute
+  '/admin/milestones': typeof AdminMilestonesRoute
+  '/admin/photos': typeof AdminPhotosRoute
+  '/admin/polls': typeof AdminPollsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/admin/venues': typeof AdminVenuesRoute
+  '/card/$token': typeof CardTokenRoute
+  '/join/details': typeof JoinDetailsRoute
+  '/join/thanks': typeof JoinThanksRoute
+  '/sign-up/confirm': typeof SignUpConfirmRoute
   '/admin': typeof AdminIndexRoute
-  '/criar-conta': typeof CriarContaIndexRoute
-  '/seja-socio': typeof SejaSocioIndexRoute
-  '/socio': typeof SocioIndexRoute
-  '/admin/eventos/$id': typeof AdminEventosIdRoute
-  '/admin/eventos/novo': typeof AdminEventosNovoRoute
-  '/admin/noticias/$id': typeof AdminNoticiasIdRoute
-  '/admin/noticias/novo': typeof AdminNoticiasNovoRoute
-  '/admin/eventos': typeof AdminEventosIndexRoute
-  '/admin/noticias': typeof AdminNoticiasIndexRoute
+  '/join': typeof JoinIndexRoute
+  '/member': typeof MemberIndexRoute
+  '/sign-up': typeof SignUpIndexRoute
+  '/admin/events/$id': typeof AdminEventsIdRoute
+  '/admin/events/new': typeof AdminEventsNewRoute
+  '/admin/posts/$id': typeof AdminPostsIdRoute
+  '/admin/posts/new': typeof AdminPostsNewRoute
+  '/admin/events': typeof AdminEventsIndexRoute
+  '/admin/posts': typeof AdminPostsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
-  '/conta': typeof ContaRoute
-  '/descadastrar': typeof DescadastrarRoute
-  '/entrar': typeof EntrarRoute
-  '/grupo': typeof GrupoRoute
-  '/privacidade': typeof PrivacidadeRoute
-  '/socio': typeof SocioRouteWithChildren
-  '/admin/beneficios': typeof AdminBeneficiosRoute
-  '/admin/cidades': typeof AdminCidadesRoute
-  '/admin/configuracoes': typeof AdminConfiguracoesRoute
-  '/admin/documentos': typeof AdminDocumentosRoute
-  '/admin/fotos': typeof AdminFotosRoute
-  '/admin/historico': typeof AdminHistoricoRoute
+  '/group': typeof GroupRoute
+  '/member': typeof MemberRouteWithChildren
+  '/privacy': typeof PrivacyRoute
+  '/sign-in': typeof SignInRoute
+  '/unsubscribe': typeof UnsubscribeRoute
+  '/admin/benefits': typeof AdminBenefitsRoute
+  '/admin/cities': typeof AdminCitiesRoute
+  '/admin/documents': typeof AdminDocumentsRoute
+  '/admin/history': typeof AdminHistoryRoute
   '/admin/kits': typeof AdminKitsRoute
-  '/admin/locais': typeof AdminLocaisRoute
-  '/admin/marcos': typeof AdminMarcosRoute
-  '/admin/socios': typeof AdminSociosRoute
-  '/admin/usuarios': typeof AdminUsuariosRoute
-  '/admin/votacoes': typeof AdminVotacoesRoute
-  '/carteirinha/$token': typeof CarteirinhaTokenRoute
-  '/criar-conta/confirmar': typeof CriarContaConfirmarRoute
-  '/seja-socio/dados': typeof SejaSocioDadosRoute
-  '/seja-socio/obrigado': typeof SejaSocioObrigadoRoute
-  '/socio/perfil': typeof SocioPerfilRoute
+  '/admin/members': typeof AdminMembersRoute
+  '/admin/milestones': typeof AdminMilestonesRoute
+  '/admin/photos': typeof AdminPhotosRoute
+  '/admin/polls': typeof AdminPollsRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/admin/venues': typeof AdminVenuesRoute
+  '/card/$token': typeof CardTokenRoute
+  '/join/details': typeof JoinDetailsRoute
+  '/join/thanks': typeof JoinThanksRoute
+  '/sign-up/confirm': typeof SignUpConfirmRoute
   '/admin/': typeof AdminIndexRoute
-  '/criar-conta/': typeof CriarContaIndexRoute
-  '/seja-socio/': typeof SejaSocioIndexRoute
-  '/socio/': typeof SocioIndexRoute
-  '/admin/eventos/$id': typeof AdminEventosIdRoute
-  '/admin/eventos/novo': typeof AdminEventosNovoRoute
-  '/admin/noticias/$id': typeof AdminNoticiasIdRoute
-  '/admin/noticias/novo': typeof AdminNoticiasNovoRoute
-  '/admin/eventos/': typeof AdminEventosIndexRoute
-  '/admin/noticias/': typeof AdminNoticiasIndexRoute
+  '/join/': typeof JoinIndexRoute
+  '/member/': typeof MemberIndexRoute
+  '/sign-up/': typeof SignUpIndexRoute
+  '/admin/events/$id': typeof AdminEventsIdRoute
+  '/admin/events/new': typeof AdminEventsNewRoute
+  '/admin/posts/$id': typeof AdminPostsIdRoute
+  '/admin/posts/new': typeof AdminPostsNewRoute
+  '/admin/events/': typeof AdminEventsIndexRoute
+  '/admin/posts/': typeof AdminPostsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/admin'
-    | '/conta'
-    | '/descadastrar'
-    | '/entrar'
-    | '/grupo'
-    | '/privacidade'
-    | '/socio'
-    | '/admin/beneficios'
-    | '/admin/cidades'
-    | '/admin/configuracoes'
-    | '/admin/documentos'
-    | '/admin/fotos'
-    | '/admin/historico'
+    | '/group'
+    | '/member'
+    | '/privacy'
+    | '/sign-in'
+    | '/unsubscribe'
+    | '/admin/benefits'
+    | '/admin/cities'
+    | '/admin/documents'
+    | '/admin/history'
     | '/admin/kits'
-    | '/admin/locais'
-    | '/admin/marcos'
-    | '/admin/socios'
-    | '/admin/usuarios'
-    | '/admin/votacoes'
-    | '/carteirinha/$token'
-    | '/criar-conta/confirmar'
-    | '/seja-socio/dados'
-    | '/seja-socio/obrigado'
-    | '/socio/perfil'
+    | '/admin/members'
+    | '/admin/milestones'
+    | '/admin/photos'
+    | '/admin/polls'
+    | '/admin/settings'
+    | '/admin/users'
+    | '/admin/venues'
+    | '/card/$token'
+    | '/join/details'
+    | '/join/thanks'
+    | '/sign-up/confirm'
     | '/admin/'
-    | '/criar-conta/'
-    | '/seja-socio/'
-    | '/socio/'
-    | '/admin/eventos/$id'
-    | '/admin/eventos/novo'
-    | '/admin/noticias/$id'
-    | '/admin/noticias/novo'
-    | '/admin/eventos/'
-    | '/admin/noticias/'
+    | '/join/'
+    | '/member/'
+    | '/sign-up/'
+    | '/admin/events/$id'
+    | '/admin/events/new'
+    | '/admin/posts/$id'
+    | '/admin/posts/new'
+    | '/admin/events/'
+    | '/admin/posts/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/conta'
-    | '/descadastrar'
-    | '/entrar'
-    | '/grupo'
-    | '/privacidade'
-    | '/admin/beneficios'
-    | '/admin/cidades'
-    | '/admin/configuracoes'
-    | '/admin/documentos'
-    | '/admin/fotos'
-    | '/admin/historico'
+    | '/account'
+    | '/group'
+    | '/privacy'
+    | '/sign-in'
+    | '/unsubscribe'
+    | '/admin/benefits'
+    | '/admin/cities'
+    | '/admin/documents'
+    | '/admin/history'
     | '/admin/kits'
-    | '/admin/locais'
-    | '/admin/marcos'
-    | '/admin/socios'
-    | '/admin/usuarios'
-    | '/admin/votacoes'
-    | '/carteirinha/$token'
-    | '/criar-conta/confirmar'
-    | '/seja-socio/dados'
-    | '/seja-socio/obrigado'
-    | '/socio/perfil'
+    | '/admin/members'
+    | '/admin/milestones'
+    | '/admin/photos'
+    | '/admin/polls'
+    | '/admin/settings'
+    | '/admin/users'
+    | '/admin/venues'
+    | '/card/$token'
+    | '/join/details'
+    | '/join/thanks'
+    | '/sign-up/confirm'
     | '/admin'
-    | '/criar-conta'
-    | '/seja-socio'
-    | '/socio'
-    | '/admin/eventos/$id'
-    | '/admin/eventos/novo'
-    | '/admin/noticias/$id'
-    | '/admin/noticias/novo'
-    | '/admin/eventos'
-    | '/admin/noticias'
+    | '/join'
+    | '/member'
+    | '/sign-up'
+    | '/admin/events/$id'
+    | '/admin/events/new'
+    | '/admin/posts/$id'
+    | '/admin/posts/new'
+    | '/admin/events'
+    | '/admin/posts'
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/admin'
-    | '/conta'
-    | '/descadastrar'
-    | '/entrar'
-    | '/grupo'
-    | '/privacidade'
-    | '/socio'
-    | '/admin/beneficios'
-    | '/admin/cidades'
-    | '/admin/configuracoes'
-    | '/admin/documentos'
-    | '/admin/fotos'
-    | '/admin/historico'
+    | '/group'
+    | '/member'
+    | '/privacy'
+    | '/sign-in'
+    | '/unsubscribe'
+    | '/admin/benefits'
+    | '/admin/cities'
+    | '/admin/documents'
+    | '/admin/history'
     | '/admin/kits'
-    | '/admin/locais'
-    | '/admin/marcos'
-    | '/admin/socios'
-    | '/admin/usuarios'
-    | '/admin/votacoes'
-    | '/carteirinha/$token'
-    | '/criar-conta/confirmar'
-    | '/seja-socio/dados'
-    | '/seja-socio/obrigado'
-    | '/socio/perfil'
+    | '/admin/members'
+    | '/admin/milestones'
+    | '/admin/photos'
+    | '/admin/polls'
+    | '/admin/settings'
+    | '/admin/users'
+    | '/admin/venues'
+    | '/card/$token'
+    | '/join/details'
+    | '/join/thanks'
+    | '/sign-up/confirm'
     | '/admin/'
-    | '/criar-conta/'
-    | '/seja-socio/'
-    | '/socio/'
-    | '/admin/eventos/$id'
-    | '/admin/eventos/novo'
-    | '/admin/noticias/$id'
-    | '/admin/noticias/novo'
-    | '/admin/eventos/'
-    | '/admin/noticias/'
+    | '/join/'
+    | '/member/'
+    | '/sign-up/'
+    | '/admin/events/$id'
+    | '/admin/events/new'
+    | '/admin/posts/$id'
+    | '/admin/posts/new'
+    | '/admin/events/'
+    | '/admin/posts/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
-  ContaRoute: typeof ContaRoute
-  DescadastrarRoute: typeof DescadastrarRoute
-  EntrarRoute: typeof EntrarRoute
-  GrupoRoute: typeof GrupoRoute
-  PrivacidadeRoute: typeof PrivacidadeRoute
-  SocioRoute: typeof SocioRouteWithChildren
-  CarteirinhaTokenRoute: typeof CarteirinhaTokenRoute
-  CriarContaConfirmarRoute: typeof CriarContaConfirmarRoute
-  SejaSocioDadosRoute: typeof SejaSocioDadosRoute
-  SejaSocioObrigadoRoute: typeof SejaSocioObrigadoRoute
-  CriarContaIndexRoute: typeof CriarContaIndexRoute
-  SejaSocioIndexRoute: typeof SejaSocioIndexRoute
+  GroupRoute: typeof GroupRoute
+  MemberRoute: typeof MemberRouteWithChildren
+  PrivacyRoute: typeof PrivacyRoute
+  SignInRoute: typeof SignInRoute
+  UnsubscribeRoute: typeof UnsubscribeRoute
+  CardTokenRoute: typeof CardTokenRoute
+  JoinDetailsRoute: typeof JoinDetailsRoute
+  JoinThanksRoute: typeof JoinThanksRoute
+  SignUpConfirmRoute: typeof SignUpConfirmRoute
+  JoinIndexRoute: typeof JoinIndexRoute
+  SignUpIndexRoute: typeof SignUpIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -469,6 +457,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -476,46 +471,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/conta': {
-      id: '/conta'
-      path: '/conta'
-      fullPath: '/conta'
-      preLoaderRoute: typeof ContaRouteImport
+    '/group': {
+      id: '/group'
+      path: '/group'
+      fullPath: '/group'
+      preLoaderRoute: typeof GroupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/descadastrar': {
-      id: '/descadastrar'
-      path: '/descadastrar'
-      fullPath: '/descadastrar'
-      preLoaderRoute: typeof DescadastrarRouteImport
+    '/member': {
+      id: '/member'
+      path: '/member'
+      fullPath: '/member'
+      preLoaderRoute: typeof MemberRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/entrar': {
-      id: '/entrar'
-      path: '/entrar'
-      fullPath: '/entrar'
-      preLoaderRoute: typeof EntrarRouteImport
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/grupo': {
-      id: '/grupo'
-      path: '/grupo'
-      fullPath: '/grupo'
-      preLoaderRoute: typeof GrupoRouteImport
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/privacidade': {
-      id: '/privacidade'
-      path: '/privacidade'
-      fullPath: '/privacidade'
-      preLoaderRoute: typeof PrivacidadeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/socio': {
-      id: '/socio'
-      path: '/socio'
-      fullPath: '/socio'
-      preLoaderRoute: typeof SocioRouteImport
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -525,46 +513,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/beneficios': {
-      id: '/admin/beneficios'
-      path: '/beneficios'
-      fullPath: '/admin/beneficios'
-      preLoaderRoute: typeof AdminBeneficiosRouteImport
+    '/admin/benefits': {
+      id: '/admin/benefits'
+      path: '/benefits'
+      fullPath: '/admin/benefits'
+      preLoaderRoute: typeof AdminBenefitsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/cidades': {
-      id: '/admin/cidades'
-      path: '/cidades'
-      fullPath: '/admin/cidades'
-      preLoaderRoute: typeof AdminCidadesRouteImport
+    '/admin/cities': {
+      id: '/admin/cities'
+      path: '/cities'
+      fullPath: '/admin/cities'
+      preLoaderRoute: typeof AdminCitiesRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/configuracoes': {
-      id: '/admin/configuracoes'
-      path: '/configuracoes'
-      fullPath: '/admin/configuracoes'
-      preLoaderRoute: typeof AdminConfiguracoesRouteImport
+    '/admin/documents': {
+      id: '/admin/documents'
+      path: '/documents'
+      fullPath: '/admin/documents'
+      preLoaderRoute: typeof AdminDocumentsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/documentos': {
-      id: '/admin/documentos'
-      path: '/documentos'
-      fullPath: '/admin/documentos'
-      preLoaderRoute: typeof AdminDocumentosRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/fotos': {
-      id: '/admin/fotos'
-      path: '/fotos'
-      fullPath: '/admin/fotos'
-      preLoaderRoute: typeof AdminFotosRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/historico': {
-      id: '/admin/historico'
-      path: '/historico'
-      fullPath: '/admin/historico'
-      preLoaderRoute: typeof AdminHistoricoRouteImport
+    '/admin/history': {
+      id: '/admin/history'
+      path: '/history'
+      fullPath: '/admin/history'
+      preLoaderRoute: typeof AdminHistoryRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/kits': {
@@ -574,215 +548,221 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminKitsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/locais': {
-      id: '/admin/locais'
-      path: '/locais'
-      fullPath: '/admin/locais'
-      preLoaderRoute: typeof AdminLocaisRouteImport
+    '/admin/members': {
+      id: '/admin/members'
+      path: '/members'
+      fullPath: '/admin/members'
+      preLoaderRoute: typeof AdminMembersRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/marcos': {
-      id: '/admin/marcos'
-      path: '/marcos'
-      fullPath: '/admin/marcos'
-      preLoaderRoute: typeof AdminMarcosRouteImport
+    '/admin/milestones': {
+      id: '/admin/milestones'
+      path: '/milestones'
+      fullPath: '/admin/milestones'
+      preLoaderRoute: typeof AdminMilestonesRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/socios': {
-      id: '/admin/socios'
-      path: '/socios'
-      fullPath: '/admin/socios'
-      preLoaderRoute: typeof AdminSociosRouteImport
+    '/admin/photos': {
+      id: '/admin/photos'
+      path: '/photos'
+      fullPath: '/admin/photos'
+      preLoaderRoute: typeof AdminPhotosRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/usuarios': {
-      id: '/admin/usuarios'
-      path: '/usuarios'
-      fullPath: '/admin/usuarios'
-      preLoaderRoute: typeof AdminUsuariosRouteImport
+    '/admin/polls': {
+      id: '/admin/polls'
+      path: '/polls'
+      fullPath: '/admin/polls'
+      preLoaderRoute: typeof AdminPollsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/votacoes': {
-      id: '/admin/votacoes'
-      path: '/votacoes'
-      fullPath: '/admin/votacoes'
-      preLoaderRoute: typeof AdminVotacoesRouteImport
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/carteirinha/$token': {
-      id: '/carteirinha/$token'
-      path: '/carteirinha/$token'
-      fullPath: '/carteirinha/$token'
-      preLoaderRoute: typeof CarteirinhaTokenRouteImport
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/venues': {
+      id: '/admin/venues'
+      path: '/venues'
+      fullPath: '/admin/venues'
+      preLoaderRoute: typeof AdminVenuesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/card/$token': {
+      id: '/card/$token'
+      path: '/card/$token'
+      fullPath: '/card/$token'
+      preLoaderRoute: typeof CardTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/criar-conta/': {
-      id: '/criar-conta/'
-      path: '/criar-conta'
-      fullPath: '/criar-conta/'
-      preLoaderRoute: typeof CriarContaIndexRouteImport
+    '/join/': {
+      id: '/join/'
+      path: '/join'
+      fullPath: '/join/'
+      preLoaderRoute: typeof JoinIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/criar-conta/confirmar': {
-      id: '/criar-conta/confirmar'
-      path: '/criar-conta/confirmar'
-      fullPath: '/criar-conta/confirmar'
-      preLoaderRoute: typeof CriarContaConfirmarRouteImport
+    '/join/details': {
+      id: '/join/details'
+      path: '/join/details'
+      fullPath: '/join/details'
+      preLoaderRoute: typeof JoinDetailsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/seja-socio/': {
-      id: '/seja-socio/'
-      path: '/seja-socio'
-      fullPath: '/seja-socio/'
-      preLoaderRoute: typeof SejaSocioIndexRouteImport
+    '/join/thanks': {
+      id: '/join/thanks'
+      path: '/join/thanks'
+      fullPath: '/join/thanks'
+      preLoaderRoute: typeof JoinThanksRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/seja-socio/dados': {
-      id: '/seja-socio/dados'
-      path: '/seja-socio/dados'
-      fullPath: '/seja-socio/dados'
-      preLoaderRoute: typeof SejaSocioDadosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/seja-socio/obrigado': {
-      id: '/seja-socio/obrigado'
-      path: '/seja-socio/obrigado'
-      fullPath: '/seja-socio/obrigado'
-      preLoaderRoute: typeof SejaSocioObrigadoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/socio/': {
-      id: '/socio/'
+    '/member/': {
+      id: '/member/'
       path: '/'
-      fullPath: '/socio/'
-      preLoaderRoute: typeof SocioIndexRouteImport
-      parentRoute: typeof SocioRoute
+      fullPath: '/member/'
+      preLoaderRoute: typeof MemberIndexRouteImport
+      parentRoute: typeof MemberRoute
     }
-    '/socio/perfil': {
-      id: '/socio/perfil'
-      path: '/perfil'
-      fullPath: '/socio/perfil'
-      preLoaderRoute: typeof SocioPerfilRouteImport
-      parentRoute: typeof SocioRoute
+    '/sign-up/': {
+      id: '/sign-up/'
+      path: '/sign-up'
+      fullPath: '/sign-up/'
+      preLoaderRoute: typeof SignUpIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/admin/eventos/': {
-      id: '/admin/eventos/'
-      path: '/eventos'
-      fullPath: '/admin/eventos/'
-      preLoaderRoute: typeof AdminEventosIndexRouteImport
+    '/sign-up/confirm': {
+      id: '/sign-up/confirm'
+      path: '/sign-up/confirm'
+      fullPath: '/sign-up/confirm'
+      preLoaderRoute: typeof SignUpConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/events/': {
+      id: '/admin/events/'
+      path: '/events'
+      fullPath: '/admin/events/'
+      preLoaderRoute: typeof AdminEventsIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/eventos/$id': {
-      id: '/admin/eventos/$id'
-      path: '/eventos/$id'
-      fullPath: '/admin/eventos/$id'
-      preLoaderRoute: typeof AdminEventosIdRouteImport
+    '/admin/events/$id': {
+      id: '/admin/events/$id'
+      path: '/events/$id'
+      fullPath: '/admin/events/$id'
+      preLoaderRoute: typeof AdminEventsIdRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/eventos/novo': {
-      id: '/admin/eventos/novo'
-      path: '/eventos/novo'
-      fullPath: '/admin/eventos/novo'
-      preLoaderRoute: typeof AdminEventosNovoRouteImport
+    '/admin/events/new': {
+      id: '/admin/events/new'
+      path: '/events/new'
+      fullPath: '/admin/events/new'
+      preLoaderRoute: typeof AdminEventsNewRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/noticias/': {
-      id: '/admin/noticias/'
-      path: '/noticias'
-      fullPath: '/admin/noticias/'
-      preLoaderRoute: typeof AdminNoticiasIndexRouteImport
+    '/admin/posts/': {
+      id: '/admin/posts/'
+      path: '/posts'
+      fullPath: '/admin/posts/'
+      preLoaderRoute: typeof AdminPostsIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/noticias/$id': {
-      id: '/admin/noticias/$id'
-      path: '/noticias/$id'
-      fullPath: '/admin/noticias/$id'
-      preLoaderRoute: typeof AdminNoticiasIdRouteImport
+    '/admin/posts/$id': {
+      id: '/admin/posts/$id'
+      path: '/posts/$id'
+      fullPath: '/admin/posts/$id'
+      preLoaderRoute: typeof AdminPostsIdRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/noticias/novo': {
-      id: '/admin/noticias/novo'
-      path: '/noticias/novo'
-      fullPath: '/admin/noticias/novo'
-      preLoaderRoute: typeof AdminNoticiasNovoRouteImport
+    '/admin/posts/new': {
+      id: '/admin/posts/new'
+      path: '/posts/new'
+      fullPath: '/admin/posts/new'
+      preLoaderRoute: typeof AdminPostsNewRouteImport
       parentRoute: typeof AdminRoute
     }
   }
 }
 
 interface AdminRouteChildren {
-  AdminBeneficiosRoute: typeof AdminBeneficiosRoute
-  AdminCidadesRoute: typeof AdminCidadesRoute
-  AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
-  AdminDocumentosRoute: typeof AdminDocumentosRoute
-  AdminFotosRoute: typeof AdminFotosRoute
-  AdminHistoricoRoute: typeof AdminHistoricoRoute
+  AdminBenefitsRoute: typeof AdminBenefitsRoute
+  AdminCitiesRoute: typeof AdminCitiesRoute
+  AdminDocumentsRoute: typeof AdminDocumentsRoute
+  AdminHistoryRoute: typeof AdminHistoryRoute
   AdminKitsRoute: typeof AdminKitsRoute
-  AdminLocaisRoute: typeof AdminLocaisRoute
-  AdminMarcosRoute: typeof AdminMarcosRoute
-  AdminSociosRoute: typeof AdminSociosRoute
-  AdminUsuariosRoute: typeof AdminUsuariosRoute
-  AdminVotacoesRoute: typeof AdminVotacoesRoute
+  AdminMembersRoute: typeof AdminMembersRoute
+  AdminMilestonesRoute: typeof AdminMilestonesRoute
+  AdminPhotosRoute: typeof AdminPhotosRoute
+  AdminPollsRoute: typeof AdminPollsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminVenuesRoute: typeof AdminVenuesRoute
   AdminIndexRoute: typeof AdminIndexRoute
-  AdminEventosIdRoute: typeof AdminEventosIdRoute
-  AdminEventosNovoRoute: typeof AdminEventosNovoRoute
-  AdminNoticiasIdRoute: typeof AdminNoticiasIdRoute
-  AdminNoticiasNovoRoute: typeof AdminNoticiasNovoRoute
-  AdminEventosIndexRoute: typeof AdminEventosIndexRoute
-  AdminNoticiasIndexRoute: typeof AdminNoticiasIndexRoute
+  AdminEventsIdRoute: typeof AdminEventsIdRoute
+  AdminEventsNewRoute: typeof AdminEventsNewRoute
+  AdminPostsIdRoute: typeof AdminPostsIdRoute
+  AdminPostsNewRoute: typeof AdminPostsNewRoute
+  AdminEventsIndexRoute: typeof AdminEventsIndexRoute
+  AdminPostsIndexRoute: typeof AdminPostsIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
-  AdminBeneficiosRoute: AdminBeneficiosRoute,
-  AdminCidadesRoute: AdminCidadesRoute,
-  AdminConfiguracoesRoute: AdminConfiguracoesRoute,
-  AdminDocumentosRoute: AdminDocumentosRoute,
-  AdminFotosRoute: AdminFotosRoute,
-  AdminHistoricoRoute: AdminHistoricoRoute,
+  AdminBenefitsRoute: AdminBenefitsRoute,
+  AdminCitiesRoute: AdminCitiesRoute,
+  AdminDocumentsRoute: AdminDocumentsRoute,
+  AdminHistoryRoute: AdminHistoryRoute,
   AdminKitsRoute: AdminKitsRoute,
-  AdminLocaisRoute: AdminLocaisRoute,
-  AdminMarcosRoute: AdminMarcosRoute,
-  AdminSociosRoute: AdminSociosRoute,
-  AdminUsuariosRoute: AdminUsuariosRoute,
-  AdminVotacoesRoute: AdminVotacoesRoute,
+  AdminMembersRoute: AdminMembersRoute,
+  AdminMilestonesRoute: AdminMilestonesRoute,
+  AdminPhotosRoute: AdminPhotosRoute,
+  AdminPollsRoute: AdminPollsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminVenuesRoute: AdminVenuesRoute,
   AdminIndexRoute: AdminIndexRoute,
-  AdminEventosIdRoute: AdminEventosIdRoute,
-  AdminEventosNovoRoute: AdminEventosNovoRoute,
-  AdminNoticiasIdRoute: AdminNoticiasIdRoute,
-  AdminNoticiasNovoRoute: AdminNoticiasNovoRoute,
-  AdminEventosIndexRoute: AdminEventosIndexRoute,
-  AdminNoticiasIndexRoute: AdminNoticiasIndexRoute,
+  AdminEventsIdRoute: AdminEventsIdRoute,
+  AdminEventsNewRoute: AdminEventsNewRoute,
+  AdminPostsIdRoute: AdminPostsIdRoute,
+  AdminPostsNewRoute: AdminPostsNewRoute,
+  AdminEventsIndexRoute: AdminEventsIndexRoute,
+  AdminPostsIndexRoute: AdminPostsIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
-interface SocioRouteChildren {
-  SocioPerfilRoute: typeof SocioPerfilRoute
-  SocioIndexRoute: typeof SocioIndexRoute
+interface MemberRouteChildren {
+  MemberIndexRoute: typeof MemberIndexRoute
 }
 
-const SocioRouteChildren: SocioRouteChildren = {
-  SocioPerfilRoute: SocioPerfilRoute,
-  SocioIndexRoute: SocioIndexRoute,
+const MemberRouteChildren: MemberRouteChildren = {
+  MemberIndexRoute: MemberIndexRoute,
 }
 
-const SocioRouteWithChildren = SocioRoute._addFileChildren(SocioRouteChildren)
+const MemberRouteWithChildren =
+  MemberRoute._addFileChildren(MemberRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
-  ContaRoute: ContaRoute,
-  DescadastrarRoute: DescadastrarRoute,
-  EntrarRoute: EntrarRoute,
-  GrupoRoute: GrupoRoute,
-  PrivacidadeRoute: PrivacidadeRoute,
-  SocioRoute: SocioRouteWithChildren,
-  CarteirinhaTokenRoute: CarteirinhaTokenRoute,
-  CriarContaConfirmarRoute: CriarContaConfirmarRoute,
-  SejaSocioDadosRoute: SejaSocioDadosRoute,
-  SejaSocioObrigadoRoute: SejaSocioObrigadoRoute,
-  CriarContaIndexRoute: CriarContaIndexRoute,
-  SejaSocioIndexRoute: SejaSocioIndexRoute,
+  GroupRoute: GroupRoute,
+  MemberRoute: MemberRouteWithChildren,
+  PrivacyRoute: PrivacyRoute,
+  SignInRoute: SignInRoute,
+  UnsubscribeRoute: UnsubscribeRoute,
+  CardTokenRoute: CardTokenRoute,
+  JoinDetailsRoute: JoinDetailsRoute,
+  JoinThanksRoute: JoinThanksRoute,
+  SignUpConfirmRoute: SignUpConfirmRoute,
+  JoinIndexRoute: JoinIndexRoute,
+  SignUpIndexRoute: SignUpIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -11,13 +11,13 @@ export function PhotoWall({
 }) {
 	return (
 		<section
-			id="fotos"
+			id="photos"
 			className={styles.section}
-			aria-labelledby="fotos-title"
+			aria-labelledby="photos-title"
 		>
 			<div className={styles.inner}>
 				<SectionHeader
-					id="fotos-title"
+					id="photos-title"
 					title="Bagagem de mão"
 					subtitle="As fotos de cada madrugada. Mande as suas no grupo."
 					aside={<HandNote>foto tremida também vale</HandNote>}

@@ -68,10 +68,10 @@ export function Hero({ photo, nextMatch }: HeroProps) {
 			</div>
 
 			<div className={styles.actions}>
-				<Button href="#partidas" arrow className={styles.primary}>
+				<Button href="#matches" arrow className={styles.primary}>
 					Ver o próximo jogo
 				</Button>
-				<Button href="/seja-socio" variant="link">
+				<Button href="/join" variant="link">
 					Quero ser sócio
 				</Button>
 			</div>

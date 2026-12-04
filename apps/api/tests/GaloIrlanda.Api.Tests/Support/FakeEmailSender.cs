@@ -17,6 +17,6 @@ public sealed partial class FakeEmailSender : IEmailSender
     public string LastTokenFor(string to) =>
         TokenPattern().Match(Sent.Last(m => m.To == to).Text).Groups[1].Value;
 
-    [GeneratedRegex(@"/entrar\?token=([A-Za-z0-9_-]+)")]
+    [GeneratedRegex(@"/sign-in\?token=([A-Za-z0-9_-]+)")]
     private static partial Regex TokenPattern();
 }

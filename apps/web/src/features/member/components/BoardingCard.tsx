@@ -18,12 +18,12 @@ const isApple = () =>
 export function BoardingCard() {
 	const card = useQuery({
 		queryKey: memberKeys.card,
-		queryFn: () => unwrap(api.GET("/api/socio/card")),
+		queryFn: () => unwrap(api.GET("/api/member/card")),
 	});
 	// O link é um JWT assinado na hora: busca no clique e vai direto para o Google Wallet.
 	const [leaving, leaveTo] = useLeaving();
 	const googleWallet = useMutation({
-		mutationFn: () => unwrap(api.GET("/api/socio/card/google-wallet")),
+		mutationFn: () => unwrap(api.GET("/api/member/card/google-wallet")),
 		onSuccess: ({ url }) => leaveTo(url),
 		meta: { inlineError: true },
 	});
@@ -54,7 +54,7 @@ export function BoardingCard() {
 
 	return (
 		<div
-			id="carteirinha"
+			id="card"
 			style={{ display: "flex", flexDirection: "column", gap: 12 }}
 		>
 			<div className={styles.card}>
@@ -153,7 +153,7 @@ export function BoardingCard() {
 					</button>
 				)}
 				<a
-					href={`${apiBaseUrl}/api/socio/card.pdf`}
+					href={`${apiBaseUrl}/api/member/card.pdf`}
 					className={styles.btn}
 					onClick={() => showToast("info", "Gerando seu PDF, já já ele baixa.")}
 				>

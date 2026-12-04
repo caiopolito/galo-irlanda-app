@@ -26,10 +26,10 @@ public sealed class MemberWalletTests(ApiFactory api) : IAsyncLifetime
     public async Task Member_gets_a_signed_save_link_with_the_card_qr()
     {
         var (member, userId) = await api.CreateMemberClientAsync();
-        var card = await member.GetFromJsonAsync<GetMemberCard.Response>("/api/socio/card", Json.Options, Ct);
+        var card = await member.GetFromJsonAsync<GetMemberCard.Response>("/api/member/card", Json.Options, Ct);
         Assert.True(card!.GoogleWallet);
 
-        var link = await member.GetFromJsonAsync<GetGoogleWalletLink.Response>("/api/socio/card/google-wallet", Json.Options, Ct);
+        var link = await member.GetFromJsonAsync<GetGoogleWalletLink.Response>("/api/member/card/google-wallet", Json.Options, Ct);
 
         Assert.StartsWith(GoogleWalletSigner.SaveUrlPrefix, link!.Url);
         var claims = VerifiedClaims(link.Url[GoogleWalletSigner.SaveUrlPrefix.Length..]);
@@ -52,15 +52,15 @@ public sealed class MemberWalletTests(ApiFactory api) : IAsyncLifetime
         var anonymous = await api.CreateClientAsAsync(null);
         var editor = await api.CreateClientAsAsync(Roles.Editor);
 
-        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/socio/card/google-wallet", Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await editor.GetAsync("/api/socio/card/google-wallet", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/member/card/google-wallet", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await editor.GetAsync("/api/member/card/google-wallet", Ct)).StatusCode);
     }
 
     [Fact]
     public async Task Reissuing_the_card_puts_the_new_qr_in_the_wallet_pass()
     {
         var (member, userId) = await api.CreateMemberClientAsync();
-        var oldCard = await member.GetFromJsonAsync<GetMemberCard.Response>("/api/socio/card", Json.Options, Ct);
+        var oldCard = await member.GetFromJsonAsync<GetMemberCard.Response>("/api/member/card", Json.Options, Ct);
         var admin = await api.CreateClientAsAsync(Roles.Admin);
 
         var response = await admin.PostAsync($"/api/admin/members/{userId}/reissue-card", null, Ct);
@@ -112,7 +112,7 @@ public sealed class MemberWalletTests(ApiFactory api) : IAsyncLifetime
 
     private async Task<bool> IsValidCardAsync(string verificationUrl)
     {
-        var token = verificationUrl.Split("/carteirinha/")[1];
+        var token = verificationUrl.Split("/card/")[1];
         var check = await api.CreateClient().GetFromJsonAsync<VerifyMemberCard.Response>($"/api/public/card/{token}", Json.Options, Ct);
         return check!.Valid;
     }

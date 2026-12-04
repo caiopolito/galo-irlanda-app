@@ -97,7 +97,7 @@ public sealed class PlansTests(ApiFactory api) : IAsyncLifetime
         Assert.Equal(prices, checkout.PriceIds);
         Assert.Equal(metadata, checkout.Metadata["plan"]);
         Assert.Null(checkout.CustomerId);
-        Assert.Equal($"https://site.teste/seja-socio/dados?tarifa={metadata}&cancelado=1", checkout.CancelUrl);
+        Assert.Equal($"https://site.teste/join/details?plan={metadata}&canceled=1", checkout.CancelUrl);
     }
 
     [Fact]
@@ -274,7 +274,7 @@ public sealed class PlansTests(ApiFactory api) : IAsyncLifetime
         });
         api.Stripe.Billing = new BillingSummary("4242", [], RecurringAmountCents: 5400, Currency: "eur");
 
-        var billing = await member.GetFromJsonAsync<GetBilling.Response>("/api/socio/billing", Json.Options, Ct);
+        var billing = await member.GetFromJsonAsync<GetBilling.Response>("/api/member/billing", Json.Options, Ct);
 
         Assert.Equal(5400, billing!.FeeCents);
         Assert.Equal("EUR", billing.Currency);

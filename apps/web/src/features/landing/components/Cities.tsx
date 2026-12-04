@@ -6,13 +6,9 @@ import styles from "./Cities.module.css";
 
 export function Cities({ cities }: { cities: LandingContent["cities"] }) {
 	return (
-		<section
-			id="cidades"
-			className={styles.section}
-			aria-labelledby="cidades-title"
-		>
+		<section id="pubs" className={styles.section} aria-labelledby="pubs-title">
 			<SectionHeader
-				id="cidades-title"
+				id="pubs-title"
 				title="Três portões, uma Massa só."
 				subtitle="Mora longe de Dublin? Tem atleticano perto de você também."
 				className={styles.header}

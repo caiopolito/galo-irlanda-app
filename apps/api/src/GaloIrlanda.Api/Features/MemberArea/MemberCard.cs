@@ -31,7 +31,7 @@ public sealed class MemberCard(IDataProtectionProvider dataProtection, IConfigur
         }
     }
 
-    public string VerificationUrl(string token) => $"{configuration["Site:PublicUrl"]}/carteirinha/{token}";
+    public string VerificationUrl(string token) => $"{configuration["Site:PublicUrl"]}/card/{token}";
 
     public static string PlanName(BillingInterval? interval) => interval switch
     {
