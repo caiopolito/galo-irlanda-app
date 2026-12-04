@@ -122,7 +122,7 @@ O cabeçalho do site fica fixo no topo. Os links de seção apontam para `/#seca
 
 ### Sua conta e privacidade
 
-- `/conta` (qualquer pessoa logada; `/socio/perfil` redireciona para cá): situação de sócio, dados (como chamar, nome completo, telefone obrigatório, cidade opcional, novidades por e-mail; marcação em fotos para sócios), sessão e **excluir conta** (avisos, caixa desmarcada "manter meu nome e e-mail para novidades", e-mail digitado como confirmação).
+- `/conta` (qualquer pessoa logada; `/socio/perfil` redireciona para cá): situação de sócio, dados (como chamar, nome completo, telefone obrigatório com código do país numa lista (bandeira emoji e código) e número só com dígitos, cidade opcional, novidades por e-mail; marcação em fotos para sócios), sessão e **excluir conta** (avisos, caixa desmarcada "manter meu nome e e-mail para novidades", e-mail digitado como confirmação).
 - `/privacidade` (link no rodapé e na adesão): o que guardamos e os direitos; contato `privacy@galoirlanda.com`.
 - `/descadastrar?token=…`: sai das novidades sem login, com um botão.
 - Admin → Usuários: todas as contas, com telefone e quem aceita novidades; exporta a lista em CSV.
