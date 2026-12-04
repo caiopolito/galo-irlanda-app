@@ -7,12 +7,13 @@ Decisões: [ADR 0008](../adr/0008-pagamentos-stripe.md) (Stripe é a fonte da ve
 - `GET /api/public/membership/plans` lê os preços configurados no Stripe e devolve as tarifas à venda.
 - `POST /api/public/membership/checkout` recebe a tarifa e abre um Checkout em `mode=subscription` com o preço recorrente e, nas tarifas com kit, o preço de cobrança única (entra só na primeira fatura).
 - O webhook cria o sócio, guarda o intervalo da assinatura e, com o pagamento confirmado, o pedido do kit.
+- **Idioma** ([ADR 0031](../adr/0031-site-em-portugues-e-ingles.md)): Checkout e portal abrem no idioma da tela (`locale` `pt-BR` ou `en`), com os endereços de volta em `/en` quando em inglês; o idioma vai nos metadados (`locale`) e passa para a conta. A API não traduz o nome dos produtos: ele aparece como foi cadastrado no Stripe.
 
 Código: `Integrations/Stripe/StripeGateway.cs`, `Features/Membership/` (`PlanCatalog`, `ListMembershipPlans`, `StartCheckout`, `StripeWebhook`, `ProvisionMember`) e `Features/Kits/`.
 
 ## Produtos e preços
 
-Todos em **EUR**. O nome do produto aparece no Checkout e no recibo.
+Todos em **EUR**. O nome do produto aparece no Checkout e no recibo. Como o Stripe guarda um nome só por produto, os nomes são **bilíngues** (ex.: "Sócio Galo Irlanda · Membership", "Kit de boas-vindas · Welcome kit"), tanto no modo de teste quanto no ativo; a descrição, se houver, também.
 
 | Produto | Preço | Tipo | Configuração |
 |---|---|---|---|

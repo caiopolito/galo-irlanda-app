@@ -6,7 +6,7 @@ Código e comentários em **português**; textos de interface em português (tom
 Antes de mexer em algo grande, leia a fonte da verdade:
 - `docs/DESIGN.md` — identidade visual, estrutura das páginas e **regras do produto** (obrigatórias).
 - `docs/api/ARQUITETURA.md` — como a API é organizada e as regras do time.
-- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0031).
+- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0032).
 - `docs/layout/*.dc.html` — telas de referência (HTML do canvas de design; estilos inline podem ser portados).
 
 ## Estrutura
@@ -59,6 +59,7 @@ Login local: e-mail não é enviado em dev, o link mágico aparece no log da API
 
 ```
 Common/        Auth (Roles, Policies, CurrentUser), Http (grupos de rota, CSRF, /internal, erros, CORS),
+               Localization (Languages, Texts + .resx),
                Validation (ValidationFilter), Paging, Text (Slug), OpenApi
 Data/          AppDbContext, AuditingInterceptor, EnumText, DataSetup, Migrations/
 Domain/        entidades + IEntityTypeConfiguration no mesmo arquivo
@@ -76,7 +77,7 @@ public static class CreateThing            // verbo + substantivo; nada de "Thin
 {
     public sealed record Request(...);
     public sealed record Response(...);
-    public sealed class Validator : AbstractValidator<Request> { ... }   // mensagens em PT
+    public sealed class Validator : AbstractValidator<Request> { ... }   // mensagem própria: ver regra 4
 
     public static void Map(RouteGroupBuilder group) =>
         group.MapPost("/", Handle)
@@ -108,7 +109,7 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 1. **Leitura**: projeção (`Select`) direto para o DTO do próprio slice. Nunca devolver entidade nem reaproveitar DTO de outro slice.
 2. **Escrita**: carregar entidade → alterar → `SaveChangesAsync`. Datas, autor, `audit_log` e pedido de regeração do site são automáticos via `AuditingInterceptor`. `ExecuteUpdate`/`ExecuteDelete` só em manutenção (pulam o interceptor).
 3. **Concorrência otimista**: entidades editáveis têm `uint Version` (xmin, `IsRowVersion()`); o Request de update recebe `Version` e faz `db.Entry(e).Property(x => x.Version).OriginalValue = request.Version`. Conflito → 409 pelo `DbExceptionHandler`. Respostas de escrita devolvem a nova `Version`.
-4. **Erros**: regra de negócio → `TypedResults.ValidationProblem` com chave do campo em camelCase (o front lê `error.field("nome")`). Unicidade/versão → 409 global.
+4. **Erros**: regra de negócio → `TypedResults.ValidationProblem` com chave do campo em camelCase (o front lê `error.field("nome")`). Unicidade/versão → 409 global. Texto que a pessoa lê fora do admin sai de `Texts` (nos dois `.resx`; `.WithMessage(_ => Texts.X)`); e-mail ou passe escrito para alguém usa `Languages.Use(user.Locale)` (ADR 0031).
 5. **Tempo**: `DateTimeOffset` em UTC, sempre via `TimeProvider` injetado (nunca `DateTime.UtcNow`/`DateTimeOffset.UtcNow`). Converter entrada com `.ToUniversalTime()`.
 6. **Duplicar antes de abstrair**: 3ª repetição → extrair (pasta da feature se só ela usa; `Common/` se várias).
 7. **Interface só em fronteira de I/O** que teste troca (`IEmailSender`, `IDeployHook`, `IObjectStorage`, `IStripeGateway`, `IGoogleWalletApi`, `ITurnstileVerifier`).
@@ -169,7 +170,7 @@ styles/tokens.css   tokens de design (CSS custom properties)
 ### Convenções
 
 - **Endereços em inglês** (ADR 0030): caminhos, parâmetros, âncoras e nomes de arquivo de rota. Endereço antigo que sair do ar entra em `lib/legacy-routes.ts` (o `__root.tsx` redireciona com 301). Texto que a pessoa lê e comentários continuam em português.
-- **Dois idiomas** (ADR 0031): todo texto de tela é uma mensagem do Paraglide, em `apps/web/messages/pt-BR.json` **e** `en.json` (um teste quebra se faltar chave ou variável); no código, `m.chave()` de `#/paraglide/messages.js`. Constante de módulo guarda a função (`label: m.nav_pubs`) ou usa getter, nunca o texto já traduzido. `<Link>` já cuida do `/en`; `<a href>`, `history` e `location` passam por `localePath` (`lib/locale.ts`). Datas e dinheiro pelo `intlLocale()`. Já traduzidos: site público, cadastro, adesão e privacidade; área do sócio, conta e admin ainda não.
+- **Dois idiomas** (ADR 0031): todo texto de tela é uma mensagem do Paraglide, em `apps/web/messages/pt-BR.json` **e** `en.json` (um teste quebra se faltar chave ou variável); no código, `m.chave()` de `#/paraglide/messages.js`. Constante de módulo guarda a função (`label: m.nav_pubs`) ou usa getter, nunca o texto já traduzido. `<Link>` já cuida do `/en`; `<a href>`, `history` e `location` passam por `localePath` (`lib/locale.ts`). Datas e dinheiro pelo `intlLocale()`. Já traduzidos: site público, cadastro, adesão, privacidade, área do sócio, conta e o que sai da API para a pessoa; o admin ainda não.
 - Imports internos com o alias `#/` (ex.: `import { api, unwrap } from "#/lib/api"`).
 - **Biome**: indentação com tab, aspas duplas, imports organizados. Rodar `npm run check -w apps/web` (ou `npx biome check --write`).
 - TypeScript estrito (`noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax` → usar `import type`).
@@ -224,6 +225,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0029 | Telefone com código do país | `PhoneInput` no site e `PhoneRules` na API (libphonenumber); guardar em E.164 |
 | 0030 | Rotas e nomes em inglês | Web e API em inglês; endereços antigos redirecionam para sempre; `/api/socio` e `/api/conta` saem numa versão seguinte; o papel `socio` vira `member` por último |
 | 0031 | Português e inglês, com Paraglide | `pt-BR` sem prefixo, inglês em `/en`; mensagens nos dois JSON; `src/paraglide` é gerado (não versionar) e compilado por `npm run messages`; conteúdo do admin continua em português |
+| 0032 | Verificação em inglês; votações bilíngues | O QR aponta para `/en/card/{token}` e `/card/{token}` redireciona; os campos opcionais em inglês incluem as votações |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 

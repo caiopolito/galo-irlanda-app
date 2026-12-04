@@ -289,9 +289,10 @@ subscriptions(id, user_id FK, stripe_subscription_id UNIQUE, status (espelha o S
               current_period_end, cancel_at_period_end, last_event_created,
               billing_interval IN ('month','year') DEFAULT 'month')         -- ADR 0025
 users + full_name, phone, city_code FK NULL, newsletter_consented_at NULL  -- ADR 0026/0028
+      + locale NULL IN ('pt-BR','en')                                       -- ADR 0031; NULL = português
                 -- (members.city_code passa a aceitar NULL: conta excluída)
-signup_requests(id, email citext, full_name, phone, city_code NULL, newsletter, token_hash UNIQUE,
-                created_at, expires_at)                                  -- ADR 0026; cron apaga vencidos
+signup_requests(id, email citext, full_name, phone, city_code NULL, newsletter, locale NULL,
+                token_hash UNIQUE, created_at, expires_at)                                  -- ADR 0026; cron apaga vencidos
 newsletter_subscribers(id, email citext UNIQUE, name, consented_at)     -- ADR 0028
 kit_orders(id, user_id FK, stripe_checkout_session_id UNIQUE, purchased_at,
            delivered_at NULL, delivered_by FK NULL, created_by, updated_by,
