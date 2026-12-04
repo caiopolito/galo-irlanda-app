@@ -1,0 +1,20 @@
+.row {
+	display: flex;
+	gap: 8px;
+}
+
+.row .country {
+	flex: 0 0 124px;
+	text-overflow: ellipsis;
+}
+
+.row .number {
+	flex: 1;
+	min-width: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.problem {
+	color: var(--color-danger-text);
+	font-size: 13px;
+}

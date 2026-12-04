@@ -2,12 +2,14 @@ import type { Schemas } from "@galo/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { PhoneInput } from "#/components/ui/PhoneInput";
 import { meQueryKey } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import admin from "#/features/admin/ui/admin.module.css";
 import { Field, inputClass, selectClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { joinPhone, splitPhone } from "#/lib/phone";
 import { accountKey } from "./useAccount";
 
 export function ProfileForm({
@@ -24,7 +26,7 @@ export function ProfileForm({
 	const [values, setValues] = useState({
 		displayName: account.displayName,
 		fullName: account.fullName ?? "",
-		phone: account.phone ?? "+353 ",
+		phone: joinPhone(splitPhone(account.phone ?? "")),
 		cityCode: account.cityCode ?? "",
 		newsletter: account.newsletter,
 		photoTagOptIn: account.photoTagOptIn ?? false,
@@ -110,15 +112,14 @@ export function ProfileForm({
 			</Field>
 			<Field label="Telefone (WhatsApp)" error={error?.field("phone")}>
 				{(id, invalid) => (
-					<input
+					<PhoneInput
 						id={id}
-						type="tel"
 						required
-						maxLength={30}
-						autoComplete="tel"
-						className={inputClass(invalid)}
+						invalid={invalid}
+						inputClassName={inputClass(invalid)}
+						selectClassName={selectClass(false)}
 						value={values.phone}
-						onChange={(e) => set("phone", e.target.value)}
+						onChange={(phone) => set("phone", phone)}
 					/>
 				)}
 			</Field>

@@ -32,6 +32,7 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0026](0026-contas-sem-pagamento.md) | Contas sem pagamento: cadastro por link, perfil no usuário, Turnstile | Aceito |
 | [0027](0027-whatsapp-so-para-contas.md) | Grupo do WhatsApp só para quem tem conta | Aceito |
 | [0028](0028-newsletter-e-exclusao-de-conta.md) | Consentimento para novidades e exclusão de conta | Aceito |
+| [0029](0029-telefone-com-codigo-do-pais.md) | Telefone com código do país, conferido por país e guardado em E.164 | Aceito |
 
 ## Modelo
 

@@ -99,6 +99,18 @@ public sealed class PlansTests(ApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Checkout_checks_the_phone_when_one_is_given()
+    {
+        var client = await api.CreateClientAsAsync(role: null);
+        Task<HttpResponseMessage> Pay(string phone) => client.PostAsJsonAsync("/api/public/membership/checkout",
+            new StartCheckout.Request("Maria", "maria@teste.local", "DUB", phone, null), Json.Options, Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await Pay("12345")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Pay("+353 85 123 4567")).StatusCode);
+        Assert.Equal("+353851234567", Assert.Single(api.Stripe.Checkouts).Metadata["phone"]);
+    }
+
+    [Fact]
     public async Task Returning_member_keeps_the_same_stripe_customer()
     {
         await Send(StripeWebhooks.CheckoutCompleted("evt_1", "maria@teste.local", "Maria", "sub_1"));

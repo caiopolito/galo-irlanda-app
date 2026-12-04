@@ -6,7 +6,7 @@ Código, comentários, mensagens de erro e textos de interface em **português**
 Antes de mexer em algo grande, leia a fonte da verdade:
 - `docs/DESIGN.md` — identidade visual, estrutura das páginas e **regras do produto** (obrigatórias).
 - `docs/api/ARQUITETURA.md` — como a API é organizada e as regras do time.
-- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0028).
+- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0029).
 - `docs/layout/*.dc.html` — telas de referência (HTML do canvas de design; estilos inline podem ser portados).
 
 ## Estrutura
@@ -219,6 +219,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0026 | Contas sem pagamento (perfil e `/api/conta` feitos; cadastro aberto, Turnstile e checkout pendentes) | Conta = usuário sem papel; cadastro confirmado por link (`signup_requests`), Turnstile, perfil em `users`, endpoints em `/api/conta`; checkout sem login recusa e-mail já cadastrado |
 | 0027 | WhatsApp só para contas (ainda não implementado) | A API pública não envia o link; `GET /api/conta/whatsapp` |
 | 0028 | Novidades e exclusão de conta | Consentimento separado e desmarcado; exclusão anonimiza; `newsletter_subscribers`; `/privacidade` com `privacy@galoirlanda.com` |
+| 0029 | Telefone com código do país | `PhoneInput` no site e `PhoneRules` na API (libphonenumber); guardar em E.164 |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 
