@@ -81,7 +81,7 @@ Objetivo: tudo que **move arquivo** sai antes, de uma vez. Depois, quem trabalha
 ```
 PR 1  estrutura: packages/shared, packages/tokens, configs na raiz, CI          (ADR 0034)   ✅ feito
 PR 2  Apple Wallet: passe estático (.pkpass) + botão no site                    (ADR 0037)   ✅ feito
-PR 3  Apple Wallet: atualização automática (web service do PassKit + APNs)      (ADR 0037)
+PR 3  Apple Wallet: atualização automática (web service do PassKit + APNs)      (ADR 0037)   ✅ feito
 PR 4  API para o app (Bearer, app-config, código por e-mail, AASA)
       + esqueleto do apps/mobile                                                (ADRs 0033/0035)
 ...   fases do app
@@ -103,8 +103,8 @@ Ficou para depois: rótulos de enums e catálogos de texto (dependem do Paraglid
 
 O iPhone adiciona um `.pkpass` baixado do Safari, sem app. Ao lado do Google Wallet (`MemberWallet`, ADRs 0017/0019), com o mesmo QR (`/en/card/{token}`, ADR 0032).
 
-- **PR 2, passe estático** ✅ (`docs/integracoes/apple-wallet.md`). Passe no idioma da pessoa (como o Google), sem `.lproj`: `GET /api/member/card/apple-wallet` monta e assina o `.pkpass` (manifesto assinado com o certificado do Pass Type ID via `System.Security.Cryptography.Pkcs`, imagens, `pt.lproj`/`en.lproj`); botão "Adicionar à Apple Wallet" na carteirinha do site; sem configuração, o botão fica "em breve" e o endpoint responde 503, como o Google. Carteirinha reemitida = adicionar de novo.
-- **PR 3, atualização automática**: web service do PassKit (registrar/desregistrar aparelho, números de série alterados, passe mais recente, log), tabela `apple_wallet_registrations`, push pelo APNs com o certificado do passe, chamado junto do `MemberWallet.SyncAsync`. A conexão com o APNs fica atrás de uma interface (fronteira de I/O) que o push do app reaproveita depois.
+- **PR 2, passe estático** ✅ (`docs/integracoes/apple-wallet.md`). Passe no idioma da pessoa (como o Google), sem `.lproj`: `GET /api/member/card/apple-wallet` monta e assina o `.pkpass` (manifesto assinado com o certificado do Pass Type ID via `System.Security.Cryptography.Pkcs`, e imagens); botão "Adicionar à Apple Wallet" na carteirinha do site; sem configuração, o botão fica "em breve" e o endpoint responde 503, como o Google. Carteirinha reemitida = adicionar de novo.
+- **PR 3, atualização automática** ✅: web service do PassKit (registrar/desregistrar aparelho, números de série alterados, passe mais recente, log), tabela `apple_wallet_registrations`, push pelo APNs com o certificado do passe, chamado junto do `MemberWallet.SyncAsync`. A conexão com o APNs fica atrás de uma interface (fronteira de I/O) que o push do app reaproveita depois.
 - **No portal da Apple**: Pass Type ID `pass.com.galoirlanda.card` e certificado criados (Team ID `7R26LNGG2A`); o certificado expira e precisa de dono (`docs/deploy.md`).
 
 ### PR 4 — API para o app + esqueleto do `apps/mobile`

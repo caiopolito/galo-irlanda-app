@@ -293,6 +293,8 @@ members(user_id PK FK users, member_number int UNIQUE DEFAULT nextval('member_nu
         full_name, phone, city_code FK, joined_at, card_key_version smallint,
         google_wallet_saved_at timestamptz NULL (ADR 0019),
         photo_tag_opt_in boolean, created_at, updated_at)
+apple_wallet_registrations(device_id, user_id FK members, push_token, created_at,
+        pass_updated_at, PK(device_id, user_id))  -- iPhones que pedem atualização do passe (ADR 0037)
 event_rsvps(event_id FK, user_id FK, answer IN ('going','maybe','not_going'), updated_at,
             PK(event_id, user_id))
 documents(id, title, r2_key UNIQUE, mime_type, visibility IN ('members','public'),
@@ -336,6 +338,7 @@ photo_tags(photo_id, user_id, status IN ('approved','removed'), tagged_by, creat
 | Consentimento de foto retirado | `visibility = 'private'` na hora; purga no R2 em até 30 dias |
 | `photos` `pending` | apagadas após 24 h |
 | `stripe_events` | 90 dias |
+| `apple_wallet_registrations` | apagado quando o passe é removido ou o APNs não conhece mais o aparelho; conta excluída: 30 dias depois, pelo cron |
 | Backups (`pg_dump`) | 30 dias; dado apagado some dos backups nesse prazo |
 
 ## Seed (migration inicial)

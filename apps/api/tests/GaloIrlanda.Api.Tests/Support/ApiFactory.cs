@@ -3,6 +3,7 @@ using GaloIrlanda.Api.Common.Http;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Features.Membership;
+using GaloIrlanda.Api.Integrations.AppleWallet;
 using GaloIrlanda.Api.Integrations.Cloudflare;
 using GaloIrlanda.Api.Integrations.Email;
 using GaloIrlanda.Api.Integrations.GoogleWallet;
@@ -54,6 +55,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public FakeTurnstileVerifier Turnstile { get; } = new();
     public FakeGoogleWalletApi GoogleWallet { get; } = new();
 
+    public FakeApplePushSender ApplePush { get; } = new();
+
     public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
@@ -87,6 +90,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Turnstile.Result = TurnstileResult.Passed;
         Services.GetRequiredService<PlanCatalog>().Clear();
         GoogleWallet.Reset();
+        ApplePush.Reset();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -112,6 +116,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             Convert.ToBase64String(AppleWalletCertificates.Pass.Export(X509ContentType.Pkcs12, AppleWalletPassword)));
         builder.UseSetting("AppleWallet:CertificatePassword", AppleWalletPassword);
         builder.UseSetting("AppleWallet:WwdrCertificate", Convert.ToBase64String(AppleWalletCertificates.Wwdr.RawData));
+        builder.UseSetting("AppleWallet:WebServiceUrl", "https://api.teste/apple-wallet");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
@@ -121,6 +126,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IStripeGateway>(Stripe);
             services.AddSingleton<ITurnstileVerifier>(Turnstile);
             services.AddSingleton<IGoogleWalletApi>(GoogleWallet);
+            services.AddSingleton<IApplePushSender>(ApplePush);
             services.AddSingleton<IGoogleWalletKeySource, FakeGoogleWalletKeySource>();
             // O relógio falso começa em 01/11/2026 e o cookie de sessão vence em 30 dias pelo relógio do handler,
             // mas o HttpClient dos testes descarta cookies vencidos pela data real: sem isto, os testes de login

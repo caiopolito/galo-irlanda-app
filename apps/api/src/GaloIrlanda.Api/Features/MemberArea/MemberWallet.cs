@@ -19,6 +19,7 @@ public sealed class MemberWallet(
     MemberCard card,
     GoogleWalletSigner signer,
     IGoogleWalletApi googleApi,
+    AppleWalletUpdates apple,
     IOptions<GoogleWalletOptions> options,
     IConfiguration configuration,
     ILogger<MemberWallet> log)
@@ -56,11 +57,12 @@ public sealed class MemberWallet(
     }
 
     /// <summary>
-    /// Atualiza o passe do sócio, se ele já salvou no Wallet. Chame depois do <c>SaveChangesAsync</c>.
-    /// Nunca derruba quem chamou: o passe é um extra, então falha do Google vira só log.
+    /// Atualiza o passe do sócio, se ele já salvou em um Wallet (Google ou Apple). Chame depois do
+    /// <c>SaveChangesAsync</c>. Nunca derruba quem chamou: o passe é um extra, então falha deles vira só log.
     /// </summary>
     public async Task SyncAsync(Guid userId, CancellationToken ct)
     {
+        await apple.SyncAsync(userId, ct);
         if (!IsEnabled) return;
         try
         {

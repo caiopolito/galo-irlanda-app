@@ -22,6 +22,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     public DbSet<SiteRebuildRequest> SiteRebuildRequests => Set<SiteRebuildRequest>();
     public DbSet<Member> Members => Set<Member>();
+    public DbSet<AppleWalletRegistration> AppleWalletRegistrations => Set<AppleWalletRegistration>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
     public DbSet<KitOrder> KitOrders => Set<KitOrder>();
     public DbSet<NewsletterSubscriber> NewsletterSubscribers => Set<NewsletterSubscriber>();
