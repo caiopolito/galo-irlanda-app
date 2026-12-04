@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Text;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
@@ -62,9 +63,9 @@ internal static class PostReferences
         AppDbContext db, short? categoryId, Guid? coverPhotoId, CancellationToken ct)
     {
         if (categoryId is { } c && !await db.PostCategories.AnyAsync(x => x.Id == c, ct))
-            return Problem("categoryId", "Categoria não encontrada.");
+            return Problem("categoryId", Texts.CategoryNotFound);
         if (coverPhotoId is { } p && !await db.Photos.AnyAsync(x => x.Id == p && x.DeletedAt == null, ct))
-            return Problem("coverPhotoId", "Foto não encontrada.");
+            return Problem("coverPhotoId", Texts.PhotoNotFound);
         return null;
     }
 

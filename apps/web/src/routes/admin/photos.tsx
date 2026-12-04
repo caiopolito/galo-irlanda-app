@@ -18,6 +18,7 @@ import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { Pager } from "#/features/admin/ui/Pager";
 import { ApiError, api, photoUrl, unwrap, uploadPhoto } from "#/lib/api";
 import { cx } from "#/lib/cx";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/photos")({ component: Photos });
 
@@ -57,7 +58,7 @@ function Photos() {
 		meta: {
 			success: (_, files) => {
 				const count = (files as File[]).length;
-				return count === 1 ? "Foto enviada." : `${count} fotos enviadas.`;
+				return count === 1 ? m.adm_photo_sent() : m.adm_photos_sent({ count });
 			},
 			inlineError: true,
 		},
@@ -71,17 +72,20 @@ function Photos() {
 	return (
 		<div className={styles.page}>
 			<PageHeader
-				title="Fotos"
-				subtitle="Fotos chegam privadas. Para ir ao site: descrição + consentimento de quem aparece."
+				title={m.adm_photos()}
+				subtitle={m.adm_photos_sub()}
 				actions={
 					<label className={cx(styles.button, styles.primary)}>
 						{upload.isPending ? (
 							<>
 								<Spinner />
-								Enviando {progress.current} de {progress.total}…
+								{m.adm_uploading({
+									current: progress.current,
+									total: progress.total,
+								})}
 							</>
 						) : (
-							"Enviar fotos"
+							m.adm_upload_photos()
 						)}
 						<input
 							type="file"
@@ -99,14 +103,14 @@ function Photos() {
 					className={styles.uploadProgress}
 					max={progress.total}
 					value={progress.current - 1}
-					aria-label="Envio das fotos"
+					aria-label={m.adm_upload_progress_label()}
 				/>
 			)}
 			{upload.isError && (
 				<Notice tone="error">
 					{upload.error instanceof ApiError
 						? (upload.error.field("file") ?? upload.error.summary)
-						: "Falha no envio."}
+						: m.adm_upload_failed()}
 				</Notice>
 			)}
 			<label className={styles.checkbox}>
@@ -118,7 +122,7 @@ function Photos() {
 						setPage(1);
 					}}
 				/>
-				Só as do mural da home, na ordem
+				{m.adm_only_wall()}
 			</label>
 
 			<div className={styles.split}>
@@ -146,7 +150,7 @@ function Photos() {
 									loading="lazy"
 								/>
 								<span className={styles.photoTileLabel}>
-									{photo.title ?? "Sem título"}
+									{photo.title ?? m.adm_untitled()}
 								</span>
 								<span
 									className={styles.badges}
@@ -162,7 +166,7 @@ function Photos() {
 									</StatusPill>
 									{photo.wallFeatured && (
 										<StatusPill tone="boarding" size="sm">
-											Mural
+											{m.adm_wall()}
 										</StatusPill>
 									)}
 									{photo.consentBasis === "pending" && (
@@ -175,7 +179,7 @@ function Photos() {
 						))}
 					</div>
 					{photos.data?.items.length === 0 && (
-						<p className={styles.empty}>Nenhuma foto aqui.</p>
+						<p className={styles.empty}>{m.adm_no_photos_here()}</p>
 					)}
 					{photos.data && (
 						<Pager

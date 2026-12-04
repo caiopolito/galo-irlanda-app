@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -18,7 +19,7 @@ public static class ChangeUserRoles
     public sealed class Validator : AbstractValidator<Request>
     {
         public Validator() =>
-            RuleForEach(x => x.Roles).Must(r => KnownRoles.Contains(r)).WithMessage("Papel desconhecido.");
+            RuleForEach(x => x.Roles).Must(r => KnownRoles.Contains(r)).WithMessage(_ => Texts.UnknownRole);
     }
 
     public static void Map(RouteGroupBuilder group) =>
@@ -34,7 +35,7 @@ public static class ChangeUserRoles
         var wanted = request.Roles.Distinct().ToHashSet();
         var losesAdmin = user.Roles.Any(r => r.Role == Roles.Admin) && !wanted.Contains(Roles.Admin);
         if (losesAdmin && !await db.UserRoles.AnyAsync(r => r.Role == Roles.Admin && r.UserId != id, ct))
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["roles"] = ["O site precisa de pelo menos um admin."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["roles"] = [Texts.NeedOneAdmin] });
 
         var now = clock.GetUtcNow();
         foreach (var role in user.Roles.Where(r => !wanted.Contains(r.Role)).ToList())

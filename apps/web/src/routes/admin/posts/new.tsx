@@ -9,6 +9,7 @@ import {
 import styles from "#/features/admin/ui/admin.module.css";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/posts/new")({
 	component: NewPost,
@@ -24,18 +25,15 @@ function NewPost() {
 			await queryClient.invalidateQueries({ queryKey: ["posts"] });
 			await navigate({ to: "/admin/posts/$id", params: { id: created.id } });
 		},
-		meta: { success: "Rascunho salvo." },
+		meta: { success: m.adm_draft_saved() },
 	});
 
 	return (
 		<div className={styles.page}>
-			<PageHeader
-				title="Nova notícia"
-				subtitle="Ela nasce como rascunho. Publique ou agende depois de salvar."
-			/>
+			<PageHeader title={m.adm_new_post()} subtitle={m.adm_post_draft_sub()} />
 			<PostForm
 				initial={emptyPost}
-				submitLabel="Salvar rascunho"
+				submitLabel={m.adm_save_draft()}
 				saving={create.isPending}
 				error={create.error}
 				onSubmit={(values) => create.mutate(values)}

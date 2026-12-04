@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -32,7 +33,7 @@ public static class UpdateCity
         if (city is null) return TypedResults.NotFound();
 
         if (request.PhotoId is { } photoId && !await db.Photos.AnyAsync(p => p.Id == photoId && p.DeletedAt == null, ct))
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["photoId"] = ["Foto não encontrada."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["photoId"] = [Texts.PhotoNotFound] });
 
         db.Entry(city).Property(c => c.Version).OriginalValue = request.Version;
         city.Name = request.Name.Trim();

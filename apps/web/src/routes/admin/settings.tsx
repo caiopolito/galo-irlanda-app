@@ -11,6 +11,7 @@ import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { PhotoPicker } from "#/features/admin/ui/PhotoPicker";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/settings")({
 	component: Settings,
@@ -24,10 +25,7 @@ function Settings() {
 
 	return (
 		<div className={styles.page}>
-			<PageHeader
-				title="Configurações"
-				subtitle="Foto da home, kit de sócio e links que aparecem no site."
-			/>
+			<PageHeader title={m.adm_settings()} subtitle={m.adm_settings_sub()} />
 			{settings.isPending && <PageLoader />}
 			{settings.isError && <LoadError query={settings} />}
 			{settings.data && (
@@ -82,7 +80,7 @@ function SettingsForm({
 				}),
 			),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["settings"] }),
-		meta: { success: "Configurações salvas." },
+		meta: { success: m.adm_settings_saved() },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -97,10 +95,10 @@ function SettingsForm({
 			<section className={styles.card}>
 				<div className={styles.form}>
 					<Field
-						label="Foto da home"
+						label={m.adm_home_photo()}
 						full
 						error={error?.field("heroPhotoId")}
-						hint="A foto grande ao lado de “O Galo nunca joga sozinho.”"
+						hint={m.adm_home_photo_hint()}
 					>
 						{() => (
 							<PhotoPicker
@@ -110,9 +108,9 @@ function SettingsForm({
 						)}
 					</Field>
 					<Field
-						label="Mensalidade (€)"
+						label={m.adm_fee_euro()}
 						error={error?.field("membershipFeeCents")}
-						hint="Só aparece na home quando o preço do Stripe não está disponível. Vazio mostra “€[valor]”."
+						hint={m.adm_fee_hint()}
 					>
 						{(id, invalid) => (
 							<input
@@ -125,10 +123,10 @@ function SettingsForm({
 						)}
 					</Field>
 					<Field
-						label="O que vem no kit"
+						label={m.adm_kit_contents()}
 						full
 						error={error?.field("kitContents")}
-						hint="Aparece nas tarifas de sócio. Ex.: caneca, adesivo e cachecol."
+						hint={m.adm_kit_contents_hint()}
 					>
 						{(id, invalid) => (
 							<input
@@ -141,10 +139,10 @@ function SettingsForm({
 						)}
 					</Field>
 					<Field
-						label="Como o kit chega"
+						label={m.adm_kit_delivery()}
 						full
 						error={error?.field("kitDeliveryInfo")}
-						hint="Como e quando é entregue. Sem ponto final."
+						hint={m.adm_kit_delivery_hint()}
 					>
 						{(id, invalid) => (
 							<input
@@ -156,7 +154,10 @@ function SettingsForm({
 							/>
 						)}
 					</Field>
-					<Field label="E-mail de contato" error={error?.field("contactEmail")}>
+					<Field
+						label={m.adm_contact_email()}
+						error={error?.field("contactEmail")}
+					>
 						{(id, invalid) => (
 							<input
 								id={id}
@@ -168,9 +169,9 @@ function SettingsForm({
 						)}
 					</Field>
 					<Field
-						label="Grupo do WhatsApp"
+						label={m.adm_whatsapp_group()}
 						error={error?.field("whatsappUrl")}
-						hint="Só quem tem conta vê. Link de convite: https://chat.whatsapp.com/…"
+						hint={m.adm_whatsapp_hint()}
 					>
 						{(id, invalid) => (
 							<input
@@ -200,9 +201,9 @@ function SettingsForm({
 					type="submit"
 					variant="primary"
 					busy={save.isPending}
-					busyLabel="Salvando…"
+					busyLabel={m.adm_saving()}
 				>
-					Salvar configurações
+					{m.adm_save_settings()}
 				</AdminButton>
 			</div>
 		</form>

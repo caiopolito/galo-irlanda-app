@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -32,12 +33,12 @@ public static class LinkEventFixture
     {
         var ev = await db.Events.FirstOrDefaultAsync(e => e.Id == id, ct);
         if (ev is null) return TypedResults.NotFound();
-        if (ev.Kind != EventKind.Match) return Invalid("fixtureId", "Só jogo pode ser vinculado ao calendário.");
+        if (ev.Kind != EventKind.Match) return Invalid("fixtureId", Texts.FixtureOnlyMatch);
 
         var fixture = await db.Fixtures.FirstOrDefaultAsync(f => f.Id == request.FixtureId, ct);
-        if (fixture is null) return Invalid("fixtureId", "Jogo não encontrado no calendário.");
+        if (fixture is null) return Invalid("fixtureId", Texts.FixtureNotFound);
         if (await db.Events.AnyAsync(e => e.FixtureId == fixture.Id && e.Id != id, ct))
-            return Invalid("fixtureId", "Esse jogo já tem um evento.");
+            return Invalid("fixtureId", Texts.FixtureTaken);
 
         db.Entry(ev).Property(e => e.Version).OriginalValue = request.Version;
         ev.FixtureId = fixture.Id;

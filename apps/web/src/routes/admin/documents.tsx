@@ -10,6 +10,7 @@ import { Field, inputClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { ApiError, api, apiBaseUrl, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/documents")({
 	component: Documents,
@@ -22,19 +23,16 @@ function Documents() {
 	});
 	return (
 		<div className={styles.page}>
-			<PageHeader
-				title="Documentos"
-				subtitle="Estatuto, atas e regras. Só sócios logados baixam; publique para aparecer."
-			/>
+			<PageHeader title={m.adm_documents()} subtitle={m.adm_documents_sub()} />
 			<UploadForm />
 			{documents.isError && <LoadError query={documents} />}
 			<div className={styles.tableWrap}>
 				<table className={styles.table}>
 					<thead>
 						<tr>
-							<th scope="col">Documento</th>
-							<th scope="col">Ordem</th>
-							<th scope="col">Publicado</th>
+							<th scope="col">{m.adm_document()}</th>
+							<th scope="col">{m.adm_order()}</th>
+							<th scope="col">{m.adm_published_m()}</th>
 							<th scope="col" />
 						</tr>
 					</thead>
@@ -46,7 +44,7 @@ function Documents() {
 					</tbody>
 				</table>
 				{documents.data?.length === 0 && (
-					<p className={styles.empty}>Nenhum documento ainda.</p>
+					<p className={styles.empty}>{m.adm_no_documents()}</p>
 				)}
 			</div>
 		</div>
@@ -81,7 +79,7 @@ function UploadForm() {
 			setFile(null);
 			await queryClient.invalidateQueries({ queryKey: ["documents"] });
 		},
-		meta: { success: "Documento enviado.", inlineError: true },
+		meta: { success: m.adm_document_sent(), inlineError: true },
 	});
 	const error = upload.error instanceof ApiError ? upload.error : null;
 
@@ -92,14 +90,14 @@ function UploadForm() {
 
 	return (
 		<form ref={form} className={styles.card} onSubmit={submit}>
-			<h2 className={styles.cardTitle}>Enviar documento</h2>
+			<h2 className={styles.cardTitle}>{m.adm_send_document()}</h2>
 			{error && (
 				<Notice tone="error">
 					{error.field("file") ?? error.field("title") ?? error.summary}
 				</Notice>
 			)}
 			<div className={styles.form}>
-				<Field label="Título">
+				<Field label={m.adm_title()}>
 					{(id) => (
 						<input
 							id={id}
@@ -111,10 +109,7 @@ function UploadForm() {
 						/>
 					)}
 				</Field>
-				<Field
-					label="Arquivo"
-					hint="PDF, Word (.docx), JPEG ou PNG, até 20 MB."
-				>
+				<Field label={m.adm_file()} hint={m.adm_file_hint()}>
 					{(id) => (
 						<input
 							id={id}
@@ -132,10 +127,10 @@ function UploadForm() {
 					type="submit"
 					variant="primary"
 					busy={upload.isPending}
-					busyLabel="Enviando…"
+					busyLabel={m.adm_sending()}
 					disabled={!file}
 				>
-					Enviar
+					{m.adm_send()}
 				</AdminButton>
 			</div>
 		</form>
@@ -165,7 +160,7 @@ function DocumentRow({ doc }: { doc: Schemas["ManageDocumentsItem"] }) {
 				}),
 			),
 		onSuccess: refresh,
-		meta: { success: "Documento salvo." },
+		meta: { success: m.adm_document_saved() },
 	});
 	const remove = useMutation({
 		mutationFn: () =>
@@ -175,7 +170,7 @@ function DocumentRow({ doc }: { doc: Schemas["ManageDocumentsItem"] }) {
 				}),
 			),
 		onSuccess: refresh,
-		meta: { success: "Documento excluído." },
+		meta: { success: m.adm_document_deleted() },
 	});
 
 	return (
@@ -185,7 +180,7 @@ function DocumentRow({ doc }: { doc: Schemas["ManageDocumentsItem"] }) {
 					className={inputClass(false)}
 					value={values.title}
 					onChange={(e) => setValues({ ...values, title: e.target.value })}
-					aria-label="Título"
+					aria-label={m.adm_title()}
 				/>
 				<a
 					href={`${apiBaseUrl}/api/admin/documents/${doc.id}/download`}
@@ -201,7 +196,7 @@ function DocumentRow({ doc }: { doc: Schemas["ManageDocumentsItem"] }) {
 					className={inputClass(false)}
 					value={values.sortOrder}
 					onChange={(e) => setValues({ ...values, sortOrder: e.target.value })}
-					aria-label="Ordem"
+					aria-label={m.adm_order()}
 				/>
 			</td>
 			<td>
@@ -213,27 +208,27 @@ function DocumentRow({ doc }: { doc: Schemas["ManageDocumentsItem"] }) {
 							setValues({ ...values, isPublished: e.target.checked })
 						}
 					/>
-					Sócios veem
+					{m.adm_members_see()}
 				</label>
 			</td>
 			<td>
 				<div className={styles.actions}>
 					<AdminButton
 						busy={save.isPending}
-						busyLabel="Salvando…"
+						busyLabel={m.adm_saving()}
 						onClick={() => save.mutate()}
 					>
-						Salvar
+						{m.adm_save()}
 					</AdminButton>
 					<AdminButton
 						variant="danger"
 						busy={remove.isPending}
-						busyLabel="Excluindo…"
+						busyLabel={m.adm_deleting()}
 						onClick={() =>
-							confirm("Excluir este documento?") && remove.mutate()
+							confirm(m.adm_confirm_delete_document()) && remove.mutate()
 						}
 					>
-						Excluir
+						{m.adm_delete()}
 					</AdminButton>
 				</div>
 			</td>

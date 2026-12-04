@@ -5,6 +5,7 @@ import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { inputClass } from "#/features/admin/ui/Field";
 import { api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 /** Marca sócios na foto, à mão. Só aparecem sócios que aceitaram ser marcados. */
 export function PhotoTags({ photoId }: { photoId: string }) {
@@ -45,13 +46,13 @@ export function PhotoTags({ photoId }: { photoId: string }) {
 			),
 		onSuccess: (tagged) =>
 			queryClient.setQueryData(["photos", "tags", photoId], tagged),
-		meta: { success: "Marcação salva." },
+		meta: { success: m.adm_tag_saved() },
 	});
 	const current = tags.data?.map((t) => t.userId) ?? [];
 
 	return (
 		<div className={styles.field}>
-			<span className={styles.label}>Sócios na foto</span>
+			<span className={styles.label}>{m.adm_members_in_photo()}</span>
 			{tags.isPending && <Skeleton lines={1} />}
 			<div className={styles.badges}>
 				{tags.data?.map((tag) => (
@@ -67,16 +68,18 @@ export function PhotoTags({ photoId }: { photoId: string }) {
 					</AdminButton>
 				))}
 				{tags.data?.length === 0 && (
-					<span className={styles.hint}>Ninguém marcado.</span>
+					<span className={styles.hint}>{m.adm_nobody_tagged()}</span>
 				)}
 			</div>
 			<input
 				className={inputClass(false)}
-				placeholder="Buscar sócio para marcar"
+				placeholder={m.adm_search_tag()}
 				value={search}
 				onChange={(e) => setSearch(e.target.value)}
 			/>
-			{candidates.isLoading && <span className={styles.hint}>Procurando…</span>}
+			{candidates.isLoading && (
+				<span className={styles.hint}>{m.adm_searching()}</span>
+			)}
 			{candidates.data?.items
 				.filter((m) => !current.includes(m.userId))
 				.map((member) => (
@@ -89,13 +92,11 @@ export function PhotoTags({ photoId }: { photoId: string }) {
 							setSearch("");
 						}}
 					>
-						+ {member.fullName} (nº {member.memberNumber})
+						+ {member.fullName}{" "}
+						{m.adm_member_number_paren({ number: member.memberNumber })}
 					</AdminButton>
 				))}
-			<span className={styles.hint}>
-				Marcação manual, sem reconhecimento facial. Só sócios que aceitaram ser
-				marcados aparecem.
-			</span>
+			<span className={styles.hint}>{m.adm_tag_note()}</span>
 		</div>
 	);
 }

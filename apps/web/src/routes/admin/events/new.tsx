@@ -8,6 +8,7 @@ import {
 import styles from "#/features/admin/ui/admin.module.css";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/events/new")({
 	component: NewEvent,
@@ -31,12 +32,12 @@ function NewEvent() {
 			await queryClient.invalidateQueries({ queryKey: ["events"] });
 			await navigate({ to: "/admin/events/$id", params: { id: created.id } });
 		},
-		meta: { success: "Evento criado." },
+		meta: { success: m.adm_event_created() },
 	});
 
 	return (
 		<div className={styles.page}>
-			<PageHeader title="Novo evento" />
+			<PageHeader title={m.adm_new_event()} />
 			<EventForm
 				initial={emptyEvent}
 				isNew

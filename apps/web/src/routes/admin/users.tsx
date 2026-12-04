@@ -13,6 +13,7 @@ import { formatDateTime, ROLE } from "#/features/admin/ui/labels";
 import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { ApiError, api, apiBaseUrl, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/users")({ component: Users });
 
@@ -24,14 +25,9 @@ function Users() {
 
 	return (
 		<div className={styles.page}>
-			<PageHeader
-				title="Usuários"
-				subtitle="Todo mundo que tem conta. Editores cuidam do conteúdo; admins também gerenciam pessoas."
-			/>
+			<PageHeader title={m.adm_users()} subtitle={m.adm_users_sub()} />
 			{users.isError && (
-				<LoadError query={users}>
-					Não deu pra carregar. Só admins veem esta página.
-				</LoadError>
+				<LoadError query={users}>{m.adm_users_failed()}</LoadError>
 			)}
 			<div className={styles.actions}>
 				{/* Download direto: o cookie de sessão vai junto. */}
@@ -39,16 +35,16 @@ function Users() {
 					className={styles.rowLink}
 					href={`${apiBaseUrl}/api/admin/newsletter/export`}
 				>
-					Baixar lista de novidades (CSV)
+					{m.adm_newsletter_csv()}
 				</a>
 			</div>
 			<div className={styles.tableWrap}>
 				<table className={styles.table}>
 					<thead>
 						<tr>
-							<th scope="col">Pessoa</th>
-							<th scope="col">Papéis</th>
-							<th scope="col">Último acesso</th>
+							<th scope="col">{m.adm_person()}</th>
+							<th scope="col">{m.adm_roles()}</th>
+							<th scope="col">{m.adm_last_access()}</th>
 							<th scope="col" />
 						</tr>
 					</thead>
@@ -80,7 +76,7 @@ function UserRow({ user }: { user: Schemas["ListUsersItem"] }) {
 				}),
 			),
 		onSuccess: refresh,
-		meta: { success: "Papéis atualizados.", inlineError: true },
+		meta: { success: m.adm_roles_updated(), inlineError: true },
 	});
 	const status = useMutation({
 		mutationFn: (disable: boolean) =>
@@ -92,7 +88,7 @@ function UserRow({ user }: { user: Schemas["ListUsersItem"] }) {
 		onSuccess: refresh,
 		meta: {
 			success: (_, disable) =>
-				disable ? "Conta desativada." : "Conta reativada.",
+				disable ? m.adm_account_disabled() : m.adm_account_enabled(),
 			inlineError: true,
 		},
 	});
@@ -113,14 +109,14 @@ function UserRow({ user }: { user: Schemas["ListUsersItem"] }) {
 		<tr>
 			<td>
 				<strong>{user.displayName}</strong>
-				{isMe && <span className={styles.muted}> (você)</span>}
+				{isMe && <span className={styles.muted}> {m.adm_you()}</span>}
 				<div className={styles.muted}>
 					{user.email}
 					{user.phone && ` · ${user.phone}`}
 				</div>
 				<div className={styles.muted}>
-					{user.roles.includes("socio") ? "Sócio" : "Conta"}
-					{user.newsletter && " · recebe novidades"}
+					{user.roles.includes("socio") ? m.adm_member() : m.adm_account()}
+					{user.newsletter && ` · ${m.adm_gets_news()}`}
 				</div>
 				{error && (
 					<div className={styles.error}>
@@ -145,12 +141,12 @@ function UserRow({ user }: { user: Schemas["ListUsersItem"] }) {
 				</div>
 			</td>
 			<td className={styles.muted}>
-				{user.lastLoginAt ? formatDateTime(user.lastLoginAt) : "Nunca entrou"}
+				{user.lastLoginAt ? formatDateTime(user.lastLoginAt) : m.adm_never()}
 			</td>
 			<td>
 				{disabled && (
 					<StatusPill tone="pending" size="sm">
-						Desativado
+						{m.adm_disabled()}
 					</StatusPill>
 				)}{" "}
 				{!isMe && (
@@ -159,7 +155,7 @@ function UserRow({ user }: { user: Schemas["ListUsersItem"] }) {
 						busy={status.isPending}
 						onClick={() => status.mutate(!disabled)}
 					>
-						{disabled ? "Reativar" : "Desativar"}
+						{disabled ? m.adm_enable() : m.adm_disable()}
 					</AdminButton>
 				)}
 			</td>
@@ -181,7 +177,7 @@ function InviteForm() {
 			setValues({ email: "", displayName: "", role: "editor" });
 			await queryClient.invalidateQueries({ queryKey: ["users"] });
 		},
-		meta: { success: "Convite enviado.", inlineError: true },
+		meta: { success: m.adm_invite_sent(), inlineError: true },
 	});
 	const error = invite.error instanceof ApiError ? invite.error : null;
 
@@ -192,14 +188,13 @@ function InviteForm() {
 
 	return (
 		<form className={styles.card} onSubmit={submit}>
-			<h2 className={styles.cardTitle}>Convidar voluntário</h2>
+			<h2 className={styles.cardTitle}>{m.adm_invite_volunteer()}</h2>
 			<p className={styles.muted} style={{ margin: 0 }}>
-				A pessoa recebe um e-mail com o endereço de entrada e acessa pelo link
-				mágico.
+				{m.adm_invite_note()}
 			</p>
 			{error && <Notice tone="error">{error.summary}</Notice>}
 			<div className={styles.form}>
-				<Field label="Nome" error={error?.field("displayName")}>
+				<Field label={m.adm_name()} error={error?.field("displayName")}>
 					{(id, invalid) => (
 						<input
 							id={id}
@@ -212,7 +207,7 @@ function InviteForm() {
 						/>
 					)}
 				</Field>
-				<Field label="E-mail" error={error?.field("email")}>
+				<Field label={m.adm_email()} error={error?.field("email")}>
 					{(id, invalid) => (
 						<input
 							id={id}
@@ -224,7 +219,7 @@ function InviteForm() {
 						/>
 					)}
 				</Field>
-				<Field label="Papel">
+				<Field label={m.adm_role()}>
 					{(id) => (
 						<select
 							id={id}
@@ -232,8 +227,8 @@ function InviteForm() {
 							value={values.role}
 							onChange={(e) => setValues({ ...values, role: e.target.value })}
 						>
-							<option value="editor">Editor</option>
-							<option value="admin">Admin</option>
+							<option value="editor">{m.adm_role_editor()}</option>
+							<option value="admin">{m.adm_role_admin()}</option>
 						</select>
 					)}
 				</Field>
@@ -243,9 +238,9 @@ function InviteForm() {
 					type="submit"
 					variant="primary"
 					busy={invite.isPending}
-					busyLabel="Enviando…"
+					busyLabel={m.adm_sending()}
 				>
-					Enviar convite
+					{m.adm_send_invite()}
 				</AdminButton>
 			</div>
 		</form>

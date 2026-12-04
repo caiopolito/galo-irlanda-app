@@ -9,6 +9,7 @@ import { formatDateTime, POST_STATUS } from "#/features/admin/ui/labels";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { Pager } from "#/features/admin/ui/Pager";
 import { api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/posts/")({
 	component: PostsList,
@@ -29,30 +30,28 @@ function PostsList() {
 	return (
 		<div className={styles.page}>
 			<PageHeader
-				title="Notícias"
-				subtitle="A seção “Da Torcida”. As três mais recentes aparecem na home."
+				title={m.adm_nav_posts()}
+				subtitle={m.adm_posts_sub()}
 				actions={
 					<Link
 						to="/admin/posts/new"
 						className={`${styles.button} ${styles.primary}`}
 					>
-						Nova notícia
+						{m.adm_new_post()}
 					</Link>
 				}
 			/>
 			{posts.isError && (
-				<LoadError query={posts}>
-					Não foi possível carregar as notícias.
-				</LoadError>
+				<LoadError query={posts}>{m.adm_posts_failed()}</LoadError>
 			)}
 			<div className={styles.tableWrap} aria-busy={posts.isPlaceholderData}>
 				<table className={styles.table}>
 					<thead>
 						<tr>
-							<th scope="col">Título</th>
-							<th scope="col">Categoria</th>
-							<th scope="col">Situação</th>
-							<th scope="col">Publicação</th>
+							<th scope="col">{m.adm_title()}</th>
+							<th scope="col">{m.adm_category()}</th>
+							<th scope="col">{m.adm_situation()}</th>
+							<th scope="col">{m.adm_publication()}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -84,7 +83,7 @@ function PostsList() {
 									</td>
 									<td>
 										<StatusPill tone={tone} size="sm">
-											{scheduled ? "Agendada" : POST_STATUS[post.status]}
+											{scheduled ? m.adm_scheduled() : POST_STATUS[post.status]}
 										</StatusPill>
 									</td>
 									<td className={styles.muted}>
@@ -96,7 +95,7 @@ function PostsList() {
 					</tbody>
 				</table>
 				{posts.data?.items.length === 0 && (
-					<p className={styles.empty}>Nenhuma notícia ainda.</p>
+					<p className={styles.empty}>{m.adm_no_posts()}</p>
 				)}
 			</div>
 			{posts.data && (

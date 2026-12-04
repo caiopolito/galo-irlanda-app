@@ -10,6 +10,7 @@ import { Field, inputClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/benefits")({
 	component: Benefits,
@@ -22,10 +23,7 @@ function Benefits() {
 	});
 	return (
 		<div className={styles.page}>
-			<PageHeader
-				title="Benefícios"
-				subtitle="Os cards de “Seus benefícios” na área do sócio."
-			/>
+			<PageHeader title={m.adm_benefits()} subtitle={m.adm_benefits_sub()} />
 			{benefits.isPending && <Skeleton />}
 			{benefits.isError && <LoadError query={benefits} />}
 			{benefits.data?.map((benefit) => (
@@ -95,7 +93,7 @@ function BenefitRow({
 				});
 			await refresh();
 		},
-		meta: { success: "Benefício salvo." },
+		meta: { success: m.adm_benefit_saved() },
 	});
 	const remove = useMutation({
 		mutationFn: () =>
@@ -105,7 +103,7 @@ function BenefitRow({
 				}),
 			),
 		onSuccess: refresh,
-		meta: { success: "Benefício excluído." },
+		meta: { success: m.adm_benefit_deleted() },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -116,12 +114,12 @@ function BenefitRow({
 
 	return (
 		<form className={styles.card} onSubmit={submit}>
-			{!benefit && <h2 className={styles.cardTitle}>Novo benefício</h2>}
+			{!benefit && <h2 className={styles.cardTitle}>{m.adm_new_benefit()}</h2>}
 			{error && <Notice tone="error">{error.summary}</Notice>}
 			<div className={styles.form}>
 				<Field
-					label="Destaque"
-					hint="Texto grande: “10%”, “Mesa”, “Kit”."
+					label={m.adm_headline()}
+					hint={m.adm_headline_hint()}
 					error={error?.field("headline")}
 				>
 					{(id, invalid) => (
@@ -136,8 +134,8 @@ function BenefitRow({
 					)}
 				</Field>
 				<Field
-					label="Título"
-					hint="“no The Pub”, “guardada em jogo grande”."
+					label={m.adm_title()}
+					hint={m.adm_benefit_title_hint()}
 					error={error?.field("title")}
 				>
 					{(id, invalid) => (
@@ -151,7 +149,7 @@ function BenefitRow({
 						/>
 					)}
 				</Field>
-				<Field label="Detalhe">
+				<Field label={m.adm_detail()}>
 					{(id) => (
 						<input
 							id={id}
@@ -162,7 +160,7 @@ function BenefitRow({
 						/>
 					)}
 				</Field>
-				<Field label="Ordem">
+				<Field label={m.adm_order()}>
 					{(id) => (
 						<input
 							id={id}
@@ -181,7 +179,7 @@ function BenefitRow({
 						checked={values.highlight}
 						onChange={(e) => set("highlight", e.target.checked)}
 					/>
-					Destaque em âmbar
+					{m.adm_amber()}
 				</label>
 				<label className={styles.checkbox}>
 					<input
@@ -189,26 +187,26 @@ function BenefitRow({
 						checked={values.isActive}
 						onChange={(e) => set("isActive", e.target.checked)}
 					/>
-					Ativo
+					{m.adm_active()}
 				</label>
 				<AdminButton
 					type="submit"
 					variant={benefit ? "secondary" : "primary"}
 					busy={save.isPending}
-					busyLabel="Salvando…"
+					busyLabel={m.adm_saving()}
 				>
-					{benefit ? "Salvar" : "Adicionar"}
+					{benefit ? m.adm_save() : m.adm_add()}
 				</AdminButton>
 				{benefit && (
 					<AdminButton
 						variant="danger"
 						busy={remove.isPending}
-						busyLabel="Excluindo…"
+						busyLabel={m.adm_deleting()}
 						onClick={() =>
-							confirm("Excluir este benefício?") && remove.mutate()
+							confirm(m.adm_confirm_delete_benefit()) && remove.mutate()
 						}
 					>
-						Excluir
+						{m.adm_delete()}
 					</AdminButton>
 				)}
 			</div>

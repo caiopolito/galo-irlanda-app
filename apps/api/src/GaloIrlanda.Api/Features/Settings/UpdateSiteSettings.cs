@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -21,8 +22,8 @@ public static class UpdateSiteSettings
         public Validator()
         {
             RuleFor(x => x.MembershipFeeCents).GreaterThanOrEqualTo(0);
-            RuleFor(x => x.WhatsappUrl).Must(BeHttps).WithMessage("Use um link https://.");
-            RuleFor(x => x.InstagramUrl).Must(BeHttps).WithMessage("Use um link https://.");
+            RuleFor(x => x.WhatsappUrl).Must(BeHttps).WithMessage(_ => Texts.HttpsOnly);
+            RuleFor(x => x.InstagramUrl).Must(BeHttps).WithMessage(_ => Texts.HttpsOnly);
             RuleFor(x => x.KitContents).MaximumLength(200);
             RuleFor(x => x.KitDeliveryInfo).MaximumLength(200);
             RuleFor(x => x.ContactEmail).EmailAddress().When(x => x.ContactEmail is not null);
@@ -40,7 +41,7 @@ public static class UpdateSiteSettings
         Request request, AppDbContext db, CurrentUser currentUser, CancellationToken ct)
     {
         if (request.HeroPhotoId is { } photoId && !await db.Photos.AnyAsync(p => p.Id == photoId && p.DeletedAt == null, ct))
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["heroPhotoId"] = ["Foto não encontrada."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["heroPhotoId"] = [Texts.PhotoNotFound] });
 
         var settings = await db.SiteSettings.SingleAsync(ct);
         db.Entry(settings).Property(s => s.Version).OriginalValue = request.Version;

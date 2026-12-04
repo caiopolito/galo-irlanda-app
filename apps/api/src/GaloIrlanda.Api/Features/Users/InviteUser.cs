@@ -29,7 +29,7 @@ public static class InviteUser
         {
             RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(254);
             RuleFor(x => x.DisplayName).NotEmpty().MaximumLength(80);
-            RuleFor(x => x.Role).Must(r => InvitableRoles.Contains(r)).WithMessage("Papel deve ser admin ou editor.");
+            RuleFor(x => x.Role).Must(r => InvitableRoles.Contains(r)).WithMessage(_ => Texts.InvitableRole);
         }
     }
 
@@ -44,7 +44,7 @@ public static class InviteUser
         var now = clock.GetUtcNow();
         var user = await db.Users.Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == request.Email.Trim(), ct);
         if (user is { Status: UserStatus.Erased })
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["email"] = ["Esta conta foi excluída."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["email"] = [Texts.AccountErased] });
 
         if (user is null)
         {

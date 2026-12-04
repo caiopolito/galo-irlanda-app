@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -20,8 +21,8 @@ public static class UpdateVenue
         public Validator()
         {
             RuleFor(x => x.Name).NotEmpty().MaximumLength(120);
-            RuleFor(x => x.MapsUrl).Must(VenueRules.BeHttps).WithMessage("Use um link https://.");
-            RuleFor(x => x.WebsiteUrl).Must(VenueRules.BeHttps).WithMessage("Use um link https://.");
+            RuleFor(x => x.MapsUrl).Must(VenueRules.BeHttps).WithMessage(_ => Texts.HttpsOnly);
+            RuleFor(x => x.WebsiteUrl).Must(VenueRules.BeHttps).WithMessage(_ => Texts.HttpsOnly);
         }
     }
 

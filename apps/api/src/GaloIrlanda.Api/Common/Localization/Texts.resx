@@ -70,4 +70,34 @@
   <data name="WalletUpToDate" xml:space="preserve"><value>Em dia</value></data>
   <data name="WalletEnded" xml:space="preserve"><value>Encerrada</value></data>
   <data name="WalletPending" xml:space="preserve"><value>Pendente</value></data>
+  <data name="CodeThreeLetters" xml:space="preserve"><value>Use três letras, como DUB.</value></data>
+  <data name="PhotoNotFound" xml:space="preserve"><value>Foto não encontrada.</value></data>
+  <data name="DocumentType" xml:space="preserve"><value>Envie PDF, Word (.docx), JPEG ou PNG.</value></data>
+  <data name="DocumentSize" xml:space="preserve"><value>O arquivo precisa ter até 20 MB.</value></data>
+  <data name="DocumentTitle" xml:space="preserve"><value>Dê um título de até 120 caracteres.</value></data>
+  <data name="FixtureOnlyMatch" xml:space="preserve"><value>Só jogo pode ser vinculado ao calendário.</value></data>
+  <data name="FixtureNotFound" xml:space="preserve"><value>Jogo não encontrado no calendário.</value></data>
+  <data name="FixtureTaken" xml:space="preserve"><value>Esse jogo já tem um evento.</value></data>
+  <data name="MatchNeedsOpponent" xml:space="preserve"><value>Jogo precisa de adversário.</value></data>
+  <data name="EventNeedsPlace" xml:space="preserve"><value>Escolha um local cadastrado ou descreva o local.</value></data>
+  <data name="TakenOverCapacity" xml:space="preserve"><value>Vagas ocupadas não podem passar da capacidade.</value></data>
+  <data name="VenueNotInCity" xml:space="preserve"><value>Local não encontrado nesta cidade.</value></data>
+  <data name="FixtureReadOnly" xml:space="preserve"><value>Este jogo vem do calendário. Desvincule para editar horário, adversário ou competição.</value></data>
+  <data name="PublicPhotoNeedsAlt" xml:space="preserve"><value>Foto pública precisa de descrição (texto alternativo).</value></data>
+  <data name="PublicPhotoNeedsConsent" xml:space="preserve"><value>Foto pública precisa de consentimento registrado ou não mostrar pessoas identificáveis.</value></data>
+  <data name="WallOnlyPublic" xml:space="preserve"><value>Só fotos públicas vão para o mural.</value></data>
+  <data name="EventNotFound" xml:space="preserve"><value>Evento não encontrado.</value></data>
+  <data name="PhotoType" xml:space="preserve"><value>Envie uma foto em JPEG, PNG ou WebP.</value></data>
+  <data name="PhotoSize" xml:space="preserve"><value>A foto precisa ter até 20 MB.</value></data>
+  <data name="PhotoUnreadable" xml:space="preserve"><value>Não foi possível ler a imagem.</value></data>
+  <data name="PollClosesAfterOpening" xml:space="preserve"><value>A votação precisa fechar depois de abrir.</value></data>
+  <data name="PollOptionCount" xml:space="preserve"><value>Coloque de 2 a 10 opções.</value></data>
+  <data name="PollHasVotes" xml:space="preserve"><value>Já tem voto: opções e sigilo não podem mais mudar.</value></data>
+  <data name="CategoryNotFound" xml:space="preserve"><value>Categoria não encontrada.</value></data>
+  <data name="HttpsOnly" xml:space="preserve"><value>Use um link https://.</value></data>
+  <data name="NeedOneAdmin" xml:space="preserve"><value>O site precisa de pelo menos um admin.</value></data>
+  <data name="CannotDisableSelf" xml:space="preserve"><value>Você não pode desativar a própria conta.</value></data>
+  <data name="InvitableRole" xml:space="preserve"><value>Papel deve ser admin ou editor.</value></data>
+  <data name="AccountErased" xml:space="preserve"><value>Esta conta foi excluída.</value></data>
+  <data name="UnknownRole" xml:space="preserve"><value>Papel desconhecido.</value></data>
 </root>

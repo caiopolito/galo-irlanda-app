@@ -1,4 +1,5 @@
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -23,7 +24,7 @@ public static class SetUserStatus
         Guid id, UserStatus status, AppDbContext db, CurrentUser currentUser, TimeProvider clock, CancellationToken ct)
     {
         if (id == currentUser.Id && status == UserStatus.Disabled)
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["id"] = ["Você não pode desativar a própria conta."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["id"] = [Texts.CannotDisableSelf] });
 
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id && u.Status != UserStatus.Erased, ct);
         if (user is null) return TypedResults.NotFound();

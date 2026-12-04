@@ -189,6 +189,20 @@ public sealed partial class LanguageTests(ApiFactory api) : IAsyncLifetime
         Assert.Contains("https://site.teste/en/sign-in", email.Text);
     }
 
+    [Theory]
+    [InlineData("pt-BR", "Use três letras, como DUB.")]
+    [InlineData("en", "Use three letters, like DUB.")]
+    public async Task Admin_messages_follow_the_screen_too(string language, string expected)
+    {
+        var editor = Speaking(await api.CreateClientAsAsync(Roles.Editor), language);
+
+        var response = await editor.PostAsJsonAsync("/api/admin/cities", new { code = "12", name = "Cidade" }, Json.Options, Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = JsonNode.Parse(await response.Content.ReadAsStringAsync(Ct))!;
+        Assert.Contains(expected, problem["errors"]!["code"]!.AsArray().Select(m => (string?)m));
+    }
+
     [GeneratedRegex(@"token=([A-Za-z0-9_-]+)")]
     private static partial Regex TokenPattern();
 }

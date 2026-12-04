@@ -11,6 +11,7 @@ import { Field, inputClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/milestones")({
 	component: Milestones,
@@ -25,8 +26,8 @@ function Milestones() {
 	return (
 		<div className={styles.page}>
 			<PageHeader
-				title="Marcos"
-				subtitle="A seção “Escalas”. Publique só fatos conferidos em fonte oficial."
+				title={m.adm_milestones()}
+				subtitle={m.adm_milestones_sub()}
 			/>
 			{milestones.isPending && <Skeleton />}
 			{milestones.isError && <LoadError query={milestones} />}
@@ -78,7 +79,7 @@ function MilestoneRow({
 			if (!milestone) setValues({ year: "", text: "", isPublished: false });
 			await refresh();
 		},
-		meta: { success: "Marco salvo." },
+		meta: { success: m.adm_milestone_saved() },
 	});
 	const remove = useMutation({
 		mutationFn: () =>
@@ -88,7 +89,7 @@ function MilestoneRow({
 				}),
 			),
 		onSuccess: refresh,
-		meta: { success: "Marco excluído." },
+		meta: { success: m.adm_milestone_deleted() },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -99,13 +100,15 @@ function MilestoneRow({
 
 	return (
 		<form className={styles.card} onSubmit={submit}>
-			{!milestone && <h2 className={styles.cardTitle}>Novo marco</h2>}
+			{!milestone && (
+				<h2 className={styles.cardTitle}>{m.adm_new_milestone()}</h2>
+			)}
 			{error && <Notice tone="error">{error.summary}</Notice>}
 			<div
 				className={styles.form}
 				style={{ gridTemplateColumns: "120px minmax(0, 1fr)" }}
 			>
-				<Field label="Ano" error={error?.field("year")}>
+				<Field label={m.adm_year()} error={error?.field("year")}>
 					{(id, invalid) => (
 						<input
 							id={id}
@@ -119,7 +122,7 @@ function MilestoneRow({
 						/>
 					)}
 				</Field>
-				<Field label="Texto" error={error?.field("text")}>
+				<Field label={m.adm_text()} error={error?.field("text")}>
 					{(id, invalid) => (
 						<input
 							id={id}
@@ -141,24 +144,26 @@ function MilestoneRow({
 							setValues({ ...values, isPublished: e.target.checked })
 						}
 					/>
-					Publicado (fato conferido)
+					{m.adm_published_checked()}
 				</label>
 				<AdminButton
 					type="submit"
 					variant={milestone ? "secondary" : "primary"}
 					busy={save.isPending}
-					busyLabel="Salvando…"
+					busyLabel={m.adm_saving()}
 				>
-					{milestone ? "Salvar" : "Adicionar"}
+					{milestone ? m.adm_save() : m.adm_add()}
 				</AdminButton>
 				{milestone && me.data?.roles.includes("admin") && (
 					<AdminButton
 						variant="danger"
 						busy={remove.isPending}
-						busyLabel="Excluindo…"
-						onClick={() => confirm("Excluir este marco?") && remove.mutate()}
+						busyLabel={m.adm_deleting()}
+						onClick={() =>
+							confirm(m.adm_confirm_delete_milestone()) && remove.mutate()
+						}
 					>
-						Excluir
+						{m.adm_delete()}
 					</AdminButton>
 				)}
 			</div>

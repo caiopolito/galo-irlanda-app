@@ -12,6 +12,7 @@ import {
 import { Notice } from "#/features/admin/ui/Notice";
 import { PhotoPicker } from "#/features/admin/ui/PhotoPicker";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export interface PostFormValues {
 	title: string;
@@ -87,7 +88,7 @@ export function PostForm({
 			{apiError && <Notice tone="error">{apiError.summary}</Notice>}
 			<section className={styles.card}>
 				<div className={styles.form}>
-					<Field label="Título" full error={apiError?.field("title")}>
+					<Field label={m.adm_title()} full error={apiError?.field("title")}>
 						{(id, invalid) => (
 							<input
 								id={id}
@@ -99,7 +100,7 @@ export function PostForm({
 							/>
 						)}
 					</Field>
-					<Field label="Categoria" error={apiError?.field("categoryId")}>
+					<Field label={m.adm_category()} error={apiError?.field("categoryId")}>
 						{(id, invalid) => (
 							<select
 								id={id}
@@ -107,7 +108,7 @@ export function PostForm({
 								value={values.categoryId}
 								onChange={(e) => set("categoryId", e.target.value)}
 							>
-								<option value="">Sem categoria</option>
+								<option value="">{m.adm_no_category()}</option>
 								{categories.data?.map((category) => (
 									<option key={category.id} value={category.id}>
 										{category.name}
@@ -116,7 +117,10 @@ export function PostForm({
 							</select>
 						)}
 					</Field>
-					<Field label="Capa" error={apiError?.field("coverPhotoId")}>
+					<Field
+						label={m.adm_cover_short()}
+						error={apiError?.field("coverPhotoId")}
+					>
 						{() => (
 							<PhotoPicker
 								value={values.coverPhotoId}
@@ -124,11 +128,7 @@ export function PostForm({
 							/>
 						)}
 					</Field>
-					<Field
-						label="Resumo"
-						full
-						hint="Uma ou duas frases para a lista de notícias (até 300 caracteres)."
-					>
+					<Field label={m.adm_excerpt()} full hint={m.adm_excerpt_hint()}>
 						{(id) => (
 							<input
 								id={id}
@@ -139,11 +139,7 @@ export function PostForm({
 							/>
 						)}
 					</Field>
-					<Field
-						label="Texto"
-						full
-						hint="Markdown: **negrito**, _itálico_, [link](https://…), linhas em branco separam parágrafos."
-					>
+					<Field label={m.adm_text()} full hint={m.adm_markdown_hint()}>
 						{(id) => (
 							<textarea
 								id={id}
@@ -161,7 +157,7 @@ export function PostForm({
 					type="submit"
 					variant="primary"
 					busy={saving}
-					busyLabel="Salvando…"
+					busyLabel={m.adm_saving()}
 				>
 					{submitLabel}
 				</AdminButton>
