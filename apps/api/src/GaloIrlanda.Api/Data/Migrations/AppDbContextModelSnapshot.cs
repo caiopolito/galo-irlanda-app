@@ -1874,7 +1874,7 @@ namespace GaloIrlanda.Api.Data.Migrations
 
                     b.ToTable("user_roles", null, t =>
                         {
-                            t.HasCheckConstraint("ck_user_roles_role", "role IN ('admin', 'editor', 'member', 'socio')");
+                            t.HasCheckConstraint("ck_user_roles_role", "role IN ('admin', 'editor', 'member')");
                         });
                 });
 

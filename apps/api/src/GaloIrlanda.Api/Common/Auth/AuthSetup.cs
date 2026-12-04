@@ -41,7 +41,7 @@ public static class AuthSetup
         services.AddAuthorizationBuilder()
             .AddPolicy(Policies.Admin, policy => policy.RequireRole(Roles.Admin))
             .AddPolicy(Policies.Editor, policy => policy.RequireRole(Roles.Admin, Roles.Editor))
-            .AddPolicy(Policies.Member, policy => policy.RequireRole(Roles.Member, Roles.LegacyMember));
+            .AddPolicy(Policies.Member, policy => policy.RequireRole(Roles.Member));
 
         return services;
     }

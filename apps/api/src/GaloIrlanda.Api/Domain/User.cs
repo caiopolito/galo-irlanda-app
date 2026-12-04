@@ -73,6 +73,6 @@ internal sealed class UserRoleConfiguration : IEntityTypeConfiguration<UserRole>
     {
         b.HasKey(r => new { r.UserId, r.Role });
         b.HasOne<User>().WithMany().HasForeignKey(r => r.GrantedBy).OnDelete(DeleteBehavior.SetNull);
-        b.ToTable(t => t.HasCheckConstraint("ck_user_roles_role", "role IN ('admin', 'editor', 'member', 'socio')"));
+        b.ToTable(t => t.HasCheckConstraint("ck_user_roles_role", "role IN ('admin', 'editor', 'member')"));
     }
 }

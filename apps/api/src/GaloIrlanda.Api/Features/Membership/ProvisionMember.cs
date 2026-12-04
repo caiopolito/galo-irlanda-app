@@ -72,7 +72,7 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
         user.Locale ??= input.Locale;
         if (input.Newsletter) user.NewsletterConsentedAt ??= now;
 
-        if (!user.Roles.Any(r => r.Role is Roles.Member or Roles.LegacyMember))
+        if (user.Roles.All(r => r.Role != Roles.Member))
             user.Roles.Add(new UserRole { UserId = user.Id, Role = Roles.Member, GrantedAt = now });
         if (user.Status == UserStatus.Disabled) user.Status = UserStatus.Active;
 
