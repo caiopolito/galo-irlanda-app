@@ -4,6 +4,7 @@ import { LoadError } from "#/components/feedback/LoadError";
 import { Skeleton } from "#/components/feedback/Skeleton";
 import { api, photoUrl, unwrap } from "#/lib/api";
 import { cx } from "#/lib/cx";
+import { m } from "#/paraglide/messages.js";
 import { AdminButton } from "./AdminButton";
 import styles from "./admin.module.css";
 
@@ -44,35 +45,30 @@ export function PhotoPicker({
 				/>
 			) : (
 				<span className={styles.muted}>
-					{value ? "Foto selecionada" : "Nenhuma foto"}
+					{value ? m.adm_photo_selected() : m.adm_no_photo()}
 				</span>
 			)}
 			<AdminButton onClick={() => dialog.current?.showModal()}>
-				Escolher foto
+				{m.adm_choose_photo()}
 			</AdminButton>
 			{value && (
 				<AdminButton variant="ghost" onClick={() => onChange(null)}>
-					Remover
+					{m.adm_remove()}
 				</AdminButton>
 			)}
 
 			<dialog ref={dialog} className={styles.dialog}>
 				<div className={styles.page}>
 					<div className={styles.pageHeader}>
-						<h2 className={styles.cardTitle}>Escolher foto</h2>
+						<h2 className={styles.cardTitle}>{m.adm_choose_photo()}</h2>
 						<AdminButton
 							variant="ghost"
 							onClick={() => dialog.current?.close()}
 						>
-							Fechar
+							{m.adm_close()}
 						</AdminButton>
 					</div>
-					{publicOnly && (
-						<p className={styles.hint}>
-							Só aparecem fotos públicas (com consentimento). Publique uma foto
-							em Fotos.
-						</p>
-					)}
+					{publicOnly && <p className={styles.hint}>{m.adm_picker_hint()}</p>}
 					{photos.isPending && <Skeleton />}
 					{photos.isError && <LoadError query={photos} />}
 					<div className={styles.photoGrid}>
@@ -96,7 +92,7 @@ export function PhotoPicker({
 									loading="lazy"
 								/>
 								<span className={styles.photoTileLabel}>
-									{photo.title ?? "Sem título"}
+									{photo.title ?? m.adm_untitled()}
 								</span>
 							</button>
 						))}

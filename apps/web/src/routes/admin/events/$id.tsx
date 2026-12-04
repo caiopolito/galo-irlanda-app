@@ -13,6 +13,7 @@ import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/events/$id")({
 	component: EditEvent,
@@ -40,7 +41,7 @@ function EditEvent() {
 				}),
 			),
 		onSuccess: refresh,
-		meta: { success: "Alterações salvas." },
+		meta: { success: m.adm_changes_saved() },
 	});
 	const setPublished = useMutation({
 		mutationFn: (publish: boolean) =>
@@ -56,7 +57,7 @@ function EditEvent() {
 		onSuccess: refresh,
 		meta: {
 			success: (_, publish) =>
-				publish ? "Evento publicado no site." : "Evento fora do site.",
+				publish ? m.adm_event_published() : m.adm_event_hidden(),
 		},
 	});
 	const remove = useMutation({
@@ -68,12 +69,12 @@ function EditEvent() {
 			await refresh();
 			await navigate({ to: "/admin/events" });
 		},
-		meta: { success: "Evento excluído." },
+		meta: { success: m.adm_event_deleted() },
 	});
 
 	if (event.isPending) return <PageLoader />;
 	if (event.isError)
-		return <LoadError query={event}>Evento não encontrado.</LoadError>;
+		return <LoadError query={event}>{m.adm_event_missing()}</LoadError>;
 
 	const isAdmin = me.data?.roles.includes("admin");
 	const published = event.data.isPublished;
@@ -82,29 +83,27 @@ function EditEvent() {
 		<div className={styles.page}>
 			<PageHeader
 				title={event.data.title}
-				subtitle={
-					published ? "No ar no site." : "Rascunho: não aparece no site."
-				}
+				subtitle={published ? m.adm_live() : m.adm_draft_hidden()}
 				actions={
 					<>
 						<AdminButton
 							variant={published ? "secondary" : "primary"}
 							busy={setPublished.isPending}
-							busyLabel={published ? "Tirando…" : "Publicando…"}
+							busyLabel={published ? m.adm_removing() : m.adm_publishing()}
 							onClick={() => setPublished.mutate(!published)}
 						>
-							{published ? "Tirar do site" : "Publicar no site"}
+							{published ? m.adm_unpublish() : m.adm_publish_on_site()}
 						</AdminButton>
 						{isAdmin && (
 							<AdminButton
 								variant="danger"
 								busy={remove.isPending}
-								busyLabel="Excluindo…"
+								busyLabel={m.adm_deleting()}
 								onClick={() =>
-									confirm("Excluir este evento de vez?") && remove.mutate()
+									confirm(m.adm_confirm_delete_event()) && remove.mutate()
 								}
 							>
-								Excluir
+								{m.adm_delete()}
 							</AdminButton>
 						)}
 					</>

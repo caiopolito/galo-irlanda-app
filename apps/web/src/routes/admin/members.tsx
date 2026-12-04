@@ -16,16 +16,47 @@ import { formatDate } from "#/features/admin/ui/labels";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { Pager } from "#/features/admin/ui/Pager";
 import { api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/members")({ component: Members });
 
 const STATUS: Record<string, { label: string; tone: StatusTone }> = {
-	active: { label: "Em dia", tone: "confirmed" },
-	trialing: { label: "Em teste", tone: "confirmed" },
-	past_due: { label: "Atrasado", tone: "boarding" },
-	unpaid: { label: "Em aberto", tone: "boarding" },
-	canceled: { label: "Cancelado", tone: "pending" },
-	none: { label: "Sem assinatura", tone: "pending" },
+	active: {
+		get label() {
+			return m.adm_sub_active();
+		},
+		tone: "confirmed",
+	},
+	trialing: {
+		get label() {
+			return m.adm_sub_trial();
+		},
+		tone: "confirmed",
+	},
+	past_due: {
+		get label() {
+			return m.adm_sub_late();
+		},
+		tone: "boarding",
+	},
+	unpaid: {
+		get label() {
+			return m.adm_sub_open();
+		},
+		tone: "boarding",
+	},
+	canceled: {
+		get label() {
+			return m.adm_cancelled();
+		},
+		tone: "pending",
+	},
+	none: {
+		get label() {
+			return m.adm_sub_none();
+		},
+		tone: "pending",
+	},
 };
 
 function Members() {
@@ -50,19 +81,16 @@ function Members() {
 				}),
 			),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["members"] }),
-		meta: { success: "Carteirinha reemitida." },
+		meta: { success: m.adm_card_reissued() },
 	});
 
 	return (
 		<div className={styles.page}>
-			<PageHeader
-				title="Sócios"
-				subtitle="Quem pagou virou sócio. A situação da mensalidade vem do Stripe."
-			/>
+			<PageHeader title={m.adm_members()} subtitle={m.adm_members_sub()} />
 			{members.isError && <LoadError query={members} />}
 			<input
 				className={inputClass(false)}
-				placeholder="Buscar por nome, e-mail ou número"
+				placeholder={m.adm_member_search()}
 				value={search}
 				onChange={(e) => {
 					setSearch(e.target.value);
@@ -74,11 +102,11 @@ function Members() {
 				<table className={styles.table}>
 					<thead>
 						<tr>
-							<th scope="col">Nº</th>
-							<th scope="col">Sócio</th>
-							<th scope="col">Cidade</th>
-							<th scope="col">Mensalidade</th>
-							<th scope="col">Desde</th>
+							<th scope="col">{m.adm_number()}</th>
+							<th scope="col">{m.adm_member()}</th>
+							<th scope="col">{m.adm_city()}</th>
+							<th scope="col">{m.adm_fee()}</th>
+							<th scope="col">{m.adm_since()}</th>
 							<th scope="col" />
 						</tr>
 					</thead>
@@ -107,12 +135,16 @@ function Members() {
 										</StatusPill>
 										{member.interval && (
 											<div className={styles.muted}>
-												{member.interval === "year" ? "Anual" : "Mensal"}
+												{member.interval === "year"
+													? m.adm_yearly()
+													: m.adm_monthly()}
 											</div>
 										)}
 										{member.paidUntil && (
 											<div className={styles.muted}>
-												até {formatDate(member.paidUntil)}
+												{m.adm_paid_until({
+													date: formatDate(member.paidUntil),
+												})}
 											</div>
 										)}
 									</td>
@@ -125,15 +157,15 @@ function Members() {
 											busy={
 												reissue.isPending && reissue.variables === member.userId
 											}
-											busyLabel="Reemitindo…"
+											busyLabel={m.adm_reissuing()}
 											disabled={reissue.isPending}
 											onClick={() =>
 												confirm(
-													`Reemitir a carteirinha de ${member.fullName}? O QR antigo deixa de valer.`,
+													m.adm_confirm_reissue({ name: member.fullName }),
 												) && reissue.mutate(member.userId)
 											}
 										>
-											Reemitir carteirinha
+											{m.adm_reissue()}
 										</AdminButton>
 									</td>
 								</tr>
@@ -142,7 +174,7 @@ function Members() {
 					</tbody>
 				</table>
 				{members.data?.items.length === 0 && (
-					<p className={styles.empty}>Nenhum sócio encontrado.</p>
+					<p className={styles.empty}>{m.adm_no_members()}</p>
 				)}
 			</div>
 			{members.data && (

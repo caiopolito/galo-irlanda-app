@@ -14,6 +14,7 @@ import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { fromZonedInput, toZonedInput } from "#/lib/time";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/polls")({ component: Polls });
 
@@ -29,11 +30,11 @@ function Polls() {
 	return (
 		<div className={styles.page}>
 			<PageHeader
-				title="Votações"
-				subtitle="Só sócios com a mensalidade em dia votam. Depois do primeiro voto, opções e sigilo travam."
+				title={m.adm_polls()}
+				subtitle={m.adm_polls_sub()}
 				actions={
 					<AdminButton variant="primary" onClick={() => setEditing("new")}>
-						Nova votação
+						{m.adm_new_poll()}
 					</AdminButton>
 				}
 			/>
@@ -42,7 +43,7 @@ function Polls() {
 					{polls.isPending && <Skeleton lines={4} />}
 					{polls.isError && <LoadError query={polls} />}
 					{polls.data?.length === 0 && (
-						<p className={styles.empty}>Nenhuma votação ainda.</p>
+						<p className={styles.empty}>{m.adm_no_polls()}</p>
 					)}
 					{polls.data?.map((poll) => {
 						const total = poll.options.reduce((sum, o) => sum + o.votes, 0);
@@ -63,18 +64,20 @@ function Polls() {
 										tone={poll.isPublished ? "confirmed" : "pending"}
 										size="sm"
 									>
-										{poll.isPublished ? "Publicada" : "Rascunho"}
+										{poll.isPublished ? m.adm_published_f() : m.adm_draft()}
 									</StatusPill>
 									{poll.isSecret && (
 										<StatusPill tone="muted" size="sm">
-											Secreta
+											{m.adm_secret()}
 										</StatusPill>
 									)}
 								</div>
 								<h2 className={styles.cardTitle}>{poll.title}</h2>
 								<span className={styles.muted}>
-									Até {formatDateTime(poll.closesAt)} · {poll.participants}{" "}
-									votos
+									{m.adm_poll_summary({
+										date: formatDateTime(poll.closesAt),
+										count: poll.participants,
+									})}
 								</span>
 								{poll.options.map((option) => (
 									<span key={option.id} className={styles.muted}>
@@ -156,7 +159,7 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 			await refresh();
 			onDone();
 		},
-		meta: { success: "Votação salva." },
+		meta: { success: m.adm_poll_saved() },
 	});
 	const remove = useMutation({
 		mutationFn: () =>
@@ -169,7 +172,7 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 			await refresh();
 			onDone();
 		},
-		meta: { success: "Votação excluída." },
+		meta: { success: m.adm_poll_deleted() },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -182,16 +185,16 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 		<form className={styles.card} onSubmit={submit}>
 			<div className={styles.pageHeader}>
 				<h2 className={styles.cardTitle}>
-					{poll ? "Editar votação" : "Nova votação"}
+					{poll ? m.adm_edit_poll() : m.adm_new_poll()}
 				</h2>
 				<AdminButton variant="ghost" onClick={onDone}>
-					Fechar
+					{m.adm_close()}
 				</AdminButton>
 			</div>
 			{error && (
 				<Notice tone="error">{error.field("options") ?? error.summary}</Notice>
 			)}
-			<Field label="Pergunta" error={error?.field("title")}>
+			<Field label={m.adm_question()} error={error?.field("title")}>
 				{(id, invalid) => (
 					<input
 						id={id}
@@ -202,7 +205,7 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 					/>
 				)}
 			</Field>
-			<Field label="Descrição">
+			<Field label={m.adm_description()}>
 				{(id) => (
 					<textarea
 						id={id}
@@ -213,7 +216,7 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 					/>
 				)}
 			</Field>
-			<Field label="Opções" hint="Uma por linha (2 a 10).">
+			<Field label={m.adm_options()} hint={m.adm_options_hint()}>
 				{(id) => (
 					<textarea
 						id={id}
@@ -225,7 +228,7 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 					/>
 				)}
 			</Field>
-			<Field label="Abre em (Dublin)">
+			<Field label={m.adm_opens()}>
 				{(id) => (
 					<input
 						id={id}
@@ -237,7 +240,7 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 					/>
 				)}
 			</Field>
-			<Field label="Fecha em (Dublin)" error={error?.field("closesAt")}>
+			<Field label={m.adm_closes()} error={error?.field("closesAt")}>
 				{(id, invalid) => (
 					<input
 						id={id}
@@ -249,10 +252,7 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 					/>
 				)}
 			</Field>
-			<Field
-				label="Anotação à mão (opcional)"
-				hint="Ex.: “se chover, é no pub mesmo”."
-			>
+			<Field label={m.adm_hand_note()} hint={m.adm_hand_note_hint()}>
 				{(id) => (
 					<input
 						id={id}
@@ -269,7 +269,7 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 					checked={values.isSecret}
 					onChange={(e) => set("isSecret", e.target.checked)}
 				/>
-				Voto secreto (ninguém sabe quem votou em quê)
+				{m.adm_secret_vote()}
 			</label>
 			<label className={styles.checkbox}>
 				<input
@@ -277,27 +277,27 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 					checked={values.isPublished}
 					onChange={(e) => set("isPublished", e.target.checked)}
 				/>
-				Publicada para os sócios
+				{m.adm_published_members()}
 			</label>
 			<div className={styles.actions}>
 				<AdminButton
 					type="submit"
 					variant="primary"
 					busy={save.isPending}
-					busyLabel="Salvando…"
+					busyLabel={m.adm_saving()}
 				>
-					Salvar votação
+					{m.adm_save_poll()}
 				</AdminButton>
 				{poll && me.data?.roles.includes("admin") && (
 					<AdminButton
 						variant="danger"
 						busy={remove.isPending}
-						busyLabel="Excluindo…"
+						busyLabel={m.adm_deleting()}
 						onClick={() =>
-							confirm("Excluir a votação e todos os votos?") && remove.mutate()
+							confirm(m.adm_confirm_delete_poll()) && remove.mutate()
 						}
 					>
-						Excluir
+						{m.adm_delete()}
 					</AdminButton>
 				)}
 			</div>

@@ -17,13 +17,29 @@ import { formatDate } from "#/features/admin/ui/labels";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { Pager } from "#/features/admin/ui/Pager";
 import { api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/kits")({ component: Kits });
 
 const FILTERS = [
-	{ label: "A entregar", delivered: false },
-	{ label: "Entregues", delivered: true },
-	{ label: "Todos", delivered: undefined },
+	{
+		get label() {
+			return m.adm_to_deliver();
+		},
+		delivered: false,
+	},
+	{
+		get label() {
+			return m.adm_delivered_pl();
+		},
+		delivered: true,
+	},
+	{
+		get label() {
+			return m.adm_all();
+		},
+		delivered: undefined,
+	},
 ] as const;
 
 function Kits() {
@@ -62,17 +78,14 @@ function Kits() {
 		meta: {
 			success: (_data, variables) =>
 				(variables as { done: boolean }).done
-					? "Kit marcado como entregue."
-					: "Entrega desfeita.",
+					? m.adm_kit_delivered()
+					: m.adm_delivery_undone(),
 		},
 	});
 
 	return (
 		<div className={styles.page}>
-			<PageHeader
-				title="Kits"
-				subtitle="Kits de boas-vindas pagos. Entregou em mãos? Marque aqui."
-			/>
+			<PageHeader title={m.adm_kits()} subtitle={m.adm_kits_sub()} />
 			{kits.isError && <LoadError query={kits} />}
 			<div className={styles.actions}>
 				{FILTERS.map((filter) => (
@@ -90,8 +103,8 @@ function Kits() {
 				))}
 				<input
 					className={inputClass(false)}
-					aria-label="Buscar sócio"
-					placeholder="Buscar por nome, e-mail ou número"
+					aria-label={m.adm_search_member()}
+					placeholder={m.adm_member_search()}
 					value={search}
 					onChange={(e) => {
 						setSearch(e.target.value);
@@ -104,11 +117,11 @@ function Kits() {
 				<table className={styles.table}>
 					<thead>
 						<tr>
-							<th scope="col">Nº</th>
-							<th scope="col">Sócio</th>
-							<th scope="col">Cidade</th>
-							<th scope="col">Pago em</th>
-							<th scope="col">Entrega</th>
+							<th scope="col">{m.adm_number()}</th>
+							<th scope="col">{m.adm_member()}</th>
+							<th scope="col">{m.adm_city()}</th>
+							<th scope="col">{m.adm_paid_on()}</th>
+							<th scope="col">{m.adm_delivery()}</th>
 							<th scope="col" />
 						</tr>
 					</thead>
@@ -138,12 +151,13 @@ function Kits() {
 											tone={kit.deliveredAt ? "confirmed" : "boarding"}
 											size="sm"
 										>
-											{kit.deliveredAt ? "Entregue" : "A entregar"}
+											{kit.deliveredAt ? m.adm_delivered() : m.adm_to_deliver()}
 										</StatusPill>
 										{kit.deliveredAt && (
 											<div className={styles.muted}>
 												{formatDate(kit.deliveredAt)}
-												{kit.deliveredByName && ` por ${kit.deliveredByName}`}
+												{kit.deliveredByName &&
+													` ${m.adm_by({ name: kit.deliveredByName })}`}
 											</div>
 										)}
 									</td>
@@ -151,20 +165,20 @@ function Kits() {
 										<AdminButton
 											variant={kit.deliveredAt ? "ghost" : "primary"}
 											busy={busy}
-											busyLabel="Salvando…"
+											busyLabel={m.adm_saving()}
 											disabled={delivery.isPending}
 											onClick={() => {
 												if (!kit.deliveredAt)
 													delivery.mutate({ kit, done: true });
 												else if (
 													confirm(
-														`Desfazer a entrega do kit de ${kit.fullName}?`,
+														m.adm_confirm_undo_kit({ name: kit.fullName }),
 													)
 												)
 													delivery.mutate({ kit, done: false });
 											}}
 										>
-											{kit.deliveredAt ? "Desfazer" : "Marcar como entregue"}
+											{kit.deliveredAt ? m.adm_undo() : m.adm_mark_delivered()}
 										</AdminButton>
 									</td>
 								</tr>
@@ -175,8 +189,8 @@ function Kits() {
 				{kits.data?.items.length === 0 && (
 					<p className={styles.empty}>
 						{delivered === false && !search
-							? "Nenhum kit esperando entrega."
-							: "Nenhum kit encontrado."}
+							? m.adm_no_pending_kits()
+							: m.adm_no_kits()}
 					</p>
 				)}
 			</div>

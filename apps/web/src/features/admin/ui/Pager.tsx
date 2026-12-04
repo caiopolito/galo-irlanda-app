@@ -1,3 +1,4 @@
+import { m } from "#/paraglide/messages.js";
 import { AdminButton } from "./AdminButton";
 import styles from "./admin.module.css";
 
@@ -12,15 +13,13 @@ export function Pager({ page, pageSize, total, onPage }: PagerProps) {
 	const pages = Math.max(1, Math.ceil(total / pageSize));
 	if (pages === 1) return null;
 	return (
-		<nav className={styles.pager} aria-label="Paginação">
+		<nav className={styles.pager} aria-label={m.adm_pagination()}>
 			<AdminButton disabled={page <= 1} onClick={() => onPage(page - 1)}>
-				Anterior
+				{m.adm_previous()}
 			</AdminButton>
-			<span>
-				Página {page} de {pages}
-			</span>
+			<span>{m.adm_page_of({ page, pages })}</span>
 			<AdminButton disabled={page >= pages} onClick={() => onPage(page + 1)}>
-				Próxima
+				{m.adm_next()}
 			</AdminButton>
 		</nav>
 	);

@@ -11,6 +11,7 @@ import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { PhotoPicker } from "#/features/admin/ui/PhotoPicker";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/cities")({ component: Cities });
 
@@ -22,10 +23,7 @@ function Cities() {
 
 	return (
 		<div className={styles.page}>
-			<PageHeader
-				title="Cidades"
-				subtitle="Os “portões” da seção “Três portões, uma Massa só.”"
-			/>
+			<PageHeader title={m.adm_cities()} subtitle={m.adm_cities_sub()} />
 			{cities.isPending && <Skeleton />}
 			{cities.isError && <LoadError query={cities} />}
 			{cities.data?.map((city) => (
@@ -61,7 +59,7 @@ function CityCard({ city }: { city: Schemas["ListCitiesItem"] }) {
 				}),
 			),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cities"] }),
-		meta: { success: "Cidade salva." },
+		meta: { success: m.adm_city_saved() },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -77,7 +75,7 @@ function CityCard({ city }: { city: Schemas["ListCitiesItem"] }) {
 			</h2>
 			{error && <Notice tone="error">{error.summary}</Notice>}
 			<div className={styles.form}>
-				<Field label="Nome" error={error?.field("name")}>
+				<Field label={m.adm_name()} error={error?.field("name")}>
 					{(id, invalid) => (
 						<input
 							id={id}
@@ -88,7 +86,7 @@ function CityCard({ city }: { city: Schemas["ListCitiesItem"] }) {
 						/>
 					)}
 				</Field>
-				<Field label="Ordem">
+				<Field label={m.adm_order()}>
 					{(id) => (
 						<input
 							id={id}
@@ -101,7 +99,7 @@ function CityCard({ city }: { city: Schemas["ListCitiesItem"] }) {
 						/>
 					)}
 				</Field>
-				<Field label="Texto" full>
+				<Field label={m.adm_text()} full>
 					{(id) => (
 						<textarea
 							id={id}
@@ -113,7 +111,7 @@ function CityCard({ city }: { city: Schemas["ListCitiesItem"] }) {
 						/>
 					)}
 				</Field>
-				<Field label="Foto">
+				<Field label={m.adm_photo()}>
 					{() => (
 						<PhotoPicker
 							value={values.photoId}
@@ -129,7 +127,7 @@ function CityCard({ city }: { city: Schemas["ListCitiesItem"] }) {
 							setValues({ ...values, isActive: e.target.checked })
 						}
 					/>
-					Aparece no site
+					{m.adm_shows_on_site()}
 				</label>
 			</div>
 			<div className={styles.actions}>
@@ -137,9 +135,9 @@ function CityCard({ city }: { city: Schemas["ListCitiesItem"] }) {
 					type="submit"
 					variant="primary"
 					busy={save.isPending}
-					busyLabel="Salvando…"
+					busyLabel={m.adm_saving()}
 				>
-					Salvar
+					{m.adm_save()}
 				</AdminButton>
 			</div>
 		</form>
@@ -165,7 +163,7 @@ function NewCity() {
 			setValues({ code: "", name: "" });
 			await queryClient.invalidateQueries({ queryKey: ["cities"] });
 		},
-		meta: { success: "Cidade adicionada." },
+		meta: { success: m.adm_city_added() },
 	});
 	const error = create.error instanceof ApiError ? create.error : null;
 
@@ -177,12 +175,12 @@ function NewCity() {
 				create.mutate();
 			}}
 		>
-			<h2 className={styles.cardTitle}>Nova cidade</h2>
+			<h2 className={styles.cardTitle}>{m.adm_new_city()}</h2>
 			{error && <Notice tone="error">{error.summary}</Notice>}
 			<div className={styles.form}>
 				<Field
-					label="Código"
-					hint="Três letras, como os aeroportos: SNN, LMK…"
+					label={m.adm_code()}
+					hint={m.adm_code_hint()}
 					error={error?.field("code")}
 				>
 					{(id, invalid) => (
@@ -198,7 +196,7 @@ function NewCity() {
 						/>
 					)}
 				</Field>
-				<Field label="Nome" error={error?.field("name")}>
+				<Field label={m.adm_name()} error={error?.field("name")}>
 					{(id, invalid) => (
 						<input
 							id={id}
@@ -214,9 +212,9 @@ function NewCity() {
 				<AdminButton
 					type="submit"
 					busy={create.isPending}
-					busyLabel="Adicionando…"
+					busyLabel={m.adm_adding()}
 				>
-					Adicionar cidade
+					{m.adm_add_city()}
 				</AdminButton>
 			</div>
 		</form>

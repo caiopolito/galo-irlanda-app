@@ -9,30 +9,61 @@ import { formatDateTime } from "#/features/admin/ui/labels";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { Pager } from "#/features/admin/ui/Pager";
 import { api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/history")({
 	component: History,
 });
 
 const ENTITY_TYPES: Record<string, string> = {
-	event: "Eventos",
-	post: "Notícias",
-	photo: "Fotos",
-	city: "Cidades",
-	venue: "Locais",
-	milestone: "Marcos",
-	user: "Usuários",
+	get event() {
+		return m.adm_nav_events();
+	},
+	get post() {
+		return m.adm_nav_posts();
+	},
+	get photo() {
+		return m.adm_photos();
+	},
+	get city() {
+		return m.adm_cities();
+	},
+	get venue() {
+		return m.adm_venues();
+	},
+	get milestone() {
+		return m.adm_milestones();
+	},
+	get user() {
+		return m.adm_users();
+	},
 };
 
 const ACTIONS: Record<string, string> = {
-	create: "criou",
-	update: "editou",
-	delete: "excluiu",
-	invite: "convidou",
-	role_grant: "deu papel",
-	role_revoke: "tirou papel",
-	disable: "desativou",
-	enable: "reativou",
+	get create() {
+		return m.adm_did_create();
+	},
+	get update() {
+		return m.adm_did_update();
+	},
+	get delete() {
+		return m.adm_did_delete();
+	},
+	get invite() {
+		return m.adm_did_invite();
+	},
+	get role_grant() {
+		return m.adm_did_grant();
+	},
+	get role_revoke() {
+		return m.adm_did_revoke();
+	},
+	get disable() {
+		return m.adm_did_disable();
+	},
+	get enable() {
+		return m.adm_did_enable();
+	},
 };
 
 /** {"title":["antes","depois"]} → "title: antes → depois". */
@@ -66,13 +97,13 @@ function History() {
 
 	return (
 		<div className={styles.page}>
-			<PageHeader title="Histórico" subtitle="Quem mudou o quê e quando." />
+			<PageHeader title={m.adm_history()} subtitle={m.adm_history_sub()} />
 			<div className={styles.segmented}>
 				<AdminButton
 					selected={!entityType}
 					onClick={() => setEntityType(undefined)}
 				>
-					Tudo
+					{m.adm_everything()}
 				</AdminButton>
 				{Object.entries(ENTITY_TYPES).map(([key, label]) => (
 					<AdminButton
@@ -88,18 +119,16 @@ function History() {
 				))}
 			</div>
 			{history.isError && (
-				<LoadError query={history}>
-					Não deu pra carregar o histórico. Só admins veem esta página.
-				</LoadError>
+				<LoadError query={history}>{m.adm_history_failed()}</LoadError>
 			)}
 			<div className={styles.tableWrap} aria-busy={history.isPlaceholderData}>
 				<table className={styles.table}>
 					<thead>
 						<tr>
-							<th scope="col">Quando</th>
-							<th scope="col">Quem</th>
-							<th scope="col">O quê</th>
-							<th scope="col">Mudanças</th>
+							<th scope="col">{m.adm_when()}</th>
+							<th scope="col">{m.adm_who()}</th>
+							<th scope="col">{m.adm_what()}</th>
+							<th scope="col">{m.adm_changes()}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -111,7 +140,7 @@ function History() {
 								</td>
 								<td>
 									{item.actorName ?? (
-										<span className={styles.muted}>sistema</span>
+										<span className={styles.muted}>{m.adm_system()}</span>
 									)}
 								</td>
 								<td>
@@ -129,7 +158,7 @@ function History() {
 					</tbody>
 				</table>
 				{history.data?.items.length === 0 && (
-					<p className={styles.empty}>Nada por aqui ainda.</p>
+					<p className={styles.empty}>{m.adm_nothing()}</p>
 				)}
 			</div>
 			{history.data && (

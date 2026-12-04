@@ -13,6 +13,7 @@ import {
 } from "#/features/admin/ui/labels";
 import { Notice } from "#/features/admin/ui/Notice";
 import { ApiError, api, photoUrl, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 import { PhotoTags } from "./PhotoTags";
 
 type Photo = Schemas["GetPhotoResponse"];
@@ -33,7 +34,7 @@ export function PhotoEditor({
 
 	if (photo.isPending) return <PageLoader />;
 	if (photo.isError)
-		return <LoadError query={photo}>Foto não encontrada.</LoadError>;
+		return <LoadError query={photo}>{m.adm_photo_missing()}</LoadError>;
 	return (
 		<PhotoEditorForm
 			key={photo.data.version}
@@ -92,7 +93,7 @@ function PhotoEditorForm({
 				}),
 			),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["photos"] }),
-		meta: { success: "Foto salva." },
+		meta: { success: m.adm_photo_saved() },
 	});
 	const remove = useMutation({
 		mutationFn: () => unwrap(api.DELETE("/api/admin/photos/{id}", path)),
@@ -100,7 +101,7 @@ function PhotoEditorForm({
 			await queryClient.invalidateQueries({ queryKey: ["photos"] });
 			onClose();
 		},
-		meta: { success: "Foto excluída." },
+		meta: { success: m.adm_photo_deleted() },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -112,9 +113,9 @@ function PhotoEditorForm({
 	return (
 		<form className={styles.card} onSubmit={submit}>
 			<div className={styles.pageHeader}>
-				<h2 className={styles.cardTitle}>Editar foto</h2>
+				<h2 className={styles.cardTitle}>{m.adm_edit_photo()}</h2>
 				<AdminButton variant="ghost" onClick={onClose}>
-					Fechar
+					{m.adm_close()}
 				</AdminButton>
 			</div>
 			<img
@@ -129,9 +130,9 @@ function PhotoEditorForm({
 			{error && <Notice tone="error">{error.summary}</Notice>}
 
 			<Field
-				label="Descrição (texto alternativo)"
+				label={m.adm_alt()}
 				error={error?.field("altText")}
-				hint="O que aparece na foto, para quem não enxerga. Obrigatória para foto pública."
+				hint={m.adm_alt_hint()}
 			>
 				{(fieldId, invalid) => (
 					<input
@@ -143,7 +144,7 @@ function PhotoEditorForm({
 					/>
 				)}
 			</Field>
-			<Field label="Título" hint="Em negrito no mural: “Gol aos 44.”">
+			<Field label={m.adm_title()} hint={m.adm_wall_title_hint()}>
 				{(fieldId) => (
 					<input
 						id={fieldId}
@@ -154,7 +155,7 @@ function PhotoEditorForm({
 					/>
 				)}
 			</Field>
-			<Field label="Legenda">
+			<Field label={m.adm_caption()}>
 				{(fieldId) => (
 					<input
 						id={fieldId}
@@ -165,7 +166,7 @@ function PhotoEditorForm({
 					/>
 				)}
 			</Field>
-			<Field label="Data da foto">
+			<Field label={m.adm_photo_date()}>
 				{(fieldId) => (
 					<input
 						id={fieldId}
@@ -178,12 +179,14 @@ function PhotoEditorForm({
 			</Field>
 
 			<Field
-				label="Consentimento"
+				label={m.adm_consent()}
 				error={error?.field("consentBasis")}
 				hint={
 					photo.consentConfirmedAt
-						? `Confirmado em ${formatDateTime(photo.consentConfirmedAt)}.`
-						: "Quem aparece na foto concordou em ela ir para o site?"
+						? m.adm_consent_at({
+								date: formatDateTime(photo.consentConfirmedAt),
+							})
+						: m.adm_consent_question()
 				}
 			>
 				{(fieldId, invalid) => (
@@ -214,10 +217,7 @@ function PhotoEditorForm({
 					</select>
 				)}
 			</Field>
-			<Field
-				label="Observação do consentimento"
-				hint="Ex.: “ok no grupo do WhatsApp em 02/11”."
-			>
+			<Field label={m.adm_consent_note()} hint={m.adm_consent_note_hint()}>
 				{(fieldId) => (
 					<input
 						id={fieldId}
@@ -228,7 +228,7 @@ function PhotoEditorForm({
 					/>
 				)}
 			</Field>
-			<Field label="Quem vê" error={error?.field("visibility")}>
+			<Field label={m.adm_who_sees()} error={error?.field("visibility")}>
 				{(fieldId, invalid) => (
 					<select
 						id={fieldId}
@@ -253,13 +253,13 @@ function PhotoEditorForm({
 					disabled={values.visibility !== "public"}
 					onChange={(e) => set("wallFeatured", e.target.checked)}
 				/>
-				Mostrar no mural da home (Bagagem de mão)
+				{m.adm_show_on_wall()}
 			</label>
 			{error?.field("wallFeatured") && (
 				<span className={styles.error}>{error.field("wallFeatured")}</span>
 			)}
 			{values.wallFeatured && (
-				<Field label="Posição no mural" hint="1 aparece primeiro.">
+				<Field label={m.adm_wall_position()} hint={m.adm_wall_position_hint()}>
 					{(fieldId) => (
 						<input
 							id={fieldId}
@@ -280,20 +280,19 @@ function PhotoEditorForm({
 					type="submit"
 					variant="primary"
 					busy={save.isPending}
-					busyLabel="Salvando…"
+					busyLabel={m.adm_saving()}
 				>
-					Salvar foto
+					{m.adm_save_photo()}
 				</AdminButton>
 				<AdminButton
 					variant="danger"
 					busy={remove.isPending}
-					busyLabel="Excluindo…"
+					busyLabel={m.adm_deleting()}
 					onClick={() =>
-						confirm("Excluir esta foto? Ela sai do site na hora.") &&
-						remove.mutate()
+						confirm(m.adm_confirm_delete_photo()) && remove.mutate()
 					}
 				>
-					Excluir
+					{m.adm_delete()}
 				</AdminButton>
 			</div>
 		</form>

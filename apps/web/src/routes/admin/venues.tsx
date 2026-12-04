@@ -11,6 +11,7 @@ import { Field, inputClass, selectClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/admin/venues")({ component: Venues });
 
@@ -26,11 +27,11 @@ function Venues() {
 	return (
 		<div className={styles.page}>
 			<PageHeader
-				title="Locais"
-				subtitle="Pubs parceiros e lugares dos encontros."
+				title={m.adm_venues()}
+				subtitle={m.adm_venues_sub()}
 				actions={
 					<AdminButton variant="primary" onClick={() => setEditing("new")}>
-						Novo local
+						{m.adm_new_venue()}
 					</AdminButton>
 				}
 			/>
@@ -40,8 +41,8 @@ function Venues() {
 					<table className={styles.table}>
 						<thead>
 							<tr>
-								<th scope="col">Local</th>
-								<th scope="col">Cidade</th>
+								<th scope="col">{m.adm_venue()}</th>
+								<th scope="col">{m.adm_city()}</th>
 								<th scope="col" />
 							</tr>
 						</thead>
@@ -72,12 +73,12 @@ function Venues() {
 										<span className={styles.badges}>
 											{venue.isPartner && (
 												<StatusPill tone="boarding" size="sm">
-													Parceiro
+													{m.adm_partner()}
 												</StatusPill>
 											)}
 											{!venue.isActive && (
 												<StatusPill tone="pending" size="sm">
-													Inativo
+													{m.adm_inactive()}
 												</StatusPill>
 											)}
 										</span>
@@ -87,7 +88,7 @@ function Venues() {
 						</tbody>
 					</table>
 					{venues.data?.length === 0 && (
-						<p className={styles.empty}>Nenhum local cadastrado.</p>
+						<p className={styles.empty}>{m.adm_no_venues()}</p>
 					)}
 				</div>
 				{editing && (
@@ -166,7 +167,7 @@ function VenueForm({
 			await queryClient.invalidateQueries({ queryKey: ["venues"] });
 			onDone();
 		},
-		meta: { success: "Local salvo." },
+		meta: { success: m.adm_venue_saved() },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -179,15 +180,15 @@ function VenueForm({
 		<form className={styles.card} onSubmit={submit}>
 			<div className={styles.pageHeader}>
 				<h2 className={styles.cardTitle}>
-					{venue ? "Editar local" : "Novo local"}
+					{venue ? m.adm_edit_venue() : m.adm_new_venue()}
 				</h2>
 				<AdminButton variant="ghost" onClick={onDone}>
-					Fechar
+					{m.adm_close()}
 				</AdminButton>
 			</div>
 			{error && <Notice tone="error">{error.summary}</Notice>}
 			{!venue && (
-				<Field label="Cidade" error={error?.field("cityCode")}>
+				<Field label={m.adm_city()} error={error?.field("cityCode")}>
 					{(id, invalid) => (
 						<select
 							id={id}
@@ -204,7 +205,7 @@ function VenueForm({
 					)}
 				</Field>
 			)}
-			<Field label="Nome" error={error?.field("name")}>
+			<Field label={m.adm_name()} error={error?.field("name")}>
 				{(id, invalid) => (
 					<input
 						id={id}
@@ -215,7 +216,7 @@ function VenueForm({
 					/>
 				)}
 			</Field>
-			<Field label="Bairro">
+			<Field label={m.adm_neighbourhood()}>
 				{(id) => (
 					<input
 						id={id}
@@ -225,7 +226,7 @@ function VenueForm({
 					/>
 				)}
 			</Field>
-			<Field label="Endereço">
+			<Field label={m.adm_address()}>
 				{(id) => (
 					<input
 						id={id}
@@ -236,7 +237,7 @@ function VenueForm({
 				)}
 			</Field>
 			<Field
-				label="Link do mapa"
+				label={m.adm_map_link()}
 				error={error?.field("mapsUrl")}
 				hint="https://…"
 			>
@@ -250,7 +251,7 @@ function VenueForm({
 					/>
 				)}
 			</Field>
-			<Field label="Site" error={error?.field("websiteUrl")}>
+			<Field label={m.adm_website()} error={error?.field("websiteUrl")}>
 				{(id, invalid) => (
 					<input
 						id={id}
@@ -261,7 +262,7 @@ function VenueForm({
 					/>
 				)}
 			</Field>
-			<Field label="Observações">
+			<Field label={m.adm_notes()}>
 				{(id) => (
 					<input
 						id={id}
@@ -277,7 +278,7 @@ function VenueForm({
 					checked={values.isPartner}
 					onChange={(e) => set("isPartner", e.target.checked)}
 				/>
-				Pub parceiro
+				{m.adm_partner_pub()}
 			</label>
 			<label className={styles.checkbox}>
 				<input
@@ -285,7 +286,7 @@ function VenueForm({
 					checked={values.showsWithSound}
 					onChange={(e) => set("showsWithSound", e.target.checked)}
 				/>
-				Passa o Galo com som
+				{m.adm_shows_match()}
 			</label>
 			{venue && (
 				<label className={styles.checkbox}>
@@ -294,7 +295,7 @@ function VenueForm({
 						checked={values.isActive}
 						onChange={(e) => set("isActive", e.target.checked)}
 					/>
-					Ativo (desmarque em vez de excluir)
+					{m.adm_active_hint()}
 				</label>
 			)}
 			<div className={styles.actions}>
@@ -302,9 +303,9 @@ function VenueForm({
 					type="submit"
 					variant="primary"
 					busy={save.isPending}
-					busyLabel="Salvando…"
+					busyLabel={m.adm_saving()}
 				>
-					Salvar local
+					{m.adm_save_venue()}
 				</AdminButton>
 			</div>
 		</form>

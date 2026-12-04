@@ -4,6 +4,7 @@ import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { Notice } from "#/features/admin/ui/Notice";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 import { FixturePicker } from "./FixturePicker";
 
 interface FixtureLinkCardProps {
@@ -37,7 +38,7 @@ export function FixtureLinkCard({
 			setChosen("");
 			await refresh();
 		},
-		meta: { success: "Evento vinculado ao calendário." },
+		meta: { success: m.adm_event_linked() },
 	});
 	const unlink = useMutation({
 		mutationFn: () =>
@@ -47,14 +48,14 @@ export function FixtureLinkCard({
 				}),
 			),
 		onSuccess: refresh,
-		meta: { success: "Evento desvinculado." },
+		meta: { success: m.adm_event_unlinked() },
 	});
 	const error = link.error ?? unlink.error;
 	const apiError = error instanceof ApiError ? error : null;
 
 	return (
 		<section className={styles.card}>
-			<h2 className={styles.cardTitle}>Calendário de jogos</h2>
+			<h2 className={styles.cardTitle}>{m.adm_fixture_calendar()}</h2>
 			{apiError && (
 				<Notice tone="error">
 					{apiError.field("fixtureId") ?? apiError.summary}
@@ -62,25 +63,21 @@ export function FixtureLinkCard({
 			)}
 			{fixtureId ? (
 				<div className={styles.form}>
-					<p className={styles.muted}>
-						Horário, adversário e campeonato vêm do calendário e se atualizam
-						sozinhos (jogo adiado ou cancelado também). Para editar esses campos
-						à mão, desvincule.
-					</p>
+					<p className={styles.muted}>{m.adm_linked_note()}</p>
 					<AdminButton
 						variant="secondary"
 						busy={unlink.isPending}
-						busyLabel="Desvinculando…"
+						busyLabel={m.adm_unlinking()}
 						onClick={() => unlink.mutate()}
 					>
-						Desvincular do calendário
+						{m.adm_unlink()}
 					</AdminButton>
 				</div>
 			) : (
 				<div className={styles.form}>
 					<FixturePicker
-						label="Vincular a um jogo"
-						hint="Pega horário, adversário e campeonato do calendário. O título e o resto ficam como estão."
+						label={m.adm_link_fixture()}
+						hint={m.adm_link_hint()}
 						value={chosen}
 						onChange={(fixture) => setChosen(fixture?.id ?? "")}
 					/>
@@ -88,10 +85,10 @@ export function FixtureLinkCard({
 						variant="primary"
 						disabled={chosen === ""}
 						busy={link.isPending}
-						busyLabel="Vinculando…"
+						busyLabel={m.adm_linking()}
 						onClick={() => link.mutate()}
 					>
-						Vincular
+						{m.adm_link()}
 					</AdminButton>
 				</div>
 			)}

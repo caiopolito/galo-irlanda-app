@@ -14,6 +14,7 @@ import { Notice } from "#/features/admin/ui/Notice";
 import { PhotoPicker } from "#/features/admin/ui/PhotoPicker";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { formatDualTime, fromZonedInput, toZonedInput } from "#/lib/time";
+import { m } from "#/paraglide/messages.js";
 import { type FixtureItem, FixturePicker } from "./FixturePicker";
 
 const OTHER_PLACE = "__outro__";
@@ -177,17 +178,17 @@ export function EventForm({
 			{apiError && <Notice tone="error">{apiError.summary}</Notice>}
 
 			<section className={styles.card}>
-				<h2 className={styles.cardTitle}>O que e quando</h2>
+				<h2 className={styles.cardTitle}>{m.adm_what_when()}</h2>
 				<div className={styles.form}>
 					{isNew && (
 						<FixturePicker
-							label="Jogo do calendário"
-							hint="Escolha o jogo e o horário, adversário e campeonato vêm prontos. Encontros e jogos fora do calendário: deixe em branco."
+							label={m.adm_fixture()}
+							hint={m.adm_fixture_hint()}
 							value={values.fixtureId}
 							onChange={pickFixture}
 						/>
 					)}
-					<Field label="Tipo">
+					<Field label={m.adm_kind()}>
 						{(id) => (
 							<select
 								id={id}
@@ -207,9 +208,9 @@ export function EventForm({
 						)}
 					</Field>
 					<Field
-						label="Título"
+						label={m.adm_title()}
 						error={apiError?.field("title")}
-						hint="Como aparece no painel."
+						hint={m.adm_title_hint()}
 					>
 						{(id, invalid) => (
 							<input
@@ -225,7 +226,10 @@ export function EventForm({
 					</Field>
 					{isMatch && (
 						<>
-							<Field label="Adversário" error={apiError?.field("opponent")}>
+							<Field
+								label={m.adm_opponent()}
+								error={apiError?.field("opponent")}
+							>
 								{(id, invalid) => (
 									<input
 										id={id}
@@ -236,13 +240,13 @@ export function EventForm({
 									/>
 								)}
 							</Field>
-							<Field label="Campeonato">
+							<Field label={m.adm_competition()}>
 								{(id) => (
 									<input
 										id={id}
 										disabled={linked}
 										className={inputClass(false)}
-										placeholder="Brasileirão, Libertadores…"
+										placeholder={m.adm_competition_ph()}
 										value={values.competition}
 										onChange={(e) => set("competition", e.target.value)}
 									/>
@@ -251,9 +255,9 @@ export function EventForm({
 						</>
 					)}
 					<Field
-						label="Data e hora em Dublin"
+						label={m.adm_date_dublin()}
 						error={apiError?.field("startsAt")}
-						hint={preview ?? "Horário local da Irlanda."}
+						hint={preview ?? m.adm_irish_time()}
 					>
 						{(id, invalid) => (
 							<input
@@ -267,7 +271,7 @@ export function EventForm({
 							/>
 						)}
 					</Field>
-					<Field label="Situação">
+					<Field label={m.adm_situation()}>
 						{(id) => (
 							<select
 								id={id}
@@ -289,9 +293,9 @@ export function EventForm({
 			</section>
 
 			<section className={styles.card}>
-				<h2 className={styles.cardTitle}>Onde</h2>
+				<h2 className={styles.cardTitle}>{m.adm_where()}</h2>
 				<div className={styles.form}>
-					<Field label="Cidade" error={apiError?.field("cityCode")}>
+					<Field label={m.adm_city()} error={apiError?.field("cityCode")}>
 						{(id, invalid) => (
 							<select
 								id={id}
@@ -314,9 +318,9 @@ export function EventForm({
 						)}
 					</Field>
 					<Field
-						label="Local"
+						label={m.adm_venue()}
 						error={apiError?.field("venueId")}
-						hint="Cadastre pubs e lugares em Locais."
+						hint={m.adm_venue_hint()}
 					>
 						{(id, invalid) => (
 							<select
@@ -325,34 +329,34 @@ export function EventForm({
 								value={values.venueId}
 								onChange={(e) => set("venueId", e.target.value)}
 							>
-								<option value="">Escolha…</option>
+								<option value="">{m.adm_choose()}</option>
 								{cityVenues.map((venue) => (
 									<option key={venue.id} value={venue.id}>
 										{venue.name}
 										{venue.neighborhood ? ` (${venue.neighborhood})` : ""}
 									</option>
 								))}
-								<option value={OTHER_PLACE}>Outro / a definir</option>
+								<option value={OTHER_PLACE}>{m.adm_other_tbd()}</option>
 							</select>
 						)}
 					</Field>
 					{(values.venueId === OTHER_PLACE || values.venueId === "") && (
 						<Field
-							label="Descreva o local"
+							label={m.adm_describe_venue()}
 							error={apiError?.field("venueNote")}
 						>
 							{(id, invalid) => (
 								<input
 									id={id}
 									className={inputClass(invalid)}
-									placeholder="Phoenix Park, casa do fulano, a definir…"
+									placeholder={m.adm_describe_venue_ph()}
 									value={values.venueNote}
 									onChange={(e) => set("venueNote", e.target.value)}
 								/>
 							)}
 						</Field>
 					)}
-					<Field label="Volta pra casa" hint="Ônibus noturno, carona…">
+					<Field label={m.adm_way_home()} hint={m.adm_way_home_hint()}>
 						{(id) => (
 							<input
 								id={id}
@@ -366,9 +370,9 @@ export function EventForm({
 			</section>
 
 			<section className={styles.card}>
-				<h2 className={styles.cardTitle}>Detalhes</h2>
+				<h2 className={styles.cardTitle}>{m.adm_details()}</h2>
 				<div className={styles.form}>
-					<Field label="Vagas" hint="Deixe vazio se não houver limite.">
+					<Field label={m.adm_capacity()} hint={m.adm_capacity_hint()}>
 						{(id) => (
 							<input
 								id={id}
@@ -380,10 +384,7 @@ export function EventForm({
 							/>
 						)}
 					</Field>
-					<Field
-						label="Confirmados / vagas ocupadas"
-						error={apiError?.field("spotsTaken")}
-					>
+					<Field label={m.adm_taken()} error={apiError?.field("spotsTaken")}>
 						{(id, invalid) => (
 							<input
 								id={id}
@@ -395,11 +396,7 @@ export function EventForm({
 							/>
 						)}
 					</Field>
-					<Field
-						label="Foto de capa"
-						full
-						hint="Usada no destaque do próximo jogo."
-					>
+					<Field label={m.adm_cover()} full hint={m.adm_cover_hint()}>
 						{() => (
 							<PhotoPicker
 								value={values.coverPhotoId}
@@ -407,7 +404,7 @@ export function EventForm({
 							/>
 						)}
 					</Field>
-					<Field label="Descrição" full hint="Markdown.">
+					<Field label={m.adm_description()} full hint={m.adm_markdown()}>
 						{(id) => (
 							<textarea
 								id={id}
@@ -424,7 +421,7 @@ export function EventForm({
 								checked={values.publish}
 								onChange={(e) => set("publish", e.target.checked)}
 							/>
-							Publicar no site ao salvar
+							{m.adm_publish_on_save()}
 						</label>
 					)}
 				</div>
@@ -435,9 +432,9 @@ export function EventForm({
 					type="submit"
 					variant="primary"
 					busy={saving}
-					busyLabel="Salvando…"
+					busyLabel={m.adm_saving()}
 				>
-					{isNew ? "Criar evento" : "Salvar alterações"}
+					{isNew ? m.adm_create_event() : m.adm_save_changes()}
 				</AdminButton>
 				{extraActions}
 			</div>

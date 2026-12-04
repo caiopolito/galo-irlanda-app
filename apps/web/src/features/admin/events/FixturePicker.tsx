@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Field, selectClass } from "#/features/admin/ui/Field";
 import { api, unwrap } from "#/lib/api";
 import { formatDayMonth, formatDualTime } from "#/lib/time";
+import { m } from "#/paraglide/messages.js";
 
 export type FixtureItem = Schemas["ListFixturesItem"];
 
@@ -44,7 +45,7 @@ export function FixturePicker({
 			hint={
 				hint ??
 				(fixtures.isSuccess && items.length === 0
-					? "Nenhum jogo livre no calendário agora (ele é atualizado todo dia de manhã)."
+					? m.adm_no_fixture()
 					: undefined)
 			}
 		>
@@ -59,7 +60,9 @@ export function FixturePicker({
 					}
 				>
 					<option value="">
-						{fixtures.isPending ? "Carregando jogos…" : "Nenhum: digitar à mão"}
+						{fixtures.isPending
+							? m.adm_loading_fixtures()
+							: m.adm_type_by_hand()}
 					</option>
 					{items.map((item) => (
 						<option key={item.id} value={item.id}>
