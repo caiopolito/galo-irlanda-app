@@ -11,6 +11,7 @@ public static class AuthModule
     public static IServiceCollection AddAuthFeature(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<SessionTicketStore>();
+        services.AddScoped<MagicLinks>();
         services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
             .Configure<SessionTicketStore>((options, store) => options.SessionStore = store);
 
@@ -32,10 +33,12 @@ public static class AuthModule
         ConsumeMagicLink.Map(groups.Auth);
         GetMe.Map(groups.Auth);
         Logout.Map(groups.Auth);
+        Signup.Map(groups.Auth);
+        ConfirmSignup.Map(groups.Auth);
     }
 
     // No Fly.io o IP real do cliente vem no header Fly-Client-IP.
-    private static string ClientIp(HttpContext context) =>
+    internal static string ClientIp(HttpContext context) =>
         context.Request.Headers["Fly-Client-IP"].FirstOrDefault()
         ?? context.Connection.RemoteIpAddress?.ToString()
         ?? "desconhecido";

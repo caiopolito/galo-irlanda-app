@@ -1,10 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
+using GaloIrlanda.Api.Common.Auth;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Features.Landing;
 using GaloIrlanda.Api.Features.MemberArea;
 using GaloIrlanda.Api.Features.Membership;
 using GaloIrlanda.Api.Integrations.Stripe;
+using GaloIrlanda.Api.Integrations.Turnstile;
 using GaloIrlanda.Api.Tests.Support;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -31,7 +33,7 @@ public sealed class PlansTests(ApiFactory api) : IAsyncLifetime
 
     private async Task<HttpResponseMessage> Checkout(MembershipPlan? plan, string email = "maria@teste.local") =>
         await (await api.CreateClientAsAsync(role: null)).PostAsJsonAsync("/api/public/membership/checkout",
-            new StartCheckout.Request("Maria da Silva", email, "DUB", null, null, plan), Json.Options, Ct);
+            new StartCheckout.Request("Maria da Silva", email, "DUB", "+353 85 123 4567", null, plan), Json.Options, Ct);
 
     private async Task<ListMembershipPlans.Response> Plans() =>
         (await api.CreateClient().GetFromJsonAsync<ListMembershipPlans.Response>(
@@ -99,25 +101,87 @@ public sealed class PlansTests(ApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Checkout_checks_the_phone_when_one_is_given()
+    public async Task Checkout_requires_a_valid_phone()
     {
         var client = await api.CreateClientAsAsync(role: null);
-        Task<HttpResponseMessage> Pay(string phone) => client.PostAsJsonAsync("/api/public/membership/checkout",
+        Task<HttpResponseMessage> Pay(string? phone) => client.PostAsJsonAsync("/api/public/membership/checkout",
             new StartCheckout.Request("Maria", "maria@teste.local", "DUB", phone, null), Json.Options, Ct);
 
+        Assert.Equal(HttpStatusCode.BadRequest, (await Pay(null)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Pay("12345")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Pay("+353 85 123 4567")).StatusCode);
         Assert.Equal("+353851234567", Assert.Single(api.Stripe.Checkouts).Metadata["phone"]);
     }
 
     [Fact]
-    public async Task Returning_member_keeps_the_same_stripe_customer()
+    public async Task Checkout_without_signing_in_refuses_an_email_that_has_an_account()
+    {
+        await api.SeedAsync(new User { Email = "conta@teste.local", DisplayName = "Conta" });
+
+        var response = await Checkout(MembershipPlan.Monthly, "CONTA@teste.local");
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Empty(api.Stripe.Checkouts);
+    }
+
+    [Theory]
+    [InlineData(TurnstileResult.Rejected, HttpStatusCode.BadRequest)]
+    [InlineData(TurnstileResult.Unavailable, HttpStatusCode.ServiceUnavailable)]
+    public async Task Anonymous_checkout_needs_to_pass_turnstile(TurnstileResult result, HttpStatusCode expected)
+    {
+        api.Turnstile.Result = result;
+
+        Assert.Equal(expected, (await Checkout(MembershipPlan.Monthly)).StatusCode);
+        Assert.Empty(api.Stripe.Checkouts);
+    }
+
+    [Fact]
+    public async Task Signed_in_account_pays_with_its_own_data()
+    {
+        var (client, userId) = await api.CreateClientWithUserAsync(Roles.Editor);
+        await using (var db = api.CreateDbContext())
+        {
+            var user = await db.Users.SingleAsync(u => u.Id == userId, Ct);
+            (user.FullName, user.Phone) = ("Nome da Conta", "+5531999998888");
+            await db.SaveChangesAsync(Ct);
+        }
+        api.Turnstile.Result = TurnstileResult.Rejected; // logado não passa por ele
+
+        var response = await client.PostAsJsonAsync("/api/public/membership/checkout",
+            new StartCheckout.Request("Outro Nome", "outro@teste.local", "DUB", null, null, Newsletter: true), Json.Options, Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var checkout = Assert.Single(api.Stripe.Checkouts);
+        await using var after = api.CreateDbContext();
+        Assert.Equal((await after.Users.SingleAsync(u => u.Id == userId, Ct)).Email, checkout.Email);
+        Assert.Equal(("Nome da Conta", "+5531999998888", "true"),
+            (checkout.Metadata["full_name"], checkout.Metadata["phone"], checkout.Metadata["newsletter"]));
+    }
+
+    [Fact]
+    public async Task Newsletter_ticked_on_the_checkout_is_recorded_after_payment()
+    {
+        await Send(StripeWebhooks.CheckoutCompleted("evt_1", "maria@teste.local", "Maria", "sub_1", newsletter: true));
+
+        await using var db = api.CreateDbContext();
+        Assert.Equal(api.Clock.GetUtcNow(), (await db.Users.SingleAsync(Ct)).NewsletterConsentedAt);
+    }
+
+    [Fact]
+    public async Task Returning_member_keeps_the_same_stripe_customer_when_signed_in()
     {
         await Send(StripeWebhooks.CheckoutCompleted("evt_1", "maria@teste.local", "Maria", "sub_1"));
         await Send(StripeWebhooks.SubscriptionUpdated("evt_2", "sub_1", "canceled", created: 1_793_000_100));
+        Guid userId;
+        await using (var db = api.CreateDbContext()) userId = (await db.Users.SingleAsync(Ct)).Id;
+        var client = await api.CreateClientAsAsync(role: null);
+        client.DefaultRequestHeaders.Add(TestAuthHandler.HeaderName, $"{userId}:socio");
 
-        Assert.Equal(HttpStatusCode.OK, (await Checkout(MembershipPlan.Yearly)).StatusCode);
+        var response = await client.PostAsJsonAsync("/api/public/membership/checkout",
+            new StartCheckout.Request("Maria", "maria@teste.local", "DUB", "+353 85 123 4567", null, MembershipPlan.Yearly),
+            Json.Options, Ct);
 
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("cus_sub_1", Assert.Single(api.Stripe.Checkouts).CustomerId);
     }
 

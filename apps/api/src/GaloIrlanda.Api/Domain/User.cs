@@ -22,6 +22,13 @@ public sealed class User : ITimestamped
     public DateTimeOffset UpdatedAt { get; set; }
     public List<UserRole> Roles { get; } = [];
     public uint Version { get; private set; }
+
+    /// <summary>Como chamar alguém de quem só se sabe o nome completo.</summary>
+    public static string FirstName(string fullName)
+    {
+        var first = fullName.Trim().Split(' ', 2)[0];
+        return first.Length <= 80 ? first : first[..80];
+    }
 }
 
 public enum UserStatus { Active, Disabled, Erased }

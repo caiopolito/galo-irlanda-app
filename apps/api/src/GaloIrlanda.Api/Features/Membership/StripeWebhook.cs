@@ -98,7 +98,8 @@ public static class StripeWebhook
             StripeSubscriptionId: session.SubscriptionId,
             Subscription: await stripe.GetSubscriptionAsync(session.SubscriptionId, ct),
             EventAt: eventAt,
-            KitCheckoutSessionId: PaidKit(session, metadata) ? session.Id : null), ct);
+            KitCheckoutSessionId: PaidKit(session, metadata) ? session.Id : null,
+            Newsletter: metadata.GetValueOrDefault(MembershipMetadata.Newsletter) == "true"), ct);
         return member.UserId;
     }
 

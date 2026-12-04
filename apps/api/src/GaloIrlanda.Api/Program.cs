@@ -32,6 +32,7 @@ using GaloIrlanda.Api.Integrations.Email;
 using GaloIrlanda.Api.Integrations.GoogleWallet;
 using GaloIrlanda.Api.Integrations.Storage;
 using GaloIrlanda.Api.Integrations.Stripe;
+using GaloIrlanda.Api.Integrations.Turnstile;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -57,6 +58,7 @@ services.AddPublishing();
 services.AddStorage(builder.Configuration);
 services.AddPhotos();
 services.AddStripe(builder.Configuration);
+services.AddTurnstile(builder.Configuration);
 services.AddGoogleWallet(builder.Configuration);
 services.AddMembership();
 services.AddMemberArea();

@@ -132,6 +132,7 @@ public static class GetLanding
             Settings: new SiteLinks(
                 monthly is null ? settings.MembershipFeeCents : (int)monthly.RecurringCents,
                 monthly is null ? settings.MembershipCurrency : catalog!.Currency,
-                settings.WhatsappUrl, settings.InstagramUrl, settings.ContactEmail)));
+                // O convite do grupo só sai para quem tem conta (ADR 0027); o campo fica no contrato por uma versão.
+                WhatsappUrl: null, settings.InstagramUrl, settings.ContactEmail)));
     }
 }
