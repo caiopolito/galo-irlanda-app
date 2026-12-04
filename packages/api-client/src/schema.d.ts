@@ -1080,6 +1080,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/member/card/apple-wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Carteirinha para o Apple Wallet (.pkpass) */
+        get: operations["GetAppleWalletPass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/member/events": {
         parameters: {
             query?: never;
@@ -1680,6 +1697,7 @@ export interface components {
             googleWallet: boolean;
             googleWalletSaved: boolean;
             interval: null | components["schemas"]["BillingInterval"];
+            appleWallet: boolean;
         };
         GetMemberDashboardResponse: {
             fullName: string;
@@ -5210,6 +5228,40 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["GetGoogleWalletLinkResponse"];
                 };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAppleWalletPass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Not Found */
             404: {

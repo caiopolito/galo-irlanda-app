@@ -40,6 +40,7 @@ Preencha `apps/api/.env.production` (Neon e Resend já estão lá):
 - `Internal__Secret`: um valor aleatório longo. No PowerShell 7: `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`.
 - `Stripe__SecretKey`, `Stripe__WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly`: valores **live** do passo 3.
 - `Storage__R2*`: os valores do passo 2.
+- `AppleWallet__Certificate` e `AppleWallet__CertificatePassword`: o `.p12` do Pass Type ID em base64 (`base64 -i galo-pass.p12 | tr -d '\n'`) e a senha ([`integracoes/apple-wallet.md`](integracoes/apple-wallet.md)). Sem eles, o botão do Apple Wallet fica "em breve".
 - `Turnstile__SecretKey`: Cloudflare → **Turnstile → Add widget** (hosts `galoirlanda.com` e `www.galoirlanda.com`, modo *Managed*) → *secret key*. A *site key* vai no GitHub (passo 7).
 
 ### 5. Fly.io
@@ -91,6 +92,7 @@ Faça o merge da branch de trabalho na `main` (PR). O workflow **Deploy** roda o
 - Migration nova entra sozinha no próximo deploy (`release_command`). Se ela falhar, o deploy para e a versão anterior continua no ar.
 
 ## Depois
+- **Apple Wallet** ([ADR 0037](adr/0037-apple-wallet-pelo-site.md)): conta do Apple Developer Program com Team ID `7R26LNGG2A`; Pass Type ID `pass.com.galoirlanda.card`. Segredos `AppleWallet__Certificate` e `AppleWallet__CertificatePassword` no Fly. **O certificado do Pass Type ID vence em 03/01/2028** (renovar antes; quem renova: o titular da conta da Apple) (passos em [`integracoes/apple-wallet.md`](integracoes/apple-wallet.md#renovação)).
 - **Google Wallet**: ativo desde 2026-12-02 (`GoogleWallet__IssuerId`, `GoogleWallet__ServiceAccountEmail`, `GoogleWallet__PrivateKey` no Fly; `GoogleWallet__CallbackUrl` no `fly.toml`). Avisos de salvar/remover: depois do deploy, rodar uma vez `POST /internal/google-wallet/setup` (passo 6 de [`integracoes/google-wallet.md`](integracoes/google-wallet.md)).
 - **Calendário de jogos**: o workflow **Fixtures** usa o mesmo `INTERNAL_SECRET` do cron; não há segredo novo (a API da ESPN não usa chave). Depois do primeiro deploy, rode o workflow à mão para carregar a temporada (busca na ESPN pelo próprio workflow, uns 20 segundos). Detalhes: [`integracoes/espn.md`](integracoes/espn.md).
 - **Backup** do banco (ADR 0005: `pg_dump` diário para o R2) e **observabilidade** (ADR 0007: Sentry, uptime) ainda não estão configurados.

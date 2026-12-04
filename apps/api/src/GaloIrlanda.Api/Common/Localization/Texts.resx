@@ -28,6 +28,8 @@
   <data name="PollMembersOnly" xml:space="preserve"><value>Só sócios com a mensalidade em dia votam.</value></data>
   <data name="PollAlreadyVoted" xml:space="preserve"><value>Você já votou nesta votação.</value></data>
   <data name="WalletNotReady" xml:space="preserve"><value>O Google Wallet ainda não está configurado. Use o PDF por enquanto.</value></data>
+  <data name="AppleWalletNotReady" xml:space="preserve"><value>O Apple Wallet ainda não está configurado. Use o PDF por enquanto.</value></data>
+  <data name="AppleWalletDescription" xml:space="preserve"><value>Carteirinha de sócio do Galo Irlanda</value></data>
   <data name="PricesUnavailable" xml:space="preserve"><value>Não conseguimos consultar os preços agora. Tente de novo.</value></data>
   <data name="PaymentNotReady" xml:space="preserve"><value>O pagamento ainda não está configurado. Fale com a diretoria.</value></data>
   <data name="JoinUnavailable" xml:space="preserve"><value>A adesão está indisponível agora. Tente mais tarde.</value></data>

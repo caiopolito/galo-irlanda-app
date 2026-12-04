@@ -11,10 +11,14 @@ import { useLeaving } from "#/lib/use-leaving";
 import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
 
-/** O Google Wallet não existe no iPhone; lá o botão espera o Apple Wallet (ADR 0011). */
+/**
+ * iPhone e iPad usam o Apple Wallet; os outros, o Google Wallet (ADRs 0017 e 0037). O iPad se apresenta
+ * como Mac: o que denuncia é a tela de toque.
+ */
 const isApple = () =>
 	typeof navigator !== "undefined" &&
-	/iPhone|iPad|iPod/.test(navigator.userAgent);
+	(/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+		(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
 
 /** Carteirinha em formato de cartão de embarque, com QR code de verificação. */
 export function BoardingCard() {
@@ -40,7 +44,9 @@ export function BoardingCard() {
 		);
 
 	const { fullName, memberNumber, validUntil, isActive, qrSvg } = card.data;
-	const walletReady = card.data.googleWallet && !isApple();
+	const apple = isApple();
+	const walletReady = card.data.googleWallet && !apple;
+	const appleReady = card.data.appleWallet && apple;
 	// Já salvo (aviso do Google, ADR 0019): o botão continua abrindo o passe, mas sem chamar para adicionar.
 	const walletLabel = card.data.googleWalletSaved
 		? m.me_wallet_saved()
@@ -136,7 +142,15 @@ export function BoardingCard() {
 				</div>
 			</div>
 			<div className={styles.actions}>
-				{walletReady ? (
+				{appleReady ? (
+					<a
+						// O Safari abre o .pkpass e mostra "Adicionar"; o idioma do passe vai no endereço.
+						href={`${apiBaseUrl}/api/member/card/apple-wallet?ui-culture=${getLocale()}`}
+						className={`${styles.btn} ${styles.btnLight}`}
+					>
+						{m.me_apple_wallet_add()}
+					</a>
+				) : walletReady ? (
 					<button
 						type="button"
 						className={walletClass}

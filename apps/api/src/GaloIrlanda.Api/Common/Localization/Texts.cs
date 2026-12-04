@@ -36,6 +36,8 @@ public static class Texts
     public static string PollMembersOnly => Get();
     public static string PollAlreadyVoted => Get();
     public static string WalletNotReady => Get();
+    public static string AppleWalletNotReady => Get();
+    public static string AppleWalletDescription => Get();
     public static string PricesUnavailable => Get();
     public static string PaymentNotReady => Get();
     public static string JoinUnavailable => Get();

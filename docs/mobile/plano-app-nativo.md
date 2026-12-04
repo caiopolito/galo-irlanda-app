@@ -24,7 +24,7 @@
 | D5 | Link mágico abre o app por Universal Links; **código de 6 dígitos no e-mail** como alternativa (decidido) | ADR 0035 |
 | D6 | Cadastro: v1 pelo site (Turnstile é só web); App Attest depois | Em aberto |
 | D7 | Compatibilidade da API: só mudanças aditivas; `app-config` com versão mínima | ADR 0034. Os prefixos `/api/socio`/`/api/conta` e o papel `socio` já saíram (PR #23), então o app nasce só com os nomes novos |
-| D8 | Conta da Apple | **Aprovada.** Bundle id e Pass Type ID sendo criados no portal da Apple. Registrar no `docs/deploy.md` o titular, o Team ID, o bundle id e o Pass Type ID |
+| D8 | Conta da Apple | **Aprovada.** Team ID `7R26LNGG2A`; Pass Type ID `pass.com.galoirlanda.card` criado; bundle id do app ainda a criar. Titular e validade do certificado no `docs/deploy.md` |
 | D9 | Marca: ícone e loja com a logo do Galo Irlanda, não o escudo | ADR 0033 |
 | D10 | Idioma: o app também é pt-BR + EN. O site usa Paraglide (ADR 0031), com textos em `apps/web/messages/*.json` | Os catálogos ficam no site por enquanto. No início do app (PR 4), mover os que ele usar para os pacotes, depois de conferir se o Paraglide roda no Metro/Hermes (idioma pela conta/aparelho, sem URL); senão, o app lê os mesmos JSON com outra biblioteca. O `@galo/shared` já recebe o idioma de fora (`setIntlLocale`, `setApiErrorTexts`) e devolve códigos em vez de texto |
 
@@ -80,7 +80,7 @@ Objetivo: tudo que **move arquivo** sai antes, de uma vez. Depois, quem trabalha
 
 ```
 PR 1  estrutura: packages/shared, packages/tokens, configs na raiz, CI          (ADR 0034)   ✅ feito
-PR 2  Apple Wallet: passe estático (.pkpass) + botão no site                    (ADR 0037)
+PR 2  Apple Wallet: passe estático (.pkpass) + botão no site                    (ADR 0037)   ✅ feito
 PR 3  Apple Wallet: atualização automática (web service do PassKit + APNs)      (ADR 0037)
 PR 4  API para o app (Bearer, app-config, código por e-mail, AASA)
       + esqueleto do apps/mobile                                                (ADRs 0033/0035)
@@ -99,13 +99,13 @@ PR 4  API para o app (Bearer, app-config, código por e-mail, AASA)
 
 Ficou para depois: rótulos de enums e catálogos de texto (dependem do Paraglide no app, D10) e o esqueleto do `apps/mobile` (precisa do bundle id e é o começo do app, ADR 0033).
 
-### PR 2 e 3 — Apple Wallet pelo site (ADR 0037, a escrever)
+### PR 2 e 3 — Apple Wallet pelo site ([ADR 0037](../adr/0037-apple-wallet-pelo-site.md))
 
 O iPhone adiciona um `.pkpass` baixado do Safari, sem app. Ao lado do Google Wallet (`MemberWallet`, ADRs 0017/0019), com o mesmo QR (`/en/card/{token}`, ADR 0032).
 
-- **PR 2, passe estático**: `GET /api/member/card/apple-wallet` monta e assina o `.pkpass` (manifesto assinado com o certificado do Pass Type ID via `System.Security.Cryptography.Pkcs`, imagens, `pt.lproj`/`en.lproj`); botão "Adicionar à Apple Wallet" na carteirinha do site; sem configuração, o botão fica "em breve" e o endpoint responde 503, como o Google. Carteirinha reemitida = adicionar de novo.
+- **PR 2, passe estático** ✅ (`docs/integracoes/apple-wallet.md`). Passe no idioma da pessoa (como o Google), sem `.lproj`: `GET /api/member/card/apple-wallet` monta e assina o `.pkpass` (manifesto assinado com o certificado do Pass Type ID via `System.Security.Cryptography.Pkcs`, imagens, `pt.lproj`/`en.lproj`); botão "Adicionar à Apple Wallet" na carteirinha do site; sem configuração, o botão fica "em breve" e o endpoint responde 503, como o Google. Carteirinha reemitida = adicionar de novo.
 - **PR 3, atualização automática**: web service do PassKit (registrar/desregistrar aparelho, números de série alterados, passe mais recente, log), tabela `apple_wallet_registrations`, push pelo APNs com o certificado do passe, chamado junto do `MemberWallet.SyncAsync`. A conexão com o APNs fica atrás de uma interface (fronteira de I/O) que o push do app reaproveita depois.
-- **No portal da Apple**: Pass Type ID (ex.: `pass.com.galoirlanda.card`) e o certificado dele; o certificado expira e precisa de dono (`docs/deploy.md`).
+- **No portal da Apple**: Pass Type ID `pass.com.galoirlanda.card` e certificado criados (Team ID `7R26LNGG2A`); o certificado expira e precisa de dono (`docs/deploy.md`).
 
 ### PR 4 — API para o app + esqueleto do `apps/mobile`
 
