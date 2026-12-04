@@ -54,7 +54,7 @@ public sealed class AccountTests(ApiFactory api) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var me = await ProfileAsync(client, Ct);
-        Assert.Equal(("José da Silva", "+353 85 123 4567", "DUB", true), (me.FullName, me.Phone, me.CityCode, me.Newsletter));
+        Assert.Equal(("José da Silva", "+353851234567", "DUB", true), (me.FullName, me.Phone, me.CityCode, me.Newsletter));
         Assert.Null(me.MemberNumber);
         await using var db = api.CreateDbContext();
         Assert.Equal(api.Clock.GetUtcNow(), (await db.Users.SingleAsync(u => u.Id == userId, Ct)).NewsletterConsentedAt);
@@ -69,7 +69,7 @@ public sealed class AccountTests(ApiFactory api) : IAsyncLifetime
 
         await using var db = api.CreateDbContext();
         var member = await db.Members.SingleAsync(m => m.UserId == userId, Ct);
-        Assert.Equal(("Maria de Souza", "+353 85 123 4567", false), (member.FullName, member.Phone, member.PhotoTagOptIn));
+        Assert.Equal(("Maria de Souza", "+353851234567", false), (member.FullName, member.Phone, member.PhotoTagOptIn));
         Assert.Single(api.GoogleWallet.Patches);
     }
 
@@ -77,6 +77,9 @@ public sealed class AccountTests(ApiFactory api) : IAsyncLifetime
     [InlineData("")]
     [InlineData("123")]
     [InlineData("ligue pra mim 1234567")]
+    [InlineData("085 123 4567")] // sem o código do país
+    [InlineData("+353 85 12")] // curto para a Irlanda
+    [InlineData("+353 85 123 456 789 012")] // longo para a Irlanda
     public async Task Phone_is_required_and_checked(string phone)
     {
         var (client, _, _) = await CreateAccountAsync();
@@ -86,6 +89,20 @@ public sealed class AccountTests(ApiFactory api) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(Ct);
         Assert.Contains("phone", problem!.Errors.Keys);
+    }
+
+    [Theory]
+    [InlineData("+55 (31) 99999-8888", "+5531999998888")]
+    [InlineData("+44 7400 123456", "+447400123456")]
+    [InlineData("+353851234567", "+353851234567")]
+    public async Task Phones_from_other_countries_are_stored_in_international_format(string typed, string stored)
+    {
+        var (client, userId, _) = await CreateAccountAsync();
+
+        Assert.Equal(HttpStatusCode.OK, (await Save(client, await ProfileAsync(client, Ct), newsletter: false, typed)).StatusCode);
+
+        await using var db = api.CreateDbContext();
+        Assert.Equal(stored, (await db.Users.SingleAsync(u => u.Id == userId, Ct)).Phone);
     }
 
     [Fact]

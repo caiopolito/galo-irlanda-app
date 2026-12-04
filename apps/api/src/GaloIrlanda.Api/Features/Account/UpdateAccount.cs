@@ -48,7 +48,7 @@ public static class UpdateAccount
         db.Entry(user).Property(u => u.Version).OriginalValue = request.Version;
         user.DisplayName = request.DisplayName.Trim();
         user.FullName = request.FullName.Trim();
-        user.Phone = request.Phone.Trim();
+        user.Phone = PhoneRules.Normalize(request.Phone);
         user.CityCode = cityCode;
         user.NewsletterConsentedAt = request.Newsletter ? user.NewsletterConsentedAt ?? clock.GetUtcNow() : null;
         // O consentimento passa a morar na conta: contato guardado antes, com o mesmo e-mail, sai.

@@ -29,7 +29,7 @@ public static class StartCheckout
             RuleFor(x => x.FullName).NotEmpty().MaximumLength(120);
             RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(254);
             RuleFor(x => x.CityCode).NotEmpty().Length(3);
-            RuleFor(x => x.Phone).MaximumLength(30);
+            RuleFor(x => x.Phone).PhoneNumber().When(x => !string.IsNullOrWhiteSpace(x.Phone));
             RuleFor(x => x.ReferralCode).MaximumLength(12);
             RuleFor(x => x.Plan).IsInEnum();
         }
@@ -84,7 +84,7 @@ public static class StartCheckout
             {
                 [MembershipMetadata.FullName] = request.FullName.Trim(),
                 [MembershipMetadata.CityCode] = cityCode,
-                [MembershipMetadata.Phone] = request.Phone?.Trim() ?? "",
+                [MembershipMetadata.Phone] = string.IsNullOrWhiteSpace(request.Phone) ? "" : PhoneRules.Normalize(request.Phone),
                 [MembershipMetadata.ReferralCode] = request.ReferralCode?.Trim().ToUpperInvariant() ?? "",
                 [MembershipMetadata.Plan] = planText,
             },
