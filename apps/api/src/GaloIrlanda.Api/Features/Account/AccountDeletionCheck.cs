@@ -1,4 +1,5 @@
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -18,11 +19,11 @@ internal sealed record AccountDeletionCheck(string? Blocker, bool LosesPaidTime,
 
         string? blocker = null;
         if (open.Any(s => !s.CancelAtPeriodEnd))
-            blocker = "Cancele sua assinatura antes: na área do sócio, em Mensalidade, abra o portal de pagamento.";
+            blocker = Texts.DeletionCancelSubscription;
         else if (await db.UserRoles.AnyAsync(r => r.UserId == userId && r.Role == Roles.Admin, ct)
             && !await db.UserRoles.AnyAsync(r => r.UserId != userId && r.Role == Roles.Admin
                 && db.Users.Any(u => u.Id == r.UserId && u.Status == UserStatus.Active), ct))
-            blocker = "Você é o único admin. Passe o papel para outra pessoa antes de excluir a conta.";
+            blocker = Texts.DeletionOnlyAdmin;
 
         return new AccountDeletionCheck(
             blocker,

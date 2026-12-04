@@ -44,12 +44,18 @@ public sealed class FakeStripeGateway : IStripeGateway
     public Task<BillingSummary> GetBillingAsync(string customerId, string subscriptionId, CancellationToken ct) =>
         Task.FromResult(Billing);
 
-    public Task<string> CreatePortalUrlAsync(string customerId, string returnUrl, CancellationToken ct) =>
-        Task.FromResult($"https://billing.stripe.test/{customerId}");
+    public List<(string ReturnUrl, string Locale)> Portals { get; } = [];
+
+    public Task<string> CreatePortalUrlAsync(string customerId, string returnUrl, string locale, CancellationToken ct)
+    {
+        Portals.Add((returnUrl, locale));
+        return Task.FromResult($"https://billing.stripe.test/{customerId}");
+    }
 
     public void Reset()
     {
         Checkouts.Clear();
+        Portals.Clear();
         Subscriptions.Clear();
         Billing = new("4242", []);
         Prices = DefaultPrices();

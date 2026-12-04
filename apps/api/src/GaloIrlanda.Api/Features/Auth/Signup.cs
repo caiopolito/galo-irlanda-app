@@ -1,5 +1,6 @@
 using System.Net;
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -51,17 +52,16 @@ public static class Signup
         switch (await turnstile.CheckAsync(request.TurnstileToken, AuthModule.ClientIp(http), ct))
         {
             case TurnstileResult.Rejected:
-                return Invalid("turnstileToken", "Não deu para confirmar que você é gente. Tente de novo.");
+                return Invalid("turnstileToken", Texts.HumanCheckFailed);
             case TurnstileResult.Unavailable:
-                return TypedResults.Problem(statusCode: 503, title: "O cadastro está indisponível agora. Tente mais tarde.");
+                return TypedResults.Problem(statusCode: 503, title: Texts.SignupUnavailable);
         }
 
         var cityCode = string.IsNullOrEmpty(request.CityCode) ? null : request.CityCode.ToUpperInvariant();
         if (cityCode is not null && !await db.Cities.AnyAsync(c => c.Code == cityCode && c.IsActive, ct))
-            return Invalid("cityCode", "Cidade não encontrada.");
+            return Invalid("cityCode", Texts.CityNotFound);
 
-        var response = TypedResults.Ok(new Response(
-            "Mandamos um e-mail para confirmar. Abra o link para entrar; ele vale por um dia."));
+        var response = TypedResults.Ok(new Response(Texts.SignupSent));
         var address = request.Email.Trim();
         if (await db.Users.FirstOrDefaultAsync(u => u.Email == address, ct) is { } existing)
         {
@@ -81,13 +81,15 @@ public static class Signup
             Phone = PhoneRules.Normalize(request.Phone),
             CityCode = cityCode,
             Newsletter = request.Newsletter,
+            Locale = Languages.Current,
             TokenHash = hash,
             CreatedAt = now,
             ExpiresAt = now + Lifetime,
         });
         await db.SaveChangesAsync(ct);
 
-        var link = $"{configuration["Site:PublicUrl"]}/sign-up/confirm?token={token}{ReturnPath.Query(request.ReturnTo)}";
+        var page = Languages.Path(Languages.Current, "/sign-up/confirm");
+        var link = $"{configuration["Site:PublicUrl"]}{page}?token={token}{ReturnPath.Query(request.ReturnTo)}";
         await email.SendAsync(Message(address, request.FullName.Trim(), link), ct);
         return response;
     }
@@ -95,19 +97,23 @@ public static class Signup
     private static ValidationProblem Invalid(string field, string message) =>
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });
 
-    private static EmailMessage Message(string address, string fullName, string link) => new(
-        To: address,
-        Subject: "Confirme sua conta no Galo Irlanda",
-        Html: $"""
-            <p>Fala, {WebUtility.HtmlEncode(User.FirstName(fullName))}!</p>
-            <p><a href="{link}">Clique aqui para confirmar sua conta no Galo Irlanda</a>.</p>
-            <p>O link vale por um dia e só funciona uma vez. Se não foi você que pediu, é só ignorar: nenhuma conta é criada.</p>
-            """,
-        Text: $"""
-            Fala, {User.FirstName(fullName)}!
+    private static EmailMessage Message(string address, string fullName, string link)
+    {
+        var greeting = Texts.EmailGreeting(User.FirstName(fullName));
+        return new EmailMessage(
+            To: address,
+            Subject: Texts.SignupEmailSubject,
+            Html: $"""
+                <p>{WebUtility.HtmlEncode(greeting)}</p>
+                <p><a href="{link}">{Texts.SignupEmailAction}</a>.</p>
+                <p>{Texts.SignupEmailNote}</p>
+                """,
+            Text: $"""
+                {greeting}
 
-            Confirme sua conta no Galo Irlanda por este link: {link}
+                {Texts.SignupEmailTextAction(link)}
 
-            O link vale por um dia e só funciona uma vez. Se não foi você que pediu, é só ignorar: nenhuma conta é criada.
-            """);
+                {Texts.SignupEmailNote}
+                """);
+    }
 }

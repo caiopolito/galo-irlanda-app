@@ -1427,6 +1427,11 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("full_name");
 
+                    b.Property<string>("Locale")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("locale");
+
                     b.Property<bool>("Newsletter")
                         .HasColumnType("boolean")
                         .HasColumnName("newsletter");
@@ -1455,7 +1460,10 @@ namespace GaloIrlanda.Api.Data.Migrations
                     b.HasIndex("Email", "CreatedAt")
                         .HasDatabaseName("ix_signup_requests_email_created_at");
 
-                    b.ToTable("signup_requests", (string)null);
+                    b.ToTable("signup_requests", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_signup_requests_locale", "locale IN ('pt-BR', 'en')");
+                        });
                 });
 
             modelBuilder.Entity("GaloIrlanda.Api.Domain.SiteRebuildRequest", b =>
@@ -1721,6 +1729,11 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_login_at");
 
+                    b.Property<string>("Locale")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("locale");
+
                     b.Property<DateTimeOffset?>("NewsletterConsentedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("newsletter_consented_at");
@@ -1758,6 +1771,8 @@ namespace GaloIrlanda.Api.Data.Migrations
                     b.ToTable("users", null, t =>
                         {
                             t.HasCheckConstraint("ck_users_erased", "(status = 'erased') = (erased_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_users_locale", "locale IN ('pt-BR', 'en')");
 
                             t.HasCheckConstraint("ck_users_status", "status IN ('active', 'disabled', 'erased')");
                         });

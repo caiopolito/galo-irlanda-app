@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -29,7 +30,7 @@ public static class SetRsvp
         var ev = await db.Events.FirstOrDefaultAsync(e => e.Id == id && e.IsPublished, ct);
         if (ev is null) return TypedResults.NotFound();
         if (ev.Status == EventStatus.Cancelled || ev.StartsAt < now.AddHours(-3))
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["answer"] = ["Este evento não recebe mais respostas."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["answer"] = [Texts.RsvpClosed] });
 
         var userId = currentUser.Id!.Value;
         if (ev.Capacity is { } capacity && request.Answer == RsvpAnswer.Going)
@@ -37,7 +38,7 @@ public static class SetRsvp
             var going = ev.SpotsTaken + await db.EventRsvps.CountAsync(
                 r => r.EventId == id && r.Answer == RsvpAnswer.Going && r.UserId != userId, ct);
             if (going >= capacity)
-                return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["answer"] = ["As vagas acabaram."] });
+                return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["answer"] = [Texts.RsvpFull] });
         }
 
         var rsvp = await db.EventRsvps.FirstOrDefaultAsync(r => r.EventId == id && r.UserId == userId, ct);

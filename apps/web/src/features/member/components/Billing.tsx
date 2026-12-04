@@ -3,27 +3,37 @@ import { BusyLabel } from "#/components/feedback/BusyLabel";
 import { LoadError } from "#/components/feedback/LoadError";
 import { Skeleton } from "#/components/feedback/Skeleton";
 import { api, unwrap } from "#/lib/api";
+import { intlLocale } from "#/lib/locale";
 import { formatMoney } from "#/lib/money";
 import { useLeaving } from "#/lib/use-leaving";
+import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
 import { memberKeys } from "../useMember";
 
-const STATUS: Record<string, string> = {
-	past_due:
-		"Pagamento atrasado: atualize o cartão para não perder os benefícios.",
-	unpaid: "Mensalidade em aberto.",
-	canceled: "Assinatura cancelada.",
-	incomplete: "Pagamento não concluído.",
-	none: "Sem assinatura ativa.",
+const STATUS: Record<string, () => string> = {
+	past_due: m.me_past_due,
+	unpaid: m.me_unpaid,
+	canceled: m.me_canceled,
+	incomplete: m.me_incomplete,
+	none: m.me_no_subscription,
 };
 
 function month(iso: string) {
-	const label = new Intl.DateTimeFormat("pt-BR", {
+	const label = new Intl.DateTimeFormat(intlLocale(), {
 		month: "long",
 		year: "numeric",
 		timeZone: "Europe/Dublin",
 	}).format(new Date(iso));
 	return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+/** Uma frase inteira por caso: a ordem das palavras muda de um idioma para o outro. */
+function periodEnd(ends: boolean, date: string, card?: string | null) {
+	if (card)
+		return ends
+			? m.me_ends_on_card({ date, card })
+			: m.me_next_charge_card({ date, card });
+	return ends ? m.me_ends_on({ date }) : m.me_next_charge({ date });
 }
 
 export function Billing() {
@@ -41,16 +51,20 @@ export function Billing() {
 	const membership = data?.membership;
 	const yearly = membership?.interval === "year";
 	const day = (iso: string) =>
-		new Date(iso).toLocaleDateString("pt-BR", { timeZone: "Europe/Dublin" });
+		new Date(iso).toLocaleDateString(intlLocale(), {
+			timeZone: "Europe/Dublin",
+		});
 
 	return (
 		<section id="billing" className={styles.panel}>
 			<div className={styles.sectionHead}>
-				<h2 className={styles.h2}>{yearly ? "Anuidade" : "Mensalidade"}</h2>
+				<h2 className={styles.h2}>
+					{yearly ? m.me_fee_yearly() : m.me_fee_monthly()}
+				</h2>
 				{data?.feeCents != null && (
 					<span className={styles.amount}>
 						{formatMoney(data.feeCents, data.currency)}
-						<small>{yearly ? "/ano" : "/mês"}</small>
+						<small>{yearly ? m.per_year() : m.per_month()}</small>
 					</span>
 				)}
 			</div>
@@ -58,27 +72,30 @@ export function Billing() {
 			{billing.isError && <LoadError query={billing} />}
 			{membership && !membership.isActive && (
 				<p className={styles.text}>
-					{STATUS[membership.status] ?? membership.status}
+					{STATUS[membership.status]?.() ?? membership.status}
 				</p>
 			)}
 			{membership?.isActive && membership.currentPeriodEnd && (
 				<p className={styles.text}>
-					{membership.cancelAtPeriodEnd
-						? "Assinatura termina em "
-						: "Próxima cobrança em "}
-					{day(membership.currentPeriodEnd)}
-					{data?.cardLast4 && ` no cartão final ${data.cardLast4}`}.
+					{periodEnd(
+						membership.cancelAtPeriodEnd,
+						day(membership.currentPeriodEnd),
+						data?.cardLast4,
+					)}
 				</p>
 			)}
 			{membership?.interval && (
-				<p className={styles.text}>Tarifa {yearly ? "Anual" : "Mensal"}.</p>
+				<p className={styles.text}>
+					{m.me_plan_is({
+						plan: yearly ? m.plan_yearly() : m.plan_monthly(),
+					})}
+				</p>
 			)}
 			{data?.kit && (
 				<p className={styles.text}>
-					Kit de boas-vindas:{" "}
 					{data.kit.deliveredAt
-						? `entregue em ${day(data.kit.deliveredAt)}.`
-						: "pago, aguardando a entrega."}
+						? m.me_kit_delivered({ date: day(data.kit.deliveredAt) })
+						: m.me_kit_waiting()}
 				</p>
 			)}
 			{data && data.invoices.length > 0 && (
@@ -97,7 +114,7 @@ export function Billing() {
 											rel="noreferrer"
 											style={{ color: "var(--color-text)" }}
 										>
-											recibo
+											{m.me_receipt()}
 										</a>
 									</>
 								)}
@@ -116,18 +133,16 @@ export function Billing() {
 				>
 					<BusyLabel
 						busy={portal.isPending || leaving}
-						busyLabel="Abrindo o portal…"
+						busyLabel={m.me_opening_portal()}
 					>
 						{membership && !membership.isActive
-							? "Regularizar pagamento"
-							: "Gerenciar pagamento"}
+							? m.me_fix_payment()
+							: m.me_manage_payment()}
 					</BusyLabel>
 				</button>
 			</div>
 			{portal.isError && (
-				<span className={styles.muted}>
-					Não foi possível abrir o portal de pagamento agora.
-				</span>
+				<span className={styles.muted}>{m.me_portal_failed()}</span>
 			)}
 		</section>
 	);

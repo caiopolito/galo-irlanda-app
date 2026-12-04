@@ -15,6 +15,8 @@ public sealed class User : ITimestamped
     public string? CityCode { get; set; }
     /// <summary>Quando aceitou receber novidades por e-mail; <c>null</c> = não aceitou (ADR 0028).</summary>
     public DateTimeOffset? NewsletterConsentedAt { get; set; }
+    /// <summary>Idioma dos e-mails, do Stripe e da carteirinha (ADR 0031); <c>null</c> = português.</summary>
+    public string? Locale { get; set; }
     public UserStatus Status { get; set; } = UserStatus.Active;
     public DateTimeOffset? LastLoginAt { get; set; }
     public DateTimeOffset? ErasedAt { get; set; }
@@ -51,6 +53,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         b.Property(u => u.FullName).HasMaxLength(120);
         b.Property(u => u.Phone).HasMaxLength(30);
         b.Property(u => u.CityCode).HasColumnType("char(3)");
+        b.Property(u => u.Locale).HasMaxLength(5);
         b.HasOne<City>().WithMany().HasForeignKey(u => u.CityCode).OnDelete(DeleteBehavior.Restrict);
         b.Property(u => u.Status).HasTextConversion();
         b.Property(u => u.Version).IsRowVersion();
@@ -59,6 +62,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         {
             t.HasCheckConstraint("ck_users_status", EnumText<UserStatus>.CheckSql("status"));
             t.HasCheckConstraint("ck_users_erased", "(status = 'erased') = (erased_at IS NOT NULL)");
+            t.HasCheckConstraint("ck_users_locale", "locale IN ('pt-BR', 'en')");
         });
     }
 }

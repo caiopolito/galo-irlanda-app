@@ -85,6 +85,8 @@ public sealed class MemberAreaTests(ApiFactory api) : IAsyncLifetime
         var (member, userId) = await api.CreateMemberClientAsync();
         var card = await member.GetFromJsonAsync<GetMemberCard.Response>("/api/member/card", Json.Options, Ct);
         Assert.Contains("<svg", card!.QrSvg);
+        // Em inglês mesmo para quem usa o site em português: é o pub que lê (ADR 0032).
+        Assert.StartsWith("https://site.teste/en/card/", card.VerificationUrl);
         var token = card.VerificationUrl.Split("/card/")[1];
 
         var check = await api.CreateClient().GetFromJsonAsync<VerifyMemberCard.Response>($"/api/public/card/{token}", Json.Options, Ct);

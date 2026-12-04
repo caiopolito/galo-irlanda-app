@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Reflection;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Domain;
 using Microsoft.AspNetCore.DataProtection;
 using QRCoder;
@@ -31,12 +33,14 @@ public sealed class MemberCard(IDataProtectionProvider dataProtection, IConfigur
         }
     }
 
-    public string VerificationUrl(string token) => $"{configuration["Site:PublicUrl"]}/card/{token}";
+    /// <summary>Sempre em inglês: quem lê o QR é o pub parceiro, na Irlanda (ADR 0032).</summary>
+    public string VerificationUrl(string token) =>
+        $"{configuration["Site:PublicUrl"]}{Languages.Path(Languages.English, $"/card/{token}")}";
 
     public static string PlanName(BillingInterval? interval) => interval switch
     {
-        BillingInterval.Month => "Mensal",
-        BillingInterval.Year => "Anual",
+        BillingInterval.Month => Texts.PlanMonthly,
+        BillingInterval.Year => Texts.PlanYearly,
         _ => "—",
     };
 
@@ -74,13 +78,13 @@ public sealed class MemberCard(IDataProtectionProvider dataProtection, IConfigur
             }
             canvas.Restore();
 
-            Text(canvas, "Galo Irlanda · Cartão de embarque", 24, 40, serif, 14, ink);
+            Text(canvas, Texts.CardTitle, 24, 40, serif, 14, ink);
             DrawRoute(canvas, serif, ink, SKColor.Parse("#1E5C3C"));
-            Label(canvas, "Passageiro", member.FullName, 24, 150, sans, muted, ink);
-            Label(canvas, "Sócio nº", member.MemberNumber.ToString("0000"), 24, 200, sans, muted, ink);
-            Label(canvas, "Válido até", validUntil?.ToString("dd/MM/yyyy") ?? "—", 118, 200, sans, muted, ink);
-            Label(canvas, "Tarifa", PlanName(interval), 210, 200, sans, muted, ink);
-            Text(canvas, "Torcida independente. Sem vínculo oficial com o Clube Atlético Mineiro.", 24, 274, sans, 7, muted);
+            Label(canvas, Texts.CardPassenger, member.FullName, 24, 150, sans, muted, ink);
+            Label(canvas, Texts.CardMemberNumber, member.MemberNumber.ToString("0000"), 24, 200, sans, muted, ink);
+            Label(canvas, Texts.CardValidUntil, validUntil?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "—", 118, 200, sans, muted, ink);
+            Label(canvas, Texts.CardPlan, PlanName(interval), 210, 200, sans, muted, ink);
+            Text(canvas, Texts.LegalNotice, 24, 274, sans, 7, muted);
 
             using (var dash = new SKPaint
             {
@@ -92,7 +96,7 @@ public sealed class MemberCard(IDataProtectionProvider dataProtection, IConfigur
             using var qrData = QRCodeGenerator.GenerateQrCode(verificationUrl, QRCodeGenerator.ECCLevel.M);
             using var qr = SKImage.FromEncodedData(new PngByteQRCode(qrData).GetGraphic(10, [18, 17, 16], [244, 241, 234]));
             canvas.DrawImage(qr, new SKRect(286, 70, 406, 190), new SKSamplingOptions(SKFilterMode.Nearest));
-            Text(canvas, "mostre no pub parceiro", 290, 212, sans, 9, muted);
+            Text(canvas, Texts.CardShowAtPub, 290, 212, sans, 9, muted);
 
             document.EndPage();
             document.Close();

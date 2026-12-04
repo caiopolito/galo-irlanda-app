@@ -15,6 +15,8 @@ public sealed class SignupRequest
     public required string Phone { get; init; }
     public string? CityCode { get; init; }
     public bool Newsletter { get; init; }
+    /// <summary>Idioma em que a pessoa se cadastrou; passa para a conta.</summary>
+    public string? Locale { get; init; }
     public required byte[] TokenHash { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset ExpiresAt { get; init; }
@@ -28,6 +30,8 @@ internal sealed class SignupRequestConfiguration : IEntityTypeConfiguration<Sign
         b.Property(r => r.FullName).HasMaxLength(120);
         b.Property(r => r.Phone).HasMaxLength(30);
         b.Property(r => r.CityCode).HasColumnType("char(3)");
+        b.Property(r => r.Locale).HasMaxLength(5);
+        b.ToTable(t => t.HasCheckConstraint("ck_signup_requests_locale", "locale IN ('pt-BR', 'en')"));
         b.HasIndex(r => r.TokenHash).IsUnique();
         b.HasIndex(r => new { r.Email, r.CreatedAt });
         b.HasIndex(r => r.ExpiresAt);

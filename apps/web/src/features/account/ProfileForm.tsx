@@ -10,6 +10,7 @@ import { Field, inputClass, selectClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { joinPhone, splitPhone } from "#/lib/phone";
+import { m } from "#/paraglide/messages.js";
 import { accountKey } from "./useAccount";
 
 export function ProfileForm({
@@ -53,7 +54,7 @@ export function ProfileForm({
 					queryClient.invalidateQueries({ queryKey }),
 				),
 			),
-		meta: { success: "Perfil salvo.", inlineError: true },
+		meta: { success: m.acc_saved(), inlineError: true },
 	});
 	const error = save.error instanceof ApiError ? save.error : null;
 
@@ -62,7 +63,7 @@ export function ProfileForm({
 		if (
 			account.photoTagOptIn &&
 			!values.photoTagOptIn &&
-			!confirm("Desligar a marcação remove você de todas as fotos. Continuar?")
+			!confirm(m.acc_untag_confirm())
 		)
 			return;
 		save.mutate();
@@ -70,17 +71,15 @@ export function ProfileForm({
 
 	return (
 		<form className={admin.card} onSubmit={submit}>
-			<h2 className={admin.cardTitle}>Seus dados</h2>
-			{!account.phone && (
-				<Notice>Falta o seu telefone. Completa pra gente?</Notice>
-			)}
+			<h2 className={admin.cardTitle}>{m.acc_your_details()}</h2>
+			{!account.phone && <Notice>{m.acc_phone_missing()}</Notice>}
 			{error && !error.problem.errors && (
 				<Notice tone="error">{error.summary}</Notice>
 			)}
 			<p className={admin.muted} style={{ margin: 0 }}>
-				E-mail de acesso: <strong>{account.email}</strong>
+				{m.acc_login_email()} <strong>{account.email}</strong>
 			</p>
-			<Field label="Como te chamamos" error={error?.field("displayName")}>
+			<Field label={m.acc_display_name()} error={error?.field("displayName")}>
 				{(id, invalid) => (
 					<input
 						id={id}
@@ -94,9 +93,9 @@ export function ProfileForm({
 				)}
 			</Field>
 			<Field
-				label="Nome completo"
+				label={m.full_name()}
 				error={error?.field("fullName")}
-				hint={member ? "É o nome que aparece na carteirinha." : undefined}
+				hint={member ? m.acc_name_on_card() : undefined}
 			>
 				{(id, invalid) => (
 					<input
@@ -110,7 +109,7 @@ export function ProfileForm({
 					/>
 				)}
 			</Field>
-			<Field label="Telefone (WhatsApp)" error={error?.field("phone")}>
+			<Field label={m.phone_label()} error={error?.field("phone")}>
 				{(id, invalid) => (
 					<PhoneInput
 						id={id}
@@ -123,7 +122,7 @@ export function ProfileForm({
 					/>
 				)}
 			</Field>
-			<Field label="Cidade (opcional)" error={error?.field("cityCode")}>
+			<Field label={m.city_optional()} error={error?.field("cityCode")}>
 				{(id, invalid) => (
 					<select
 						id={id}
@@ -131,7 +130,7 @@ export function ProfileForm({
 						value={values.cityCode}
 						onChange={(e) => set("cityCode", e.target.value)}
 					>
-						<option value="">Prefiro não dizer</option>
+						<option value="">{m.prefer_not()}</option>
 						{landing.data?.cities.map((city) => (
 							<option key={city.code} value={city.code.trim()}>
 								{city.name}
@@ -146,7 +145,7 @@ export function ProfileForm({
 					checked={values.newsletter}
 					onChange={(e) => set("newsletter", e.target.checked)}
 				/>
-				Quero receber novidades da torcida por e-mail
+				{m.newsletter_optin()}
 			</label>
 			{member && (
 				<label className={admin.checkbox}>
@@ -155,19 +154,19 @@ export function ProfileForm({
 						checked={values.photoTagOptIn}
 						onChange={(e) => set("photoTagOptIn", e.target.checked)}
 					/>
-					Pode me marcar nas fotos da torcida
+					{m.acc_photo_optin()}
 				</label>
 			)}
 			<span className={admin.hint}>
-				Como cuidamos dos seus dados: <Link to="/privacy">privacidade</Link>.
+				{m.data_care()} <Link to="/privacy">{m.privacy_link()}</Link>.
 			</span>
 			<AdminButton
 				type="submit"
 				variant="primary"
 				busy={save.isPending}
-				busyLabel="Salvando…"
+				busyLabel={m.acc_saving()}
 			>
-				Salvar perfil
+				{m.acc_save()}
 			</AdminButton>
 		</form>
 	);

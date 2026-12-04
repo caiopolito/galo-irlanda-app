@@ -1,3 +1,4 @@
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -25,7 +26,7 @@ public static class ListMembershipPlans
         AppDbContext db, PlanCatalog plans, CancellationToken ct)
     {
         if (await plans.GetAsync(ct) is not { } catalog)
-            return TypedResults.Problem(statusCode: 503, title: "Não conseguimos consultar os preços agora. Tente de novo.");
+            return TypedResults.Problem(statusCode: 503, title: Texts.PricesUnavailable);
 
         var available = catalog.Plans.Count > 0;
         var items = available

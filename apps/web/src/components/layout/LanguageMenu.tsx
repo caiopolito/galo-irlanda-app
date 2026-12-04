@@ -1,13 +1,9 @@
 import { useLocation } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
+import { useChooseLocale } from "#/features/account/useChooseLocale";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { cx } from "#/lib/cx";
-import {
-	getLocale,
-	type Locale,
-	localePath,
-	rememberLocale,
-} from "#/lib/locale";
+import { getLocale, type Locale, localePath } from "#/lib/locale";
 import { m } from "#/paraglide/messages.js";
 import styles from "./LanguageMenu.module.css";
 
@@ -32,6 +28,7 @@ export function LanguageLinks({
 }) {
 	const href = useLocation({ select: (location) => location.href });
 	const locale = getLocale();
+	const choose = useChooseLocale();
 
 	return LANGUAGES.map((language) => {
 		const selected = language.locale === locale;
@@ -43,8 +40,8 @@ export function LanguageLinks({
 					hrefLang={language.locale}
 					lang={language.locale}
 					aria-current={selected ? "true" : undefined}
-					onClick={() => {
-						rememberLocale(language.locale);
+					onClick={(event) => {
+						choose(event, language.locale);
 						onPick?.();
 					}}
 				>

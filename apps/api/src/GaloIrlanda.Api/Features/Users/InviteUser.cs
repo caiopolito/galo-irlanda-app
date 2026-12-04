@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -60,14 +61,28 @@ public static class InviteUser
         }
         await db.SaveChangesAsync(ct);
 
-        var link = $"{configuration["Site:PublicUrl"]}/sign-in";
-        await email.SendAsync(new EmailMessage(
-            To: user.Email,
-            Subject: "Você foi convidado para o admin do Galo Irlanda",
-            Html: $"<p>Fala, {System.Net.WebUtility.HtmlEncode(user.DisplayName)}!</p><p>Você agora ajuda a cuidar do site do Galo Irlanda. Para entrar, acesse <a href=\"{link}\">{link}</a> e peça seu link de acesso com este e-mail.</p>",
-            Text: $"Fala, {user.DisplayName}!\n\nVocê agora ajuda a cuidar do site do Galo Irlanda. Para entrar, acesse {link} e peça seu link de acesso com este e-mail."),
-            ct);
+        await email.SendAsync(Message(user, configuration["Site:PublicUrl"]), ct);
 
         return TypedResults.Ok(new Response(user.Id));
+    }
+
+    /// <summary>No idioma de quem recebe; convidado novo ainda não tem, e recebe em português.</summary>
+    private static EmailMessage Message(User user, string? site)
+    {
+        using var language = Languages.Use(user.Locale);
+        var link = $"{site}{Languages.Path(user.Locale, "/sign-in")}";
+        var greeting = Texts.EmailGreeting(user.DisplayName);
+        return new EmailMessage(
+            To: user.Email,
+            Subject: Texts.InviteEmailSubject,
+            Html: $"""
+                <p>{System.Net.WebUtility.HtmlEncode(greeting)}</p>
+                <p>{Texts.InviteEmailBody($"<a href=\"{link}\">{link}</a>")}</p>
+                """,
+            Text: $"""
+                {greeting}
+
+                {Texts.InviteEmailBody(link)}
+                """);
     }
 }

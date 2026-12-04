@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Integrations.GoogleWallet;
@@ -32,7 +33,8 @@ public sealed class MemberWallet(
 
     public string? CallbackUrl => string.IsNullOrWhiteSpace(options.Value.CallbackUrl) ? null : options.Value.CallbackUrl;
 
-    public string SaveUrl(Member member, MembershipState state) => signer.SaveUrl(PassClass(), PassObject(member, state));
+    public string SaveUrl(Member member, MembershipState state, string language) =>
+        signer.SaveUrl(PassClass(), PassObject(member, state, language));
 
     /// <summary>Cria a classe ou atualiza a existente com o endereço dos avisos de salvar/remover (ADR 0019).</summary>
     public Task EnsureClassAsync(CancellationToken ct) => googleApi.UpsertGenericClassAsync(ClassId, PassClass(), ct);
@@ -66,9 +68,11 @@ public sealed class MemberWallet(
             if (member is null) return;
 
             // Conta excluída: o passe vence, mesmo que a assinatura ainda esteja correndo até o fim do período.
-            var erased = await db.Users.AnyAsync(u => u.Id == userId && u.Status == UserStatus.Erased, ct);
-            var state = erased ? MembershipState.None : await MemberStatus.StateAsync(db, userId, ct);
-            await googleApi.PatchGenericObjectAsync(ObjectId(member), PassObject(member, state), ct);
+            var user = await db.Users.Where(u => u.Id == userId).Select(u => new { u.Status, u.Locale }).SingleAsync(ct);
+            var state = user.Status == UserStatus.Erased
+                ? MembershipState.None
+                : await MemberStatus.StateAsync(db, userId, ct);
+            await googleApi.PatchGenericObjectAsync(ObjectId(member), PassObject(member, state, Languages.Of(user.Locale)), ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
@@ -78,8 +82,10 @@ public sealed class MemberWallet(
 
     private string ObjectId(Member member) => $"{options.Value.IssuerId}.socio-{member.UserId:N}";
 
-    private JsonObject PassObject(Member member, MembershipState state)
+    /// <summary>O passe inteiro sai no idioma da pessoa (ADR 0031).</summary>
+    private JsonObject PassObject(Member member, MembershipState state, string language)
     {
+        using var scope = Languages.Use(language);
         var number = member.MemberNumber.ToString("0000", CultureInfo.InvariantCulture);
         var (situation, passState) = Situation(state);
         var validUntil = state is { IsActive: true, CurrentPeriodEnd: { } end }
@@ -92,30 +98,30 @@ public sealed class MemberWallet(
             ["classId"] = options.Value.ClassId,
             ["state"] = passState,
             ["hexBackgroundColor"] = "#121110",
-            ["logo"] = Image(options.Value.LogoUrl ?? $"{SiteUrl}/logo-512.png", "Logo do Galo Irlanda"),
+            ["logo"] = Image(options.Value.LogoUrl ?? $"{SiteUrl}/logo-512.png", Texts.WalletLogo),
             // Carteirinha de sócio, não cartão de embarque: no Wallet o passe precisa se explicar sozinho.
             ["cardTitle"] = Text("Galo Irlanda"),
-            ["subheader"] = Text("Sócio"),
+            ["subheader"] = Text(Texts.WalletSubheader),
             ["header"] = Text(member.FullName),
             ["barcode"] = new JsonObject
             {
                 ["type"] = "QR_CODE",
                 ["value"] = card.VerificationUrl(card.Token(member)),
-                ["alternateText"] = $"Sócio nº {number}",
+                ["alternateText"] = Texts.WalletMemberNumberCode(number),
             },
             ["textModulesData"] = new JsonArray
             {
-                Module("numero", "Nº de sócio", number),
-                Module("mensalidade", "Mensalidade", situation),
-                Module("tarifa", "Tarifa", MemberCard.PlanName(state.Interval)),
-                Module("validade", "Válido até", validUntil),
-                Module("aviso", "Aviso", "Torcida independente. Sem vínculo oficial com o Clube Atlético Mineiro."),
+                Module("numero", Texts.WalletMemberNumber, number),
+                Module("mensalidade", Texts.WalletFee, situation),
+                Module("tarifa", Texts.CardPlan, MemberCard.PlanName(state.Interval)),
+                Module("validade", Texts.CardValidUntil, validUntil),
+                Module("aviso", Texts.WalletNotice, Texts.LegalNotice),
             },
             ["linksModuleData"] = new JsonObject
             {
                 ["uris"] = new JsonArray
                 {
-                    new JsonObject { ["id"] = "socio", ["uri"] = $"{SiteUrl}/member", ["description"] = "Área do sócio" },
+                    new JsonObject { ["id"] = "socio", ["uri"] = $"{SiteUrl}{Languages.Path(language, "/member")}", ["description"] = Texts.WalletMemberArea },
                 },
             },
         };
@@ -124,16 +130,16 @@ public sealed class MemberWallet(
     /// <summary>Em dia → ativo. Assinatura encerrada → passe vencido (vai para "Vencidos" no Wallet). Senão, pendente.</summary>
     private static (string Text, string State) Situation(MembershipState state) => state switch
     {
-        { IsActive: true } => ("Em dia", "ACTIVE"),
-        { Status: "canceled" or "incomplete_expired" or "none" } => ("Encerrada", "EXPIRED"),
-        _ => ("Pendente", "ACTIVE"),
+        { IsActive: true } => (Texts.WalletUpToDate, "ACTIVE"),
+        { Status: "canceled" or "incomplete_expired" or "none" } => (Texts.WalletEnded, "EXPIRED"),
+        _ => (Texts.WalletPending, "ACTIVE"),
     };
 
     private string SiteUrl => configuration["Site:PublicUrl"] ?? "";
 
     private static JsonObject Text(string value) => new()
     {
-        ["defaultValue"] = new JsonObject { ["language"] = "pt-BR", ["value"] = value },
+        ["defaultValue"] = new JsonObject { ["language"] = Languages.Current, ["value"] = value },
     };
 
     private static JsonObject Image(string uri, string description) => new()

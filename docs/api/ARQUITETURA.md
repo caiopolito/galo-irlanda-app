@@ -77,6 +77,9 @@ Toda mutação em `/api` exige o header `X-Galo-Csrf: 1` (força o preflight do 
 2. **Leitura**: projeção direta para o DTO do próprio slice. Nunca devolver entidade; nunca reaproveitar o DTO de outro slice.
 3. **Escrita**: carregar a entidade, alterar, `SaveChangesAsync`. Datas, autor, histórico e regeração do site são automáticos (interceptor). `ExecuteUpdate`/`ExecuteDelete` só em manutenção — eles pulam o interceptor.
 4. **Erros**: regra de negócio → `ValidationProblem` (400). Conflito de versão ou unicidade → 409 pelo handler global.
+   **Texto que a pessoa lê** (mensagem, e-mail, carteirinha) sai de `Common/Localization/Texts` (`Texts.resx` e
+   `Texts.en.resx`, [ADR 0031](../adr/0031-site-em-portugues-e-ingles.md)): o idioma do pedido vem do `Accept-Language`; o que é escrito para uma
+   pessoa fora de um pedido dela usa `Languages.Use(user.Locale)`. Os textos só do admin ainda são fixos em português.
 5. **Datas**: `DateTimeOffset` em UTC; `TimeProvider` sempre, nunca `DateTime.UtcNow`.
 6. **Duplicar antes de abstrair**: copie na 1ª e na 2ª vez; na 3ª, extraia — para a pasta da feature se só ela usa, para `Common/` se várias usam.
 7. **Interface só em fronteira de I/O** que o teste precisa trocar (`IEmailSender`, `IDeployHook`, `IStripeGateway`, `IGoogleWalletApi`).

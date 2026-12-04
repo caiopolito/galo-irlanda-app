@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -41,7 +42,7 @@ public static class DeleteAccount
         var user = await db.Users.Include(u => u.Roles).SingleAsync(u => u.Id == userId, ct);
 
         if (!string.Equals(request.ConfirmEmail.Trim(), user.Email, StringComparison.OrdinalIgnoreCase))
-            return Invalid("confirmEmail", "Digite o e-mail da conta para confirmar.");
+            return Invalid("confirmEmail", Texts.ConfirmEmailMismatch);
         var check = await AccountDeletionCheck.ForAsync(db, userId, now, ct);
         if (check.Blocker is not null) return Invalid("account", check.Blocker);
 
@@ -79,6 +80,7 @@ public static class DeleteAccount
         user.CityCode = null;
         user.NewsletterConsentedAt = null;
         user.LastLoginAt = null;
+        user.Locale = null;
         user.Status = UserStatus.Erased;
         user.ErasedAt = now;
         user.Roles.Clear();

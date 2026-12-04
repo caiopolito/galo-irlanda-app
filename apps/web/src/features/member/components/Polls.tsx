@@ -5,6 +5,7 @@ import { LoadError } from "#/components/feedback/LoadError";
 import { Skeleton } from "#/components/feedback/Skeleton";
 import { Spinner } from "#/components/feedback/Spinner";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
 import { memberKeys } from "../useMember";
 
@@ -23,8 +24,8 @@ function readLocalVote(pollId: string) {
 
 function closesIn(iso: string) {
 	const days = Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
-	if (days <= 0) return "fecha hoje";
-	return days === 1 ? "fecha amanhã" : `fecha em ${days} dias`;
+	if (days <= 0) return m.me_closes_today();
+	return days === 1 ? m.me_closes_tomorrow() : m.me_closes_in({ days });
 }
 
 function PollCard({ poll }: { poll: Poll }) {
@@ -51,7 +52,7 @@ function PollCard({ poll }: { poll: Poll }) {
 			setMine(optionId);
 			return queryClient.invalidateQueries({ queryKey: memberKeys.polls });
 		},
-		meta: { success: "Voto computado!", inlineError: true },
+		meta: { success: m.me_vote_done(), inlineError: true },
 	});
 	const canVote = poll.isOpen && !poll.hasVoted;
 	const total = poll.totalVotes ?? 0;
@@ -60,9 +61,9 @@ function PollCard({ poll }: { poll: Poll }) {
 	return (
 		<div className={styles.paperPanel}>
 			<span className={styles.eyebrow}>
-				Votação da torcida ·{" "}
-				{poll.isOpen ? closesIn(poll.closesAt) : "encerrada"}
-				{poll.isSecret && " · voto secreto"}
+				{m.me_poll()} ·{" "}
+				{poll.isOpen ? closesIn(poll.closesAt) : m.me_poll_closed()}
+				{poll.isSecret && ` · ${m.me_poll_secret()}`}
 			</span>
 			<h2 className={styles.h2}>{poll.title}</h2>
 			{poll.description && <p style={{ margin: 0 }}>{poll.description}</p>}
@@ -84,7 +85,7 @@ function PollCard({ poll }: { poll: Poll }) {
 							<span className={styles.pollLabel}>
 								<span>
 									{option.label}
-									{isMine && " ✓ seu voto"}
+									{isMine && ` ${m.me_your_vote()}`}
 								</span>
 								{vote.isPending && vote.variables === option.id && <Spinner />}
 								{option.votes != null && <span>{percent}%</span>}
@@ -98,9 +99,8 @@ function PollCard({ poll }: { poll: Poll }) {
 							className={styles.pollOption}
 							disabled={vote.isPending}
 							onClick={() =>
-								confirm(
-									`Votar em “${option.label}”? Não dá para mudar depois.`,
-								) && vote.mutate(option.id)
+								confirm(m.me_vote_confirm({ option: option.label })) &&
+								vote.mutate(option.id)
 							}
 						>
 							{content}
@@ -112,11 +112,7 @@ function PollCard({ poll }: { poll: Poll }) {
 					);
 				})}
 			</div>
-			{canVote && (
-				<span className={styles.eyebrow}>
-					Toque numa opção para votar. O resultado aparece depois.
-				</span>
-			)}
+			{canVote && <span className={styles.eyebrow}>{m.me_vote_hint()}</span>}
 			{error && (
 				<span style={{ color: "#a3261a", fontWeight: 700 }}>
 					{error.summary}
@@ -142,14 +138,14 @@ export function Polls() {
 		>
 			{!polls.data && (
 				<div className={styles.paperPanel}>
-					<span className={styles.eyebrow}>Votação da torcida</span>
+					<span className={styles.eyebrow}>{m.me_poll()}</span>
 					{polls.isError ? <LoadError query={polls} /> : <Skeleton lines={4} />}
 				</div>
 			)}
 			{polls.data?.length === 0 && (
 				<div className={styles.paperPanel}>
-					<span className={styles.eyebrow}>Votação da torcida</span>
-					<p style={{ margin: 0 }}>Nenhuma votação aberta agora.</p>
+					<span className={styles.eyebrow}>{m.me_poll()}</span>
+					<p style={{ margin: 0 }}>{m.me_no_polls()}</p>
 				</div>
 			)}
 			{polls.data?.map((poll) => (

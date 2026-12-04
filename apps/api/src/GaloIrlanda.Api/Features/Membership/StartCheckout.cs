@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -57,7 +58,7 @@ public static class StartCheckout
         CancellationToken ct)
     {
         if (!options.Value.IsConfigured)
-            return TypedResults.Problem(statusCode: 503, title: "O pagamento ainda não está configurado. Fale com a diretoria.");
+            return TypedResults.Problem(statusCode: 503, title: Texts.PaymentNotReady);
 
         var account = currentUser.Id is { } id ? await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct) : null;
         if (account is null)
@@ -65,9 +66,9 @@ public static class StartCheckout
             switch (await turnstile.CheckAsync(request.TurnstileToken, AuthModule.ClientIp(http), ct))
             {
                 case TurnstileResult.Rejected:
-                    return Invalid("turnstileToken", "Não deu para confirmar que você é gente. Tente de novo.");
+                    return Invalid("turnstileToken", Texts.HumanCheckFailed);
                 case TurnstileResult.Unavailable:
-                    return TypedResults.Problem(statusCode: 503, title: "A adesão está indisponível agora. Tente mais tarde.");
+                    return TypedResults.Problem(statusCode: 503, title: Texts.JoinUnavailable);
             }
         }
 
@@ -82,11 +83,11 @@ public static class StartCheckout
         }
         var cityCode = (account?.CityCode?.Trim() ?? request.CityCode).ToUpperInvariant();
         if (!await db.Cities.AnyAsync(c => c.Code == cityCode && c.IsActive, ct))
-            return Invalid("cityCode", "Cidade não encontrada.");
+            return Invalid("cityCode", Texts.CityNotFound);
 
         if (account is null && await db.Users.AnyAsync(u => u.Email == email, ct))
             return TypedResults.Problem(statusCode: 409,
-                title: "Já existe uma conta com este e-mail. Entre para assinar.");
+                title: Texts.EmailHasAccount);
 
         var userId = account?.Id;
         var current = await db.Subscriptions
@@ -95,25 +96,26 @@ public static class StartCheckout
             .Select(s => new { s.Status, s.StripeCustomerId })
             .ToListAsync(ct);
         if (current.Any(s => Subscription.ActiveStatuses.Contains(s.Status)))
-            return TypedResults.Problem(statusCode: 409, title: "Você já é sócio. A sua carteirinha está na área do sócio.");
+            return TypedResults.Problem(statusCode: 409, title: Texts.AlreadyMember);
         if (current.Any(s => Subscription.OpenStatuses.Contains(s.Status)))
             return TypedResults.Problem(statusCode: 409,
-                title: "Sua assinatura está com pagamento pendente. Regularize na área do sócio.");
+                title: Texts.PaymentPending);
 
         if (await plans.GetAsync(ct) is not { } catalog)
-            return TypedResults.Problem(statusCode: 503, title: "Não conseguimos consultar os preços agora. Tente de novo.");
+            return TypedResults.Problem(statusCode: 503, title: Texts.PricesUnavailable);
         var plan = request.Plan ?? MembershipPlan.Monthly;
         if (catalog.Find(plan) is not { } price)
-            return Invalid("plan", "Essa tarifa não está disponível agora.");
+            return Invalid("plan", Texts.PlanUnavailable);
 
         var site = configuration["Site:PublicUrl"];
         var planText = EnumText<MembershipPlan>.ToText(plan);
+        var language = Languages.Current;
         string[] priceIds = price.KitPriceId is { } kit ? [price.RecurringPriceId, kit] : [price.RecurringPriceId];
         var url = await stripe.CreateCheckoutUrlAsync(new CheckoutRequest(
             email,
             priceIds,
-            SuccessUrl: $"{site}/join/thanks",
-            CancelUrl: $"{site}/join/details?plan={planText}&canceled=1",
+            SuccessUrl: $"{site}{Languages.Path(language, "/join/thanks")}",
+            CancelUrl: $"{site}{Languages.Path(language, "/join/details")}?plan={planText}&canceled=1",
             Metadata: new Dictionary<string, string>
             {
                 [MembershipMetadata.FullName] = fullName,
@@ -122,8 +124,10 @@ public static class StartCheckout
                 [MembershipMetadata.ReferralCode] = request.ReferralCode?.Trim().ToUpperInvariant() ?? "",
                 [MembershipMetadata.Plan] = planText,
                 [MembershipMetadata.Newsletter] = request.Newsletter ? "true" : "",
+                [MembershipMetadata.Locale] = language,
             },
-            CustomerId: current.FirstOrDefault()?.StripeCustomerId), ct);
+            CustomerId: current.FirstOrDefault()?.StripeCustomerId,
+            Locale: language), ct);
 
         return TypedResults.Ok(new Response(url));
     }
@@ -141,4 +145,5 @@ public static class MembershipMetadata
     public const string ReferralCode = "referral_code";
     public const string Plan = "plan";
     public const string Newsletter = "newsletter";
+    public const string Locale = "locale";
 }

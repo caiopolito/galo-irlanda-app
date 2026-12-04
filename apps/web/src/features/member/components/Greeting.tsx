@@ -1,4 +1,6 @@
 import type { Schemas } from "@galo/api-client";
+import { intlLocale } from "#/lib/locale";
+import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
 
 function greeting(now: Date) {
@@ -9,9 +11,9 @@ function greeting(now: Date) {
 			hourCycle: "h23",
 		}).format(now),
 	);
-	if (hour >= 5 && hour < 12) return "Bom dia";
-	if (hour >= 12 && hour < 18) return "Boa tarde";
-	return "Boa noite";
+	if (hour >= 5 && hour < 12) return m.me_morning();
+	if (hour >= 12 && hour < 18) return m.me_afternoon();
+	return m.me_evening();
 }
 
 export function Greeting({
@@ -19,7 +21,7 @@ export function Greeting({
 }: {
 	me: Schemas["GetMemberDashboardResponse"];
 }) {
-	const since = new Intl.DateTimeFormat("pt-BR", {
+	const since = new Intl.DateTimeFormat(intlLocale(), {
 		month: "short",
 		year: "numeric",
 		timeZone: "Europe/Dublin",
@@ -49,14 +51,16 @@ export function Greeting({
 						lineHeight: 1,
 					}}
 				>
-					ou boa madrugada, né
+					{m.me_greeting_note()}
 				</span>
 				<h1 className={styles.h1}>
 					{greeting(new Date())}, {me.displayName}.
 				</h1>
 				<p className={styles.muted} style={{ margin: 0, fontSize: 17 }}>
-					Sócio nº {String(me.memberNumber).padStart(4, "0")} · na Massa desde{" "}
-					{since}
+					{m.me_since({
+						number: String(me.memberNumber).padStart(4, "0"),
+						since,
+					})}
 				</p>
 			</div>
 			<div className={styles.chips}>
@@ -64,11 +68,12 @@ export function Greeting({
 					<span
 						className={`${styles.dot} ${active ? styles.dotOk : styles.dotWarning}`}
 					/>
-					{active ? "Mensalidade em dia" : "Mensalidade pendente"}
+					{active ? m.me_fee_ok() : m.me_fee_pending()}
 				</span>
 				<span className={styles.chip}>
-					{me.attended} {me.attended === 1 ? "madrugada" : "madrugadas"} com a
-					Massa
+					{me.attended === 1
+						? m.me_attended_one({ count: me.attended })
+						: m.me_attended_many({ count: me.attended })}
 				</span>
 			</div>
 		</section>

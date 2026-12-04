@@ -5,7 +5,9 @@ import { Skeleton } from "#/components/feedback/Skeleton";
 import { Logo } from "#/components/ui/Logo";
 import { api, apiBaseUrl, unwrap } from "#/lib/api";
 import { showToast } from "#/lib/feedback/toast-store";
+import { getLocale, intlLocale } from "#/lib/locale";
 import { useLeaving } from "#/lib/use-leaving";
+import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
 import { memberKeys } from "../useMember";
 
@@ -41,13 +43,13 @@ export function BoardingCard() {
 	const walletReady = card.data.googleWallet && !isApple();
 	// Já salvo (aviso do Google, ADR 0019): o botão continua abrindo o passe, mas sem chamar para adicionar.
 	const walletLabel = card.data.googleWalletSaved
-		? "✓ Na sua Carteira do Google"
-		: "Adicionar ao Google Wallet";
+		? m.me_wallet_saved()
+		: m.me_wallet_add();
 	const walletClass = card.data.googleWalletSaved
 		? styles.btn
 		: `${styles.btn} ${styles.btnLight}`;
 	const valid = validUntil
-		? new Date(validUntil).toLocaleDateString("pt-BR", {
+		? new Date(validUntil).toLocaleDateString(intlLocale(), {
 				timeZone: "Europe/Dublin",
 			})
 		: "—";
@@ -62,13 +64,13 @@ export function BoardingCard() {
 					<div className={styles.cardTop}>
 						<span className={styles.cardTitle}>
 							<Logo size={34} decorative />
-							Cartão de embarque
+							{m.me_boarding_pass()}
 						</span>
 						{isActive ? (
-							<span className={styles.activeChip}>SÓCIO ATIVO</span>
+							<span className={styles.activeChip}>{m.me_active()}</span>
 						) : (
 							<span className={styles.cardSeason}>
-								TEMPORADA {new Date().getFullYear()}
+								{m.me_season({ year: new Date().getFullYear() })}
 							</span>
 						)}
 					</div>
@@ -100,21 +102,25 @@ export function BoardingCard() {
 					</div>
 					<dl className={styles.fields}>
 						<div>
-							<dt>Passageiro</dt>
+							<dt>{m.passenger()}</dt>
 							<dd>{fullName}</dd>
 						</div>
 						<div>
-							<dt>Nº</dt>
+							<dt>{m.me_number_short()}</dt>
 							<dd>{String(memberNumber).padStart(4, "0")}</dd>
 						</div>
 						<div>
-							<dt>Válido até</dt>
-							<dd>{isActive ? valid : "Pendente"}</dd>
+							<dt>{m.me_valid_until()}</dt>
+							<dd>{isActive ? valid : m.me_pending()}</dd>
 						</div>
 						{card.data.interval && (
 							<div>
-								<dt>Tarifa</dt>
-								<dd>{card.data.interval === "year" ? "Anual" : "Mensal"}</dd>
+								<dt>{m.me_plan()}</dt>
+								<dd>
+									{card.data.interval === "year"
+										? m.plan_yearly()
+										: m.plan_monthly()}
+								</dd>
 							</div>
 						)}
 					</dl>
@@ -124,9 +130,9 @@ export function BoardingCard() {
 					<img
 						className={styles.qr}
 						src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg)}`}
-						alt="QR code da carteirinha"
+						alt={m.me_qr_alt()}
 					/>
-					<span>Mostre no pub parceiro pra ganhar o desconto de sócio.</span>
+					<span>{m.me_show_at_pub()}</span>
 				</div>
 			</div>
 			<div className={styles.actions}>
@@ -138,7 +144,7 @@ export function BoardingCard() {
 						aria-busy={opening || undefined}
 						onClick={() => googleWallet.mutate()}
 					>
-						<BusyLabel busy={opening} busyLabel="Abrindo…">
+						<BusyLabel busy={opening} busyLabel={m.me_opening()}>
 							{walletLabel}
 						</BusyLabel>
 					</button>
@@ -147,23 +153,22 @@ export function BoardingCard() {
 						type="button"
 						className={`${styles.btn} ${styles.btnLight}`}
 						disabled
-						title="Em breve"
+						title={m.me_soon()}
 					>
-						Adicionar à Wallet (em breve)
+						{m.me_wallet_soon()}
 					</button>
 				)}
 				<a
-					href={`${apiBaseUrl}/api/member/card.pdf`}
+					// Download não leva o Accept-Language do site: o idioma vai no endereço.
+					href={`${apiBaseUrl}/api/member/card.pdf?ui-culture=${getLocale()}`}
 					className={styles.btn}
-					onClick={() => showToast("info", "Gerando seu PDF, já já ele baixa.")}
+					onClick={() => showToast("info", m.me_pdf_toast())}
 				>
-					Baixar PDF
+					{m.me_download_pdf()}
 				</a>
 			</div>
 			{googleWallet.isError && (
-				<span className={styles.muted}>
-					Não deu pra abrir o Google Wallet agora. Baixe o PDF por enquanto.
-				</span>
+				<span className={styles.muted}>{m.me_wallet_failed()}</span>
 			)}
 		</div>
 	);

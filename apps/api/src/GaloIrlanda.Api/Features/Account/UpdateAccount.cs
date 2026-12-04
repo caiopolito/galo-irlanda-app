@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Features.MemberArea;
@@ -42,7 +43,7 @@ public static class UpdateAccount
     {
         var cityCode = string.IsNullOrEmpty(request.CityCode) ? null : request.CityCode.ToUpperInvariant();
         if (cityCode is not null && !await db.Cities.AnyAsync(c => c.Code == cityCode, ct))
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["cityCode"] = ["Cidade não encontrada."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["cityCode"] = [Texts.CityNotFound] });
 
         var user = await db.Users.SingleAsync(u => u.Id == currentUser.Id, ct);
         db.Entry(user).Property(u => u.Version).OriginalValue = request.Version;

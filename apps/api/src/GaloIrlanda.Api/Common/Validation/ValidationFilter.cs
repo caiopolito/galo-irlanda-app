@@ -1,5 +1,6 @@
 using System.Text.Json;
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 
 namespace GaloIrlanda.Api.Common.Validation;
 
@@ -10,7 +11,7 @@ public sealed class ValidationFilter<T> : IEndpointFilter
     {
         if (context.Arguments.OfType<T>().FirstOrDefault() is not { } argument)
         {
-            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Corpo da requisição ausente.");
+            return TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, title: Texts.RequestBodyMissing);
         }
 
         var validator = context.HttpContext.RequestServices.GetRequiredService<IValidator<T>>();

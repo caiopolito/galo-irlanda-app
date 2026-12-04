@@ -1,3 +1,4 @@
+using GaloIrlanda.Api.Common.Localization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -12,11 +13,11 @@ public sealed class DbExceptionHandler(IProblemDetailsService problemDetails) : 
         var title = exception switch
         {
             DbUpdateConcurrencyException =>
-                "Este item foi alterado por outra pessoa. Recarregue a página e tente de novo.",
+                Texts.ConflictChanged,
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
-                "Já existe um item com esses dados.",
+                Texts.ConflictDuplicate,
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } } =>
-                "Este item está em uso por outro registro.",
+                Texts.ConflictInUse,
             _ => null,
         };
         if (title is null) return false;

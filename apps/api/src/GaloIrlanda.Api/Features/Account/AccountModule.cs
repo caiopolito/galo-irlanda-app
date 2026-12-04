@@ -12,6 +12,7 @@ public static class AccountModule
     {
         GetAccount.Map(groups.Account);
         UpdateAccount.Map(groups.Account);
+        SetAccountLocale.Map(groups.Account);
         GetAccountDeletion.Map(groups.Account);
         DeleteAccount.Map(groups.Account);
         GetWhatsappGroup.Map(groups.Account);
