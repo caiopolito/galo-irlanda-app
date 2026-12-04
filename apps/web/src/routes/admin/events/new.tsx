@@ -9,7 +9,7 @@ import styles from "#/features/admin/ui/admin.module.css";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { api, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/admin/eventos/novo")({
+export const Route = createFileRoute("/admin/events/new")({
 	component: NewEvent,
 });
 
@@ -29,7 +29,7 @@ function NewEvent() {
 			),
 		onSuccess: async (created) => {
 			await queryClient.invalidateQueries({ queryKey: ["events"] });
-			await navigate({ to: "/admin/eventos/$id", params: { id: created.id } });
+			await navigate({ to: "/admin/events/$id", params: { id: created.id } });
 		},
 		meta: { success: "Evento criado." },
 	});

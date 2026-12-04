@@ -15,7 +15,7 @@ import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { fromZonedInput, toZonedInput } from "#/lib/time";
 
-export const Route = createFileRoute("/admin/votacoes")({ component: Polls });
+export const Route = createFileRoute("/admin/polls")({ component: Polls });
 
 type Poll = Schemas["ListPollsItem"];
 

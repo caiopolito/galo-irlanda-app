@@ -8,11 +8,11 @@ import { memberKeys } from "../useMember";
 export function Benefits() {
 	const benefits = useQuery({
 		queryKey: memberKeys.benefits,
-		queryFn: () => unwrap(api.GET("/api/socio/benefits")),
+		queryFn: () => unwrap(api.GET("/api/member/benefits")),
 	});
 	return (
 		<section
-			id="beneficios"
+			id="benefits"
 			style={{ display: "flex", flexDirection: "column", gap: 16 }}
 		>
 			<h2 className={styles.h2}>Seus benefícios</h2>
@@ -47,12 +47,12 @@ export function TaggedPhotos() {
 	const queryClient = useQueryClient();
 	const photos = useQuery({
 		queryKey: memberKeys.photos,
-		queryFn: () => unwrap(api.GET("/api/socio/photos")),
+		queryFn: () => unwrap(api.GET("/api/member/photos")),
 	});
 	const untag = useMutation({
 		mutationFn: (photoId: string) =>
 			unwrap(
-				api.DELETE("/api/socio/photos/{photoId}/tag", {
+				api.DELETE("/api/member/photos/{photoId}/tag", {
 					params: { path: { photoId } },
 				}),
 			),
@@ -108,7 +108,7 @@ export function TaggedPhotos() {
 export function Documents() {
 	const documents = useQuery({
 		queryKey: memberKeys.documents,
-		queryFn: () => unwrap(api.GET("/api/socio/documents")),
+		queryFn: () => unwrap(api.GET("/api/member/documents")),
 	});
 
 	return (
@@ -122,7 +122,7 @@ export function Documents() {
 				<ul className={styles.docs}>
 					{documents.data?.map((doc) => (
 						<li key={doc.id}>
-							<a href={`${apiBaseUrl}/api/socio/documents/${doc.id}/download`}>
+							<a href={`${apiBaseUrl}/api/member/documents/${doc.id}/download`}>
 								<span>{doc.title}</span>
 								<span aria-hidden="true">↓</span>
 							</a>
@@ -142,7 +142,7 @@ export function Invite({
 	referrals: number;
 }) {
 	const origin = typeof window !== "undefined" ? window.location.origin : "";
-	const message = `Bora ser sócio do Galo Irlanda? A torcida de atleticanos na Irlanda. ${origin}/seja-socio?ref=${referralCode}`;
+	const message = `Bora ser sócio do Galo Irlanda? A torcida de atleticanos na Irlanda. ${origin}/join?ref=${referralCode}`;
 
 	return (
 		<section className={styles.invite}>

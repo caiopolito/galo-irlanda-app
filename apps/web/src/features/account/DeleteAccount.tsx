@@ -46,13 +46,13 @@ function Confirmation({
 	const [keepForNewsletter, setKeep] = useState(false);
 	const check = useQuery({
 		queryKey: ["account", "deletion"],
-		queryFn: () => unwrap(api.GET("/api/conta/deletion")),
+		queryFn: () => unwrap(api.GET("/api/account/deletion")),
 		staleTime: 0,
 	});
 	const remove = useMutation({
 		mutationFn: () =>
 			unwrap(
-				api.POST("/api/conta/delete", {
+				api.POST("/api/account/delete", {
 					body: { confirmEmail, keepForNewsletter },
 				}),
 			),
@@ -72,7 +72,7 @@ function Confirmation({
 			<>
 				<Notice>
 					{check.data.blocker}{" "}
-					<Link to="/socio" hash="pagamentos">
+					<Link to="/member" hash="billing">
 						Ir para a mensalidade
 					</Link>
 				</Notice>

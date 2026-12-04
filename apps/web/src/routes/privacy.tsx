@@ -7,7 +7,7 @@ import styles from "#/features/account/privacy.module.css";
 const CONTROLLER = "Galo Irlanda";
 const CONTACT = "privacy@galoirlanda.com";
 
-export const Route = createFileRoute("/privacidade")({
+export const Route = createFileRoute("/privacy")({
 	head: () => ({
 		meta: [
 			{ title: "Privacidade · Galo Irlanda" },
@@ -77,7 +77,7 @@ function Privacy() {
 				<ul>
 					<li>
 						Ver e corrigir seus dados, e mudar o envio de novidades, em{" "}
-						<Link to="/conta">Sua conta</Link>.
+						<Link to="/account">Sua conta</Link>.
 					</li>
 					<li>
 						Excluir a conta no mesmo lugar. Os dados pessoais são anonimizados

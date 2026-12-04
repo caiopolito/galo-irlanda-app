@@ -15,10 +15,10 @@ import styles from "#/features/member/signup.module.css";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { afterSignIn, safeReturnPath } from "#/lib/return-path";
 
-export const Route = createFileRoute("/criar-conta/")({
+export const Route = createFileRoute("/sign-up/")({
 	ssr: false,
-	validateSearch: (search: Record<string, unknown>): { voltar?: string } => ({
-		voltar: safeReturnPath(search.voltar),
+	validateSearch: (search: Record<string, unknown>): { returnTo?: string } => ({
+		returnTo: safeReturnPath(search.returnTo),
 	}),
 	head: () => ({
 		meta: [
@@ -33,14 +33,14 @@ export const Route = createFileRoute("/criar-conta/")({
 });
 
 function CreateAccount() {
-	const { voltar } = Route.useSearch();
+	const { returnTo } = Route.useSearch();
 	const me = useMe();
 
 	if (me.isPending) return <PageLoader />;
 	// Já tem sessão: não há o que cadastrar.
 	if (me.data) {
 		const { roles } = me.data;
-		return <RedirectOnce to={() => afterSignIn(voltar, roles)} />;
+		return <RedirectOnce to={() => afterSignIn(returnTo, roles)} />;
 	}
 
 	return (
@@ -52,21 +52,20 @@ function CreateAccount() {
 					É de graça: você ganha um perfil e entra no grupo da torcida no
 					WhatsApp. Sem senha, a gente confirma pelo e-mail.
 				</p>
-				<SignupForm voltar={voltar} />
+				<SignupForm returnTo={returnTo} />
 				<p>
 					Já tem conta?{" "}
-					<Link to="/entrar" search={{ voltar }}>
+					<Link to="/sign-in" search={{ returnTo }}>
 						Entrar
 					</Link>
-					. Quer carteirinha e benefícios?{" "}
-					<Link to="/seja-socio">Seja sócio</Link>.
+					. Quer carteirinha e benefícios? <Link to="/join">Seja sócio</Link>.
 				</p>
 			</main>
 		</>
 	);
 }
 
-function SignupForm({ voltar }: { voltar: string | undefined }) {
+function SignupForm({ returnTo }: { returnTo: string | undefined }) {
 	const landing = useQuery({
 		queryKey: ["landing"],
 		queryFn: () => unwrap(api.GET("/api/public/landing")),
@@ -92,7 +91,7 @@ function SignupForm({ voltar }: { voltar: string | undefined }) {
 						...values,
 						cityCode: values.cityCode || null,
 						turnstileToken: token,
-						returnTo: voltar ?? null,
+						returnTo: returnTo ?? null,
 					},
 				}),
 			),
@@ -182,8 +181,7 @@ function SignupForm({ voltar }: { voltar: string | undefined }) {
 				Quero receber novidades da torcida por e-mail
 			</label>
 			<span className={admin.hint}>
-				Como cuidamos dos seus dados: <Link to="/privacidade">privacidade</Link>
-				.
+				Como cuidamos dos seus dados: <Link to="/privacy">privacidade</Link>.
 			</span>
 			<Turnstile key={attempt} onToken={setToken} />
 			{error?.field("turnstileToken") && (

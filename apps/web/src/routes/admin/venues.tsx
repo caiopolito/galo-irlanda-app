@@ -12,7 +12,7 @@ import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { ApiError, api, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/admin/locais")({ component: Venues });
+export const Route = createFileRoute("/admin/venues")({ component: Venues });
 
 type Venue = Schemas["ListVenuesItem"];
 

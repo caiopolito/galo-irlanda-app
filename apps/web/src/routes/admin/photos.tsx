@@ -19,7 +19,7 @@ import { Pager } from "#/features/admin/ui/Pager";
 import { ApiError, api, photoUrl, unwrap, uploadPhoto } from "#/lib/api";
 import { cx } from "#/lib/cx";
 
-export const Route = createFileRoute("/admin/fotos")({ component: Photos });
+export const Route = createFileRoute("/admin/photos")({ component: Photos });
 
 function Photos() {
 	const queryClient = useQueryClient();

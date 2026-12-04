@@ -11,14 +11,10 @@ export function News({ news }: { news: LandingContent["news"] }) {
 	const empty = news.length === 0;
 
 	return (
-		<section
-			id="torcida"
-			className={styles.section}
-			aria-labelledby="torcida-title"
-		>
+		<section id="news" className={styles.section} aria-labelledby="news-title">
 			<div className={styles.inner}>
 				<SectionHeader
-					id="torcida-title"
+					id="news-title"
 					title="Da Torcida"
 					aside={
 						!empty && (

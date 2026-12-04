@@ -40,8 +40,8 @@ export function Ticket({
 						<strong>{PLAN_NAMES[plan.plan]}</strong>
 					</span>
 					<Link
-						to="/seja-socio"
-						search={{ tarifa: plan.plan, ref: referral }}
+						to="/join"
+						search={{ plan: plan.plan, ref: referral }}
 						className={styles.swap}
 					>
 						Trocar

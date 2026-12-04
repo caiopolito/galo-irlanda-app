@@ -12,13 +12,13 @@ import { Notice } from "#/features/admin/ui/Notice";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { afterSignIn, safeReturnPath } from "#/lib/return-path";
 
-export const Route = createFileRoute("/entrar")({
+export const Route = createFileRoute("/sign-in")({
 	ssr: false,
 	validateSearch: (
 		search: Record<string, unknown>,
-	): { token?: string; voltar?: string } => ({
+	): { token?: string; returnTo?: string } => ({
 		token: typeof search.token === "string" ? search.token : undefined,
-		voltar: safeReturnPath(search.voltar),
+		returnTo: safeReturnPath(search.returnTo),
 	}),
 	head: () => ({
 		meta: [
@@ -30,13 +30,13 @@ export const Route = createFileRoute("/entrar")({
 });
 
 function Login() {
-	const { token, voltar } = Route.useSearch();
+	const { token, returnTo } = Route.useSearch();
 	const me = useMe();
 	// Já logado e sem link para consumir: segue para onde ia.
 	const [arrived] = useState(() => !token);
 	if (arrived && me.data) {
 		const { roles } = me.data;
-		return <RedirectOnce to={() => afterSignIn(voltar, roles)} />;
+		return <RedirectOnce to={() => afterSignIn(returnTo, roles)} />;
 	}
 
 	return (
@@ -49,13 +49,13 @@ function Login() {
 					<h1 className={styles.pageTitle}>Entrar</h1>
 				</div>
 				{token ? (
-					<ConsumeToken token={token} voltar={voltar} />
+					<ConsumeToken token={token} returnTo={returnTo} />
 				) : (
 					<>
-						<RequestLink voltar={voltar} />
+						<RequestLink returnTo={returnTo} />
 						<p className={styles.muted}>
 							Ainda não tem conta?{" "}
-							<Link to="/criar-conta" search={{ voltar }}>
+							<Link to="/sign-up" search={{ returnTo }}>
 								Criar conta grátis
 							</Link>
 						</p>
@@ -66,13 +66,13 @@ function Login() {
 	);
 }
 
-function RequestLink({ voltar }: { voltar: string | undefined }) {
+function RequestLink({ returnTo }: { returnTo: string | undefined }) {
 	const [email, setEmail] = useState("");
 	const request = useMutation({
 		mutationFn: () =>
 			unwrap(
 				api.POST("/api/auth/magic-link", {
-					body: { email, returnTo: voltar ?? null },
+					body: { email, returnTo: returnTo ?? null },
 				}),
 			),
 		meta: { inlineError: true },
@@ -128,10 +128,10 @@ function RequestLink({ voltar }: { voltar: string | undefined }) {
 
 function ConsumeToken({
 	token,
-	voltar,
+	returnTo,
 }: {
 	token: string;
-	voltar: string | undefined;
+	returnTo: string | undefined;
 }) {
 	const router = useRouter();
 	const queryClient = useQueryClient();
@@ -141,7 +141,7 @@ function ConsumeToken({
 		meta: { inlineError: true },
 		onSuccess: async (user) => {
 			await queryClient.invalidateQueries({ queryKey: meQueryKey });
-			router.history.replace(afterSignIn(voltar, user.roles));
+			router.history.replace(afterSignIn(returnTo, user.roles));
 		},
 	});
 
@@ -162,7 +162,7 @@ function ConsumeToken({
 						error?.summary ??
 						"Não foi possível entrar."}
 				</Notice>
-				<a href="/entrar" className={styles.rowLink}>
+				<a href="/sign-in" className={styles.rowLink}>
 					Pedir um novo link
 				</a>
 			</div>

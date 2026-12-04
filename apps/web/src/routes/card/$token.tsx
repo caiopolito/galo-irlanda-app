@@ -3,7 +3,7 @@ import { Logo } from "#/components/ui/Logo";
 import styles from "#/features/member/signup.module.css";
 import { api, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/carteirinha/$token")({
+export const Route = createFileRoute("/card/$token")({
 	loader: ({ params }) =>
 		unwrap(
 			api.GET("/api/public/card/{token}", {

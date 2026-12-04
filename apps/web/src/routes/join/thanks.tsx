@@ -5,7 +5,7 @@ import { Button } from "#/components/ui/Button";
 import { HandNote } from "#/components/ui/HandNote";
 import styles from "#/features/member/signup.module.css";
 
-export const Route = createFileRoute("/seja-socio/obrigado")({
+export const Route = createFileRoute("/join/thanks")({
 	head: () => ({
 		meta: [
 			{ title: "Bem-vindo à Massa · Galo Irlanda" },
@@ -27,7 +27,7 @@ function Thanks() {
 					carteirinha. Para entrar na área do sócio, use o mesmo e-mail do
 					cadastro: mandamos um link de acesso, sem senha.
 				</p>
-				<Button href="/entrar" arrow>
+				<Button href="/sign-in" arrow>
 					Entrar na área do sócio
 				</Button>
 				<Link to="/" style={{ color: "var(--color-text-soft)" }}>

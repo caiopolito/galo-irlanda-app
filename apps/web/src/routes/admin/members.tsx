@@ -17,7 +17,7 @@ import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { Pager } from "#/features/admin/ui/Pager";
 import { api, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/admin/socios")({ component: Members });
+export const Route = createFileRoute("/admin/members")({ component: Members });
 
 const STATUS: Record<string, { label: string; tone: StatusTone }> = {
 	active: { label: "Em dia", tone: "confirmed" },

@@ -12,7 +12,7 @@ import { Pager } from "#/features/admin/ui/Pager";
 import { api, unwrap } from "#/lib/api";
 import { formatDayMonth, formatDualTime, formatWeekdayShort } from "#/lib/time";
 
-export const Route = createFileRoute("/admin/eventos/")({
+export const Route = createFileRoute("/admin/events/")({
 	component: EventsList,
 });
 
@@ -44,7 +44,7 @@ function EventsList() {
 				subtitle="Jogos e encontros do painel de partidas. Horários sempre no fuso de Dublin."
 				actions={
 					<Link
-						to="/admin/eventos/novo"
+						to="/admin/events/new"
 						className={`${styles.button} ${styles.primary}`}
 					>
 						Novo evento
@@ -99,7 +99,7 @@ function EventsList() {
 									</td>
 									<td>
 										<Link
-											to="/admin/eventos/$id"
+											to="/admin/events/$id"
 											params={{ id: event.id }}
 											className={styles.rowLink}
 										>

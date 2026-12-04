@@ -6,7 +6,7 @@ import { Notice } from "#/features/admin/ui/Notice";
 import styles from "#/features/member/signup.module.css";
 import { ApiError, api, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/descadastrar")({
+export const Route = createFileRoute("/unsubscribe")({
 	ssr: false,
 	validateSearch: (search: Record<string, unknown>): { token?: string } =>
 		typeof search.token === "string" ? { token: search.token } : {},

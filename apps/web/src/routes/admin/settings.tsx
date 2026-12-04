@@ -12,7 +12,7 @@ import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { PhotoPicker } from "#/features/admin/ui/PhotoPicker";
 import { ApiError, api, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/admin/configuracoes")({
+export const Route = createFileRoute("/admin/settings")({
 	component: Settings,
 });
 

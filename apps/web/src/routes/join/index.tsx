@@ -25,13 +25,13 @@ import { api, unwrap } from "#/lib/api";
 
 interface Search {
 	ref?: string;
-	tarifa?: PlanId;
+	plan?: PlanId;
 }
 
-export const Route = createFileRoute("/seja-socio/")({
+export const Route = createFileRoute("/join/")({
 	validateSearch: (search: Record<string, unknown>): Search => ({
 		...(typeof search.ref === "string" ? { ref: search.ref } : {}),
-		...(isPlanId(search.tarifa) ? { tarifa: search.tarifa } : {}),
+		...(isPlanId(search.plan) ? { plan: search.plan } : {}),
 	}),
 	loader: () => unwrap(api.GET("/api/public/landing")),
 	head: () => ({
@@ -49,9 +49,9 @@ export const Route = createFileRoute("/seja-socio/")({
 
 function ChooseFare() {
 	const content = Route.useLoaderData();
-	const { ref, tarifa } = Route.useSearch();
+	const { ref, plan: asked } = Route.useSearch();
 	const plans = usePlans();
-	const [wanted, setWanted] = useState(tarifa);
+	const [wanted, setWanted] = useState(asked);
 	const data = plans.data;
 	const selected = data && pickPlan(data.plans, wanted);
 
@@ -97,8 +97,8 @@ function ChooseFare() {
 								</strong>
 							</output>
 							<Link
-								to="/seja-socio/dados"
-								search={{ tarifa: selected.plan, ref }}
+								to="/join/details"
+								search={{ plan: selected.plan, ref }}
 								className={styles.continue}
 							>
 								Continuar <span className={styles.long}>para seus dados</span> →

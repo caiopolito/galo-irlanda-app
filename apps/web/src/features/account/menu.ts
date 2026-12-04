@@ -1,5 +1,5 @@
 export interface AccountLink {
-	to: "/socio" | "/conta" | "/seja-socio" | "/admin";
+	to: "/member" | "/account" | "/join" | "/admin";
 	label: string;
 }
 
@@ -8,9 +8,9 @@ export function accountLinks(roles: readonly string[]): AccountLink[] {
 	const member = roles.includes("socio");
 	const staff = roles.includes("admin") || roles.includes("editor");
 	return [
-		...(member ? ([{ to: "/socio", label: "Área do sócio" }] as const) : []),
-		{ to: "/conta", label: "Meu perfil" },
-		...(member ? [] : ([{ to: "/seja-socio", label: "Seja sócio" }] as const)),
+		...(member ? ([{ to: "/member", label: "Área do sócio" }] as const) : []),
+		{ to: "/account", label: "Meu perfil" },
+		...(member ? [] : ([{ to: "/join", label: "Seja sócio" }] as const)),
 		...(staff ? ([{ to: "/admin", label: "Painel admin" }] as const) : []),
 	];
 }

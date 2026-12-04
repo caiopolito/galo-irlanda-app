@@ -10,7 +10,7 @@ export function SignInRedirect() {
 			to={() => {
 				// Lido sem observar: durante a navegação o endereço já vira o /entrar.
 				const { pathname, href } = router.state.location;
-				return withReturn("/entrar", returnFrom(pathname, href));
+				return withReturn("/sign-in", returnFrom(pathname, href));
 			}}
 		/>
 	);

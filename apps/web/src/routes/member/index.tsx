@@ -14,11 +14,15 @@ import { Polls } from "#/features/member/components/Polls";
 import { MyTrips, NextTrip } from "#/features/member/components/Trips";
 import styles from "#/features/member/member.module.css";
 import { useMemberProfile } from "#/features/member/useMember";
+import { useHashScroll } from "#/lib/scroll/use-hash-scroll";
 
-export const Route = createFileRoute("/socio/")({ component: MemberDashboard });
+export const Route = createFileRoute("/member/")({
+	component: MemberDashboard,
+});
 
 function MemberDashboard() {
 	const me = useMemberProfile();
+	useHashScroll(Boolean(me.data));
 
 	if (me.isPending)
 		return (

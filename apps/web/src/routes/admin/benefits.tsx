@@ -11,7 +11,7 @@ import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { ApiError, api, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/admin/beneficios")({
+export const Route = createFileRoute("/admin/benefits")({
 	component: Benefits,
 });
 

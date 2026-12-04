@@ -14,14 +14,10 @@ function formatFee({ membershipFeeCents, membershipCurrency }: SiteLinks) {
 
 export function MemberCta({ settings }: { settings: SiteLinks }) {
 	return (
-		<section
-			id="socio"
-			className={styles.section}
-			aria-labelledby="socio-title"
-		>
+		<section id="join" className={styles.section} aria-labelledby="join-title">
 			<div className={styles.card}>
 				<HandNote className={styles.note}>vem com a gente</HandNote>
-				<h2 id="socio-title" className={styles.title}>
+				<h2 id="join-title" className={styles.title}>
 					Seja sócio da Massa Dublin.
 				</h2>
 				<div className={styles.passWrapper}>

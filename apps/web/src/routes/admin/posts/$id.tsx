@@ -18,7 +18,7 @@ import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { api, unwrap } from "#/lib/api";
 import { fromZonedInput } from "#/lib/time";
 
-export const Route = createFileRoute("/admin/noticias/$id")({
+export const Route = createFileRoute("/admin/posts/$id")({
 	component: EditPost,
 });
 
@@ -79,7 +79,7 @@ function EditPost() {
 		mutationFn: () => unwrap(api.DELETE("/api/admin/posts/{id}", path)),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: ["posts"] });
-			await navigate({ to: "/admin/noticias" });
+			await navigate({ to: "/admin/posts" });
 		},
 		meta: { success: "Notícia excluída." },
 	});

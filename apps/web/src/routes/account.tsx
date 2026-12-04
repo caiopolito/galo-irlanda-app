@@ -11,7 +11,7 @@ import { useMe } from "#/features/admin/hooks/useMe";
 import admin from "#/features/admin/ui/admin.module.css";
 import styles from "#/features/member/member.module.css";
 
-export const Route = createFileRoute("/conta")({
+export const Route = createFileRoute("/account")({
 	// Só no navegador: depende do cookie de sessão.
 	ssr: false,
 	head: () => ({
@@ -54,12 +54,12 @@ function Account() {
 						{account.data.memberNumber === null ? (
 							<p className={admin.muted} style={{ margin: 0 }}>
 								Sua conta ainda não é de sócio.{" "}
-								<Link to="/seja-socio">Seja sócio</Link>
+								<Link to="/join">Seja sócio</Link>
 							</p>
 						) : (
 							<p className={admin.muted} style={{ margin: 0 }}>
 								Sócio nº {String(account.data.memberNumber).padStart(4, "0")}.{" "}
-								<Link to="/socio">Ir para a área do sócio</Link>
+								<Link to="/member">Ir para a área do sócio</Link>
 							</p>
 						)}
 					</section>

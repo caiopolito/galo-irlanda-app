@@ -22,7 +22,7 @@ function useRsvp() {
 	return useMutation({
 		mutationFn: ({ id, answer }: { id: string; answer: Answer }) =>
 			unwrap(
-				api.PUT("/api/socio/events/{id}/rsvp", {
+				api.PUT("/api/member/events/{id}/rsvp", {
 					params: { path: { id } },
 					body: { answer },
 				}),
@@ -55,7 +55,7 @@ function useAnswer() {
 function useEvents() {
 	return useQuery({
 		queryKey: memberKeys.events,
-		queryFn: () => unwrap(api.GET("/api/socio/events")),
+		queryFn: () => unwrap(api.GET("/api/member/events")),
 	});
 }
 
@@ -147,7 +147,7 @@ export function MyTrips() {
 		);
 
 	return (
-		<section id="jogos" className={styles.deepPanel}>
+		<section id="matches" className={styles.deepPanel}>
 			<div className={styles.sectionHead}>
 				<h2 className={styles.h2}>Meus embarques</h2>
 				<a href={calendarUrl} className={styles.link}>

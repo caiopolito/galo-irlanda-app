@@ -10,7 +10,7 @@ import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { Pager } from "#/features/admin/ui/Pager";
 import { api, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/admin/historico")({
+export const Route = createFileRoute("/admin/history")({
 	component: History,
 });
 

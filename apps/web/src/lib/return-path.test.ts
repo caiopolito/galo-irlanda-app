@@ -8,9 +8,9 @@ import {
 
 describe("volta depois de entrar", () => {
 	it("aceita caminhos do site", () => {
-		expect(safeReturnPath("/grupo")).toBe("/grupo");
-		expect(safeReturnPath("/seja-socio/dados?tarifa=yearly")).toBe(
-			"/seja-socio/dados?tarifa=yearly",
+		expect(safeReturnPath("/group")).toBe("/group");
+		expect(safeReturnPath("/join/details?tarifa=yearly")).toBe(
+			"/join/details?tarifa=yearly",
 		);
 	});
 
@@ -28,19 +28,21 @@ describe("volta depois de entrar", () => {
 
 	it("não volta para a página inicial nem para as telas de entrada", () => {
 		expect(returnFrom("/", "/#fotos")).toBeUndefined();
-		expect(returnFrom("/entrar", "/entrar")).toBeUndefined();
-		expect(returnFrom("/criar-conta", "/criar-conta")).toBeUndefined();
-		expect(returnFrom("/privacidade", "/privacidade")).toBe("/privacidade");
+		expect(returnFrom("/sign-in", "/sign-in")).toBeUndefined();
+		expect(returnFrom("/sign-up", "/sign-up")).toBeUndefined();
+		expect(returnFrom("/privacy", "/privacy")).toBe("/privacy");
 	});
 
 	it("leva o destino no endereço", () => {
-		expect(withReturn("/entrar", "/a?b=1")).toBe("/entrar?voltar=%2Fa%3Fb%3D1");
-		expect(withReturn("/entrar", undefined)).toBe("/entrar");
+		expect(withReturn("/sign-in", "/a?b=1")).toBe(
+			"/sign-in?returnTo=%2Fa%3Fb%3D1",
+		);
+		expect(withReturn("/sign-in", undefined)).toBe("/sign-in");
 	});
 
 	it("sem destino, leva o sócio à área dele e os demais à conta", () => {
-		expect(afterSignIn(undefined, ["socio"])).toBe("/socio");
-		expect(afterSignIn(undefined, ["admin"])).toBe("/conta");
-		expect(afterSignIn("/grupo", ["socio"])).toBe("/grupo");
+		expect(afterSignIn(undefined, ["socio"])).toBe("/member");
+		expect(afterSignIn(undefined, ["admin"])).toBe("/account");
+		expect(afterSignIn("/group", ["socio"])).toBe("/group");
 	});
 });

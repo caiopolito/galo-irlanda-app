@@ -14,7 +14,7 @@ import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { ApiError, api, apiBaseUrl, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/admin/usuarios")({ component: Users });
+export const Route = createFileRoute("/admin/users")({ component: Users });
 
 function Users() {
 	const users = useQuery({

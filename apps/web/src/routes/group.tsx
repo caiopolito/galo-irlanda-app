@@ -10,7 +10,7 @@ import styles from "#/features/member/signup.module.css";
 import { api, unwrap } from "#/lib/api";
 import { withReturn } from "#/lib/return-path";
 
-export const Route = createFileRoute("/grupo")({
+export const Route = createFileRoute("/group")({
 	ssr: false,
 	head: () => ({
 		meta: [
@@ -27,7 +27,7 @@ function Group() {
 
 	if (me.isPending) return <PageLoader />;
 	if (me.data === null)
-		return <RedirectOnce to={() => withReturn("/criar-conta", "/grupo")} />;
+		return <RedirectOnce to={() => withReturn("/sign-up", "/group")} />;
 	if (me.isError)
 		return <LoadError query={me}>Não foi possível falar com a API.</LoadError>;
 
@@ -45,7 +45,7 @@ function Group() {
 function Invite() {
 	const group = useQuery({
 		queryKey: ["account", "whatsapp"],
-		queryFn: () => unwrap(api.GET("/api/conta/whatsapp")),
+		queryFn: () => unwrap(api.GET("/api/account/whatsapp")),
 	});
 
 	if (group.isPending) return <PageLoader />;

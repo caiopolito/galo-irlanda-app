@@ -3,7 +3,7 @@ import type { MouseEvent, ReactNode } from "react";
 
 interface SectionLinkProps {
 	/** A página onde as seções estão. */
-	page: "/" | "/socio";
+	page: "/" | "/member";
 	/** Id da seção; sem ele, o topo. */
 	section?: string;
 	/** Chamado quando o clique é atendido aqui (ex.: fechar o menu do celular). */

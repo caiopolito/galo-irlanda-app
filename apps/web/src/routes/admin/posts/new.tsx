@@ -10,7 +10,7 @@ import styles from "#/features/admin/ui/admin.module.css";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { api, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/admin/noticias/novo")({
+export const Route = createFileRoute("/admin/posts/new")({
 	component: NewPost,
 });
 
@@ -22,7 +22,7 @@ function NewPost() {
 			unwrap(api.POST("/api/admin/posts", { body: postFormToRequest(values) })),
 		onSuccess: async (created) => {
 			await queryClient.invalidateQueries({ queryKey: ["posts"] });
-			await navigate({ to: "/admin/noticias/$id", params: { id: created.id } });
+			await navigate({ to: "/admin/posts/$id", params: { id: created.id } });
 		},
 		meta: { success: "Rascunho salvo." },
 	});

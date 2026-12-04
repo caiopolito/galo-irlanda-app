@@ -14,7 +14,7 @@ import styles from "#/features/admin/ui/admin.module.css";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { api, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/admin/eventos/$id")({
+export const Route = createFileRoute("/admin/events/$id")({
 	component: EditEvent,
 });
 
@@ -66,7 +66,7 @@ function EditEvent() {
 			),
 		onSuccess: async () => {
 			await refresh();
-			await navigate({ to: "/admin/eventos" });
+			await navigate({ to: "/admin/events" });
 		},
 		meta: { success: "Evento excluído." },
 	});

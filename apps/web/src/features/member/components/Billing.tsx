@@ -29,11 +29,11 @@ function month(iso: string) {
 export function Billing() {
 	const billing = useQuery({
 		queryKey: memberKeys.billing,
-		queryFn: () => unwrap(api.GET("/api/socio/billing")),
+		queryFn: () => unwrap(api.GET("/api/member/billing")),
 	});
 	const [leaving, leaveTo] = useLeaving();
 	const portal = useMutation({
-		mutationFn: () => unwrap(api.POST("/api/socio/billing/portal")),
+		mutationFn: () => unwrap(api.POST("/api/member/billing/portal")),
 		onSuccess: ({ url }) => leaveTo(url),
 		meta: { inlineError: true },
 	});
@@ -44,7 +44,7 @@ export function Billing() {
 		new Date(iso).toLocaleDateString("pt-BR", { timeZone: "Europe/Dublin" });
 
 	return (
-		<section id="pagamentos" className={styles.panel}>
+		<section id="billing" className={styles.panel}>
 			<div className={styles.sectionHead}>
 				<h2 className={styles.h2}>{yearly ? "Anuidade" : "Mensalidade"}</h2>
 				{data?.feeCents != null && (

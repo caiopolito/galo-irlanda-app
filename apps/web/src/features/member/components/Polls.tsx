@@ -37,7 +37,7 @@ function PollCard({ poll }: { poll: Poll }) {
 	const vote = useMutation({
 		mutationFn: (optionId: string) =>
 			unwrap(
-				api.POST("/api/socio/polls/{id}/vote", {
+				api.POST("/api/member/polls/{id}/vote", {
 					params: { path: { id: poll.id } },
 					body: { optionId },
 				}),
@@ -132,12 +132,12 @@ function PollCard({ poll }: { poll: Poll }) {
 export function Polls() {
 	const polls = useQuery({
 		queryKey: memberKeys.polls,
-		queryFn: () => unwrap(api.GET("/api/socio/polls")),
+		queryFn: () => unwrap(api.GET("/api/member/polls")),
 	});
 
 	return (
 		<section
-			id="votacao"
+			id="polls"
 			style={{ display: "flex", flexDirection: "column", gap: 16 }}
 		>
 			{!polls.data && (

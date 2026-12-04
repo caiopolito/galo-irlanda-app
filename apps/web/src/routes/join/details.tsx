@@ -32,15 +32,15 @@ import { useLeaving } from "#/lib/use-leaving";
 
 interface Search {
 	ref?: string;
-	tarifa?: PlanId;
-	cancelado?: boolean;
+	plan?: PlanId;
+	canceled?: boolean;
 }
 
-export const Route = createFileRoute("/seja-socio/dados")({
+export const Route = createFileRoute("/join/details")({
 	validateSearch: (search: Record<string, unknown>): Search => ({
 		...(typeof search.ref === "string" ? { ref: search.ref } : {}),
-		...(isPlanId(search.tarifa) ? { tarifa: search.tarifa } : {}),
-		...(search.cancelado ? { cancelado: true } : {}),
+		...(isPlanId(search.plan) ? { plan: search.plan } : {}),
+		...(search.canceled ? { canceled: true } : {}),
 	}),
 	loader: () => unwrap(api.GET("/api/public/landing")),
 	head: () => ({
@@ -54,13 +54,13 @@ export const Route = createFileRoute("/seja-socio/dados")({
 
 function YourDetails() {
 	const content = Route.useLoaderData();
-	const { ref, tarifa } = Route.useSearch();
+	const { ref, plan: asked } = Route.useSearch();
 	const plans = usePlans();
-	const plan = plans.data?.plans.find((p) => p.plan === tarifa);
+	const plan = plans.data?.plans.find((p) => p.plan === asked);
 	const me = useMe();
 	const account = useQuery({
 		queryKey: accountKey,
-		queryFn: () => unwrap(api.GET("/api/conta")),
+		queryFn: () => unwrap(api.GET("/api/account")),
 		enabled: Boolean(me.data),
 	});
 	// Logado, o formulário só aparece com o perfil em mãos: ele já nasce preenchido.
@@ -68,7 +68,7 @@ function YourDetails() {
 
 	// Sem tarifa (ou com uma que saiu de venda), volta para a escolha.
 	if (plans.data && !plan)
-		return <Navigate to="/seja-socio" search={{ ref }} replace />;
+		return <Navigate to="/join" search={{ ref }} replace />;
 
 	return (
 		<>
@@ -105,7 +105,7 @@ function DetailsForm({
 	available: boolean;
 }) {
 	const content = Route.useLoaderData();
-	const { ref, cancelado } = Route.useSearch();
+	const { ref, canceled } = Route.useSearch();
 	const [values, setValues] = useState({
 		fullName: account?.fullName ?? "",
 		email: account?.email ?? "",
@@ -169,13 +169,13 @@ function DetailsForm({
 				) : (
 					<p className={styles.lead}>
 						Já tem conta?{" "}
-						<Link to="/entrar" search={{ voltar: href }}>
+						<Link to="/sign-in" search={{ returnTo: href }}>
 							Entre para assinar
 						</Link>
 						.
 					</p>
 				)}
-				{cancelado && (
+				{canceled && (
 					<Notice>
 						Pagamento cancelado. Seus dados não foram salvos; é só tentar de
 						novo.
@@ -280,7 +280,7 @@ function DetailsForm({
 					<Notice tone="error">
 						{error.summary}{" "}
 						{!account && error.status === 409 && (
-							<Link to="/entrar" search={{ voltar: href }}>
+							<Link to="/sign-in" search={{ returnTo: href }}>
 								Entrar
 							</Link>
 						)}
@@ -289,7 +289,7 @@ function DetailsForm({
 				{error?.field("plan") && (
 					<Notice tone="error">
 						{error.field("plan")}{" "}
-						<Link to="/seja-socio" search={{ ref }}>
+						<Link to="/join" search={{ ref }}>
 							Escolher outra
 						</Link>
 					</Notice>
@@ -309,7 +309,7 @@ function DetailsForm({
 					{plan.includesKit ? "A adesão é cobrada só hoje; a " : "A "}
 					{yearly ? "anuidade renova todo ano" : "mensalidade renova todo mês"}{" "}
 					e você cancela quando quiser. Veja como cuidamos dos seus dados em{" "}
-					<Link to="/privacidade">privacidade</Link>.
+					<Link to="/privacy">privacidade</Link>.
 				</p>
 			</div>
 		</form>

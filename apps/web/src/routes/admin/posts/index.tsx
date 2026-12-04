@@ -10,7 +10,7 @@ import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { Pager } from "#/features/admin/ui/Pager";
 import { api, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/admin/noticias/")({
+export const Route = createFileRoute("/admin/posts/")({
 	component: PostsList,
 });
 
@@ -33,7 +33,7 @@ function PostsList() {
 				subtitle="A seção “Da Torcida”. As três mais recentes aparecem na home."
 				actions={
 					<Link
-						to="/admin/noticias/novo"
+						to="/admin/posts/new"
 						className={`${styles.button} ${styles.primary}`}
 					>
 						Nova notícia
@@ -72,7 +72,7 @@ function PostsList() {
 								<tr key={post.id}>
 									<td>
 										<Link
-											to="/admin/noticias/$id"
+											to="/admin/posts/$id"
 											params={{ id: post.id }}
 											className={styles.rowLink}
 										>

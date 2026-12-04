@@ -12,7 +12,7 @@ import { PageHeader } from "#/features/admin/ui/PageHeader";
 import { PhotoPicker } from "#/features/admin/ui/PhotoPicker";
 import { ApiError, api, unwrap } from "#/lib/api";
 
-export const Route = createFileRoute("/admin/cidades")({ component: Cities });
+export const Route = createFileRoute("/admin/cities")({ component: Cities });
 
 function Cities() {
 	const cities = useQuery({

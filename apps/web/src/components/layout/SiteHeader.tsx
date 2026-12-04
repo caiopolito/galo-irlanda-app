@@ -11,17 +11,17 @@ import styles from "./SiteHeader.module.css";
 
 /** Na ordem em que as seções aparecem na página inicial: a marcação anda sempre para a frente. */
 const NAV_ITEMS = [
-	{ section: "partidas", label: "Jogos" },
-	{ section: "cidades", label: "Pubs" },
-	{ section: "torcida", label: "Da Torcida" },
-	{ section: "fotos", label: "Fotos" },
+	{ section: "matches", label: "Jogos" },
+	{ section: "pubs", label: "Pubs" },
+	{ section: "news", label: "Da Torcida" },
+	{ section: "photos", label: "Fotos" },
 ];
 
 /** As do menu e as que vêm depois: ao passar por estas, nada fica marcado. */
 const PAGE_SECTIONS = [
 	...NAV_ITEMS.map((item) => item.section),
-	"escalas",
-	"socio",
+	"timeline",
+	"join",
 ];
 
 export function SiteHeader() {
@@ -39,7 +39,7 @@ export function SiteHeader() {
 				<Brand />
 
 				<nav
-					id="menu-principal"
+					id="main-menu"
 					aria-label="Principal"
 					className={cx(styles.nav, menuOpen && styles.navOpen)}
 				>
@@ -73,7 +73,7 @@ export function SiteHeader() {
 						type="button"
 						aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
 						aria-expanded={menuOpen}
-						aria-controls="menu-principal"
+						aria-controls="main-menu"
 						className={cx(styles.iconButton, styles.menuButton)}
 						onClick={() => setMenuOpen((open) => !open)}
 					>

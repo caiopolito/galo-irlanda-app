@@ -8,13 +8,13 @@ import styles from "#/features/member/signup.module.css";
 import { ApiError, api, unwrap } from "#/lib/api";
 import { safeReturnPath } from "#/lib/return-path";
 
-export const Route = createFileRoute("/criar-conta/confirmar")({
+export const Route = createFileRoute("/sign-up/confirm")({
 	ssr: false,
 	validateSearch: (
 		search: Record<string, unknown>,
-	): { token?: string; voltar?: string } => ({
+	): { token?: string; returnTo?: string } => ({
 		token: typeof search.token === "string" ? search.token : undefined,
-		voltar: safeReturnPath(search.voltar),
+		returnTo: safeReturnPath(search.returnTo),
 	}),
 	head: () => ({
 		meta: [
@@ -26,12 +26,12 @@ export const Route = createFileRoute("/criar-conta/confirmar")({
 });
 
 function Confirm() {
-	const { token, voltar } = Route.useSearch();
+	const { token, returnTo } = Route.useSearch();
 	const confirm = useMutation({
 		mutationFn: (value: string) =>
 			unwrap(api.POST("/api/auth/signup/confirm", { body: { token: value } })),
 		// Carrega a página de novo, já com a sessão.
-		onSuccess: () => window.location.replace(voltar ?? "/conta"),
+		onSuccess: () => window.location.replace(returnTo ?? "/account"),
 		meta: { inlineError: true },
 	});
 
@@ -55,7 +55,7 @@ function Confirm() {
 						? "Link incompleto. Abra o endereço que veio no e-mail."
 						: (error?.field("token") ?? "Não deu pra confirmar agora.")}
 				</Notice>
-				<Link to="/criar-conta" search={{ voltar }}>
+				<Link to="/sign-up" search={{ returnTo }}>
 					Fazer o cadastro de novo
 				</Link>
 			</main>

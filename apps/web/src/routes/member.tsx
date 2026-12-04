@@ -16,7 +16,7 @@ import { Notice } from "#/features/admin/ui/Notice";
 import styles from "#/features/member/member.module.css";
 import { useActiveSection } from "#/lib/scroll/use-active-section";
 
-export const Route = createFileRoute("/socio")({
+export const Route = createFileRoute("/member")({
 	// Área do sócio roda só no navegador: depende do cookie de sessão.
 	ssr: false,
 	head: () => ({
@@ -30,33 +30,33 @@ export const Route = createFileRoute("/socio")({
 
 const TOP_NAV = [
 	{ hash: undefined, label: "Painel" },
-	{ hash: "jogos", label: "Meus jogos" },
-	{ hash: "pagamentos", label: "Pagamentos" },
-	{ hash: "votacao", label: "Votações" },
-	{ hash: "beneficios", label: "Benefícios" },
+	{ hash: "matches", label: "Meus jogos" },
+	{ hash: "billing", label: "Pagamentos" },
+	{ hash: "polls", label: "Votações" },
+	{ hash: "benefits", label: "Benefícios" },
 ] as const;
 
 const BOTTOM_NAV = [
 	{
-		to: "/socio",
+		to: "/member",
 		hash: undefined,
 		label: "Carteirinha",
 		icon: "M5 6h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM14 6v13",
 	},
 	{
-		to: "/socio",
-		hash: "jogos",
+		to: "/member",
+		hash: "matches",
 		label: "Jogos",
 		icon: "M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3 10h18M8 3v4M16 3v4",
 	},
 	{
-		to: "/socio",
-		hash: "votacao",
+		to: "/member",
+		hash: "polls",
 		label: "Votações",
 		icon: "M5 20V10M12 20V4M19 20v-7",
 	},
 	{
-		to: "/conta",
+		to: "/account",
 		hash: undefined,
 		label: "Perfil",
 		icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6",
@@ -86,7 +86,7 @@ function Icon({ d }: { d: string }) {
 function MemberShell() {
 	const me = useMe();
 	const location = useLocation();
-	const onDashboard = /^\/socio\/?$/.test(location.pathname);
+	const onDashboard = /^\/member\/?$/.test(location.pathname);
 	const ready = onDashboard && Boolean(me.data);
 	const hash = location.hash || undefined;
 	const topSection = useActiveSection(TOP_SECTIONS, hash, ready);
@@ -105,8 +105,7 @@ function MemberShell() {
 				<SimpleHeader />
 				<main className={styles.main}>
 					<Notice>
-						Sua conta ainda não é de sócio.{" "}
-						<Link to="/seja-socio">Seja sócio</Link>
+						Sua conta ainda não é de sócio. <Link to="/join">Seja sócio</Link>
 						{staff && (
 							<>
 								{" "}
@@ -128,7 +127,7 @@ function MemberShell() {
 					<nav aria-label="Área do sócio" className={styles.topNav}>
 						{TOP_NAV.map((item) => (
 							<SectionLink
-								page="/socio"
+								page="/member"
 								key={item.label}
 								section={item.hash}
 								active={topSection === (item.hash ?? null)}
@@ -145,9 +144,9 @@ function MemberShell() {
 			<Outlet />
 			<nav aria-label="Área do sócio" className={styles.bottomNav}>
 				{BOTTOM_NAV.map((item) =>
-					item.to === "/socio" ? (
+					item.to === "/member" ? (
 						<SectionLink
-							page="/socio"
+							page="/member"
 							key={item.label}
 							section={item.hash}
 							active={bottomSection === (item.hash ?? null)}
