@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Features.Account;
@@ -29,7 +30,8 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
         SubscriptionState Subscription,
         DateTimeOffset EventAt,
         string? KitCheckoutSessionId = null,
-        bool Newsletter = false);
+        bool Newsletter = false,
+        string? Locale = null);
 
     public async Task<Member> RunAsync(Input input, CancellationToken ct)
     {
@@ -67,6 +69,7 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
         user.FullName ??= input.FullName;
         user.Phone ??= string.IsNullOrEmpty(input.Phone) ? null : input.Phone;
         user.CityCode ??= cityCode;
+        user.Locale ??= input.Locale;
         if (input.Newsletter) user.NewsletterConsentedAt ??= now;
 
         if (user.Roles.All(r => r.Role != Roles.Socio))
@@ -101,24 +104,29 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
         return member;
     }
 
-    private async Task SendWelcomeAsync(User user, Member member, CancellationToken ct)
+    private Task SendWelcomeAsync(User user, Member member, CancellationToken ct) =>
+        email.SendAsync(Welcome(user, member.MemberNumber.ToString("0000")), ct);
+
+    /// <summary>No idioma da pessoa: quem chama é o webhook do Stripe, que não tem um.</summary>
+    private EmailMessage Welcome(User user, string number)
     {
-        var link = $"{configuration["Site:PublicUrl"]}/sign-in";
-        var number = member.MemberNumber.ToString("0000");
-        await email.SendAsync(new EmailMessage(
+        using var language = Languages.Use(user.Locale);
+        var link = $"{configuration["Site:PublicUrl"]}{Languages.Path(user.Locale, "/sign-in")}";
+        var greeting = Texts.EmailGreeting(user.DisplayName);
+        return new EmailMessage(
             To: user.Email,
-            Subject: $"Bem-vindo à Massa, sócio nº {number}!",
+            Subject: Texts.WelcomeEmailSubject(number),
             Html: $"""
-                <p>Fala, {System.Net.WebUtility.HtmlEncode(user.DisplayName)}!</p>
-                <p>Pagamento confirmado: agora você é o sócio nº <strong>{number}</strong> do Galo Irlanda.</p>
-                <p>Sua carteirinha já está na área do sócio: acesse <a href="{link}">{link}</a> e entre com este e-mail.</p>
+                <p>{System.Net.WebUtility.HtmlEncode(greeting)}</p>
+                <p>{Texts.WelcomeEmailConfirmed(number)}</p>
+                <p>{Texts.WelcomeEmailCard($"<a href=\"{link}\">{link}</a>")}</p>
                 """,
             Text: $"""
-                Fala, {user.DisplayName}!
+                {greeting}
 
-                Pagamento confirmado: agora você é o sócio nº {number} do Galo Irlanda.
-                Sua carteirinha já está na área do sócio: acesse {link} e entre com este e-mail.
-                """), ct);
+                {Texts.WelcomeEmailConfirmed(number)}
+                {Texts.WelcomeEmailCard(link)}
+                """);
     }
 
     private static string NewReferralCode() =>

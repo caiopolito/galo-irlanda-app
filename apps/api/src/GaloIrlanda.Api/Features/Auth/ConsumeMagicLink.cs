@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -15,8 +16,6 @@ namespace GaloIrlanda.Api.Features.Auth;
 /// </summary>
 public static class ConsumeMagicLink
 {
-    private const string InvalidMessage = "Link inválido ou expirado. Peça um novo.";
-
     public sealed record Request(string Token);
 
     public sealed record Response(Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles);
@@ -51,6 +50,8 @@ public static class ConsumeMagicLink
         if (user is null) return Invalid();
 
         user.LastLoginAt = now;
+        // Conta de antes do site ter dois idiomas: fica com o de quem está entrando (ADR 0031).
+        user.Locale ??= Languages.Current;
         await db.SaveChangesAsync(ct);
 
         var roles = user.Roles.Select(r => r.Role).ToList();
@@ -63,5 +64,5 @@ public static class ConsumeMagicLink
     }
 
     private static ValidationProblem Invalid() =>
-        TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["token"] = [InvalidMessage] });
+        TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["token"] = [Texts.MagicLinkInvalid] });
 }

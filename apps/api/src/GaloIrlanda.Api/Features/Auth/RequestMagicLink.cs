@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -38,6 +39,6 @@ public static class RequestMagicLink
             u => u.Email == request.Email.Trim() && u.Status == UserStatus.Active, ct);
         if (user is not null) await links.SendAsync(user, request.ReturnTo, ct);
 
-        return TypedResults.Ok(new Response("Se o e-mail estiver cadastrado, enviamos um link de acesso. Ele vale por 15 minutos."));
+        return TypedResults.Ok(new Response(Texts.MagicLinkSent));
     }
 }

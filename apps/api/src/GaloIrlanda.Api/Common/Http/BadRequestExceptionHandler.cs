@@ -1,3 +1,4 @@
+using GaloIrlanda.Api.Common.Localization;
 using Microsoft.AspNetCore.Diagnostics;
 
 namespace GaloIrlanda.Api.Common.Http;
@@ -16,7 +17,7 @@ public sealed class BadRequestExceptionHandler(IProblemDetailsService problemDet
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
-            ProblemDetails = { Status = badRequest.StatusCode, Title = "Requisição inválida." },
+            ProblemDetails = { Status = badRequest.StatusCode, Title = Texts.RequestInvalid },
         });
     }
 }

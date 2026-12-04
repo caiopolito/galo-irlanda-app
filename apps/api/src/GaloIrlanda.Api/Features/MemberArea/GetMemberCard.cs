@@ -1,4 +1,5 @@
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -45,6 +46,6 @@ public static class GetMemberCard
 
         var state = await MemberStatus.StateAsync(db, userId, ct);
         var pdf = MemberCard.Pdf(member, card.VerificationUrl(card.Token(member)), state.CurrentPeriodEnd, state.Interval);
-        return TypedResults.File(pdf, "application/pdf", $"carteirinha-galo-irlanda-{member.MemberNumber:0000}.pdf");
+        return TypedResults.File(pdf, "application/pdf", $"{Texts.CardFileName}-{member.MemberNumber:0000}.pdf");
     }
 }

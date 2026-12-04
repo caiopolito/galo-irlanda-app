@@ -1,4 +1,5 @@
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -20,13 +21,14 @@ public static class GetGoogleWalletLink
         CurrentUser currentUser, AppDbContext db, MemberWallet wallet, CancellationToken ct)
     {
         if (!wallet.IsEnabled)
-            return TypedResults.Problem(statusCode: 503, title: "O Google Wallet ainda não está configurado. Use o PDF por enquanto.");
+            return TypedResults.Problem(statusCode: 503, title: Texts.WalletNotReady);
 
         var userId = currentUser.Id!.Value;
         var member = await db.Members.FirstOrDefaultAsync(m => m.UserId == userId, ct);
         if (member is null) return TypedResults.NotFound();
 
         var state = await MemberStatus.StateAsync(db, userId, ct);
-        return TypedResults.Ok(new Response(wallet.SaveUrl(member, state)));
+        var saved = await db.Users.Where(u => u.Id == userId).Select(u => u.Locale).SingleAsync(ct);
+        return TypedResults.Ok(new Response(wallet.SaveUrl(member, state, saved ?? Languages.Current)));
     }
 }

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="RequestInvalid" xml:space="preserve"><value>Requisição inválida.</value></data>
+  <data name="RequestBodyMissing" xml:space="preserve"><value>Corpo da requisição ausente.</value></data>
+  <data name="ConflictChanged" xml:space="preserve"><value>Este item foi alterado por outra pessoa. Recarregue a página e tente de novo.</value></data>
+  <data name="ConflictDuplicate" xml:space="preserve"><value>Já existe um item com esses dados.</value></data>
+  <data name="ConflictInUse" xml:space="preserve"><value>Este item está em uso por outro registro.</value></data>
+  <data name="PhoneInvalid" xml:space="preserve"><value>Informe um telefone válido, com o código do país.</value></data>
+  <data name="CityNotFound" xml:space="preserve"><value>Cidade não encontrada.</value></data>
+  <data name="HumanCheckFailed" xml:space="preserve"><value>Não deu para confirmar que você é gente. Tente de novo.</value></data>
+  <data name="SignupUnavailable" xml:space="preserve"><value>O cadastro está indisponível agora. Tente mais tarde.</value></data>
+  <data name="SignupSent" xml:space="preserve"><value>Mandamos um e-mail para confirmar. Abra o link para entrar; ele vale por um dia.</value></data>
+  <data name="SignupLinkInvalid" xml:space="preserve"><value>Link inválido ou expirado. Faça o cadastro de novo.</value></data>
+  <data name="MagicLinkSent" xml:space="preserve"><value>Se o e-mail estiver cadastrado, enviamos um link de acesso. Ele vale por 15 minutos.</value></data>
+  <data name="MagicLinkInvalid" xml:space="preserve"><value>Link inválido ou expirado. Peça um novo.</value></data>
+  <data name="LinkInvalid" xml:space="preserve"><value>Link inválido.</value></data>
+  <data name="ConfirmEmailMismatch" xml:space="preserve"><value>Digite o e-mail da conta para confirmar.</value></data>
+  <data name="DeletionCancelSubscription" xml:space="preserve"><value>Cancele sua assinatura antes: na área do sócio, em Mensalidade, abra o portal de pagamento.</value></data>
+  <data name="DeletionOnlyAdmin" xml:space="preserve"><value>Você é o único admin. Passe o papel para outra pessoa antes de excluir a conta.</value></data>
+  <data name="RsvpClosed" xml:space="preserve"><value>Este evento não recebe mais respostas.</value></data>
+  <data name="RsvpFull" xml:space="preserve"><value>As vagas acabaram.</value></data>
+  <data name="PollClosed" xml:space="preserve"><value>Esta votação está fechada.</value></data>
+  <data name="PollInvalidOption" xml:space="preserve"><value>Opção inválida.</value></data>
+  <data name="PollMembersOnly" xml:space="preserve"><value>Só sócios com a mensalidade em dia votam.</value></data>
+  <data name="PollAlreadyVoted" xml:space="preserve"><value>Você já votou nesta votação.</value></data>
+  <data name="WalletNotReady" xml:space="preserve"><value>O Google Wallet ainda não está configurado. Use o PDF por enquanto.</value></data>
+  <data name="PricesUnavailable" xml:space="preserve"><value>Não conseguimos consultar os preços agora. Tente de novo.</value></data>
+  <data name="PaymentNotReady" xml:space="preserve"><value>O pagamento ainda não está configurado. Fale com a diretoria.</value></data>
+  <data name="JoinUnavailable" xml:space="preserve"><value>A adesão está indisponível agora. Tente mais tarde.</value></data>
+  <data name="EmailHasAccount" xml:space="preserve"><value>Já existe uma conta com este e-mail. Entre para assinar.</value></data>
+  <data name="AlreadyMember" xml:space="preserve"><value>Você já é sócio. A sua carteirinha está na área do sócio.</value></data>
+  <data name="PaymentPending" xml:space="preserve"><value>Sua assinatura está com pagamento pendente. Regularize na área do sócio.</value></data>
+  <data name="PlanUnavailable" xml:space="preserve"><value>Essa tarifa não está disponível agora.</value></data>
+  <data name="LanguageInvalid" xml:space="preserve"><value>Idioma não disponível.</value></data>
+  <data name="MagicLinkEmailSubject" xml:space="preserve"><value>Seu link de acesso ao Galo Irlanda</value></data>
+  <data name="EmailGreeting" xml:space="preserve"><value>Fala, {0}!</value></data>
+  <data name="MagicLinkEmailAction" xml:space="preserve"><value>Clique aqui para entrar no Galo Irlanda</value></data>
+  <data name="MagicLinkEmailTextAction" xml:space="preserve"><value>Entre no Galo Irlanda por este link: {0}</value></data>
+  <data name="MagicLinkEmailNote" xml:space="preserve"><value>O link vale por 15 minutos e só funciona uma vez. Se não foi você que pediu, é só ignorar.</value></data>
+  <data name="SignupEmailSubject" xml:space="preserve"><value>Confirme sua conta no Galo Irlanda</value></data>
+  <data name="SignupEmailAction" xml:space="preserve"><value>Clique aqui para confirmar sua conta no Galo Irlanda</value></data>
+  <data name="SignupEmailTextAction" xml:space="preserve"><value>Confirme sua conta no Galo Irlanda por este link: {0}</value></data>
+  <data name="SignupEmailNote" xml:space="preserve"><value>O link vale por um dia e só funciona uma vez. Se não foi você que pediu, é só ignorar: nenhuma conta é criada.</value></data>
+  <data name="WelcomeEmailSubject" xml:space="preserve"><value>Bem-vindo à Massa, sócio nº {0}!</value></data>
+  <data name="WelcomeEmailConfirmed" xml:space="preserve"><value>Pagamento confirmado: agora você é o sócio nº {0} do Galo Irlanda.</value></data>
+  <data name="WelcomeEmailCard" xml:space="preserve"><value>Sua carteirinha já está na área do sócio: acesse {0} e entre com este e-mail.</value></data>
+  <data name="InviteEmailSubject" xml:space="preserve"><value>Você foi convidado para o admin do Galo Irlanda</value></data>
+  <data name="InviteEmailBody" xml:space="preserve"><value>Você agora ajuda a cuidar do site do Galo Irlanda. Para entrar, acesse {0} e peça seu link de acesso com este e-mail.</value></data>
+  <data name="PlanMonthly" xml:space="preserve"><value>Mensal</value></data>
+  <data name="PlanYearly" xml:space="preserve"><value>Anual</value></data>
+  <data name="LegalNotice" xml:space="preserve"><value>Torcida independente. Sem vínculo oficial com o Clube Atlético Mineiro.</value></data>
+  <data name="CardTitle" xml:space="preserve"><value>Galo Irlanda · Cartão de embarque</value></data>
+  <data name="CardPassenger" xml:space="preserve"><value>Passageiro</value></data>
+  <data name="CardMemberNumber" xml:space="preserve"><value>Sócio nº</value></data>
+  <data name="CardValidUntil" xml:space="preserve"><value>Válido até</value></data>
+  <data name="CardPlan" xml:space="preserve"><value>Tarifa</value></data>
+  <data name="CardShowAtPub" xml:space="preserve"><value>mostre no pub parceiro</value></data>
+  <data name="CardFileName" xml:space="preserve"><value>carteirinha-galo-irlanda</value></data>
+  <data name="WalletLogo" xml:space="preserve"><value>Logo do Galo Irlanda</value></data>
+  <data name="WalletSubheader" xml:space="preserve"><value>Sócio</value></data>
+  <data name="WalletMemberNumberCode" xml:space="preserve"><value>Sócio nº {0}</value></data>
+  <data name="WalletMemberNumber" xml:space="preserve"><value>Nº de sócio</value></data>
+  <data name="WalletFee" xml:space="preserve"><value>Mensalidade</value></data>
+  <data name="WalletNotice" xml:space="preserve"><value>Aviso</value></data>
+  <data name="WalletMemberArea" xml:space="preserve"><value>Área do sócio</value></data>
+  <data name="WalletUpToDate" xml:space="preserve"><value>Em dia</value></data>
+  <data name="WalletEnded" xml:space="preserve"><value>Encerrada</value></data>
+  <data name="WalletPending" xml:space="preserve"><value>Pendente</value></data>
+</root>

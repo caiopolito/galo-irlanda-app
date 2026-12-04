@@ -1,4 +1,5 @@
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Integrations.Stripe;
@@ -59,7 +60,9 @@ public static class GetBilling
         var subscription = await MemberStatus.LatestSubscriptionAsync(db, currentUser.Id!.Value, ct);
         if (subscription is null) return TypedResults.NotFound();
 
-        var url = await stripe.CreatePortalUrlAsync(subscription.StripeCustomerId, $"{configuration["Site:PublicUrl"]}/member", ct);
+        var language = Languages.Current;
+        var back = $"{configuration["Site:PublicUrl"]}{Languages.Path(language, "/member")}";
+        var url = await stripe.CreatePortalUrlAsync(subscription.StripeCustomerId, back, language, ct);
         return TypedResults.Ok(new PortalResponse(url));
     }
 }

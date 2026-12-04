@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -38,7 +39,7 @@ public static class UpdateMemberProfile
 
         var cityCode = request.CityCode.ToUpperInvariant();
         if (!await db.Cities.AnyAsync(c => c.Code == cityCode, ct))
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["cityCode"] = ["Cidade não encontrada."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["cityCode"] = [Texts.CityNotFound] });
 
         db.Entry(member).Property(m => m.Version).OriginalValue = request.Version;
         var nameChanged = member.FullName != request.FullName.Trim();

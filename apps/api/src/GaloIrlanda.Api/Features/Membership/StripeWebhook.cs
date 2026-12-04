@@ -1,3 +1,4 @@
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Features.MemberArea;
@@ -99,7 +100,9 @@ public static class StripeWebhook
             Subscription: await stripe.GetSubscriptionAsync(session.SubscriptionId, ct),
             EventAt: eventAt,
             KitCheckoutSessionId: PaidKit(session, metadata) ? session.Id : null,
-            Newsletter: metadata.GetValueOrDefault(MembershipMetadata.Newsletter) == "true"), ct);
+            Newsletter: metadata.GetValueOrDefault(MembershipMetadata.Newsletter) == "true",
+            // Checkout aberto antes dos dois idiomas não traz nada: fica sem idioma, que vale português.
+            Locale: metadata.GetValueOrDefault(MembershipMetadata.Locale) is { Length: > 0 } locale ? Languages.Of(locale) : null), ct);
         return member.UserId;
     }
 

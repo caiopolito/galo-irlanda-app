@@ -1,3 +1,4 @@
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Domain;
 using Microsoft.Extensions.Options;
 using Stripe;
@@ -32,7 +33,7 @@ public sealed class StripePriceIds
 /// <summary><c>CustomerId</c>: cliente do Stripe de quem já foi sócio, para não duplicar.</summary>
 public sealed record CheckoutRequest(
     string Email, IReadOnlyList<string> PriceIds, string SuccessUrl, string CancelUrl,
-    IReadOnlyDictionary<string, string> Metadata, string? CustomerId = null);
+    IReadOnlyDictionary<string, string> Metadata, string? CustomerId = null, string Locale = Languages.Portuguese);
 
 /// <summary>Preço lido do Stripe. <c>Interval</c> só vem em preço recorrente de 1 mês ou 1 ano.</summary>
 public sealed record StripePrice(long? AmountCents, string Currency, bool IsRecurring, BillingInterval? Interval, bool IsActive);
@@ -54,7 +55,7 @@ public interface IStripeGateway
     /// <summary>Cartão e últimos recibos pagos, lidos na hora do Stripe (não guardamos dados de pagamento).</summary>
     Task<BillingSummary> GetBillingAsync(string customerId, string subscriptionId, CancellationToken ct);
     /// <summary>Portal do Stripe para trocar cartão, ver recibos e cancelar.</summary>
-    Task<string> CreatePortalUrlAsync(string customerId, string returnUrl, CancellationToken ct);
+    Task<string> CreatePortalUrlAsync(string customerId, string returnUrl, string locale, CancellationToken ct);
 }
 
 public sealed class StripeGateway(IOptions<StripeOptions> options) : IStripeGateway
@@ -89,7 +90,8 @@ public sealed class StripeGateway(IOptions<StripeOptions> options) : IStripeGate
             CancelUrl = request.CancelUrl,
             Metadata = request.Metadata.ToDictionary(),
             SubscriptionData = new SessionSubscriptionDataOptions { Metadata = request.Metadata.ToDictionary() },
-            Locale = "pt-BR",
+            // "pt-BR" e "en" são códigos que o Checkout e o portal aceitam.
+            Locale = request.Locale,
         }, cancellationToken: ct);
         return session.Url;
     }
@@ -125,10 +127,10 @@ public sealed class StripeGateway(IOptions<StripeOptions> options) : IStripeGate
             subscription.Items?.Data.FirstOrDefault()?.Price?.Currency);
     }
 
-    public async Task<string> CreatePortalUrlAsync(string customerId, string returnUrl, CancellationToken ct)
+    public async Task<string> CreatePortalUrlAsync(string customerId, string returnUrl, string locale, CancellationToken ct)
     {
         var session = await new global::Stripe.BillingPortal.SessionService(Client).CreateAsync(
-            new global::Stripe.BillingPortal.SessionCreateOptions { Customer = customerId, ReturnUrl = returnUrl, Locale = "pt-BR" },
+            new global::Stripe.BillingPortal.SessionCreateOptions { Customer = customerId, ReturnUrl = returnUrl, Locale = locale },
             cancellationToken: ct);
         return session.Url;
     }

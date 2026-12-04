@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -30,13 +31,13 @@ public static class VotePoll
         var poll = await db.Polls.Include(p => p.Options).FirstOrDefaultAsync(p => p.Id == id && p.IsPublished, ct);
         if (poll is null) return TypedResults.NotFound();
         if (!poll.IsOpen(now))
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["optionId"] = ["Esta votação está fechada."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["optionId"] = [Texts.PollClosed] });
         if (poll.Options.All(o => o.Id != request.OptionId))
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["optionId"] = ["Opção inválida."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["optionId"] = [Texts.PollInvalidOption] });
         if (!(await MemberStatus.StateAsync(db, userId, ct)).IsActive)
-            return TypedResults.Problem(statusCode: 403, title: "Só sócios com a mensalidade em dia votam.");
+            return TypedResults.Problem(statusCode: 403, title: Texts.PollMembersOnly);
         if (await db.PollParticipations.AnyAsync(p => p.PollId == id && p.UserId == userId, ct))
-            return TypedResults.Problem(statusCode: 409, title: "Você já votou nesta votação.");
+            return TypedResults.Problem(statusCode: 409, title: Texts.PollAlreadyVoted);
 
         // Participação e voto na mesma transação. Em votação secreta o voto não leva o usuário.
         db.PollParticipations.Add(new PollParticipation { PollId = id, UserId = userId, VotedAt = now });

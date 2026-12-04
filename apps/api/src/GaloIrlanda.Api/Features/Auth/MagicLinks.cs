@@ -1,4 +1,5 @@
 using System.Net;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Integrations.Email;
@@ -29,27 +30,29 @@ public sealed class MagicLinks(AppDbContext db, IEmailSender email, IConfigurati
         });
         await db.SaveChangesAsync(ct);
 
-        var link = $"{configuration["Site:PublicUrl"]}/sign-in?token={token}{ReturnPath.Query(returnTo)}";
+        // No idioma de quem está pedindo: é a tela que a pessoa está lendo.
+        var page = Languages.Path(Languages.Current, "/sign-in");
+        var link = $"{configuration["Site:PublicUrl"]}{page}?token={token}{ReturnPath.Query(returnTo)}";
         await email.SendAsync(Message(user, link), ct);
     }
 
     private static EmailMessage Message(User user, string link)
     {
-        var name = WebUtility.HtmlEncode(user.DisplayName);
+        var greeting = Texts.EmailGreeting(user.DisplayName);
         return new EmailMessage(
             To: user.Email,
-            Subject: "Seu link de acesso ao Galo Irlanda",
+            Subject: Texts.MagicLinkEmailSubject,
             Html: $"""
-                <p>Fala, {name}!</p>
-                <p><a href="{link}">Clique aqui para entrar no Galo Irlanda</a>.</p>
-                <p>O link vale por 15 minutos e só funciona uma vez. Se não foi você que pediu, é só ignorar.</p>
+                <p>{WebUtility.HtmlEncode(greeting)}</p>
+                <p><a href="{link}">{Texts.MagicLinkEmailAction}</a>.</p>
+                <p>{Texts.MagicLinkEmailNote}</p>
                 """,
             Text: $"""
-                Fala, {user.DisplayName}!
+                {greeting}
 
-                Entre no Galo Irlanda por este link: {link}
+                {Texts.MagicLinkEmailTextAction(link)}
 
-                O link vale por 15 minutos e só funciona uma vez. Se não foi você que pediu, é só ignorar.
+                {Texts.MagicLinkEmailNote}
                 """);
     }
 }

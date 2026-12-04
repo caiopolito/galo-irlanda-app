@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Features.Auth;
@@ -26,7 +27,7 @@ public static class Unsubscribe
         Request request, AppDbContext db, NewsletterLinks links, CancellationToken ct)
     {
         if (links.ReadEmail(request.Token) is not { } email)
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["token"] = ["Link inválido."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["token"] = [Texts.LinkInvalid] });
 
         db.NewsletterSubscribers.RemoveRange(await db.NewsletterSubscribers.Where(s => s.Email == email).ToListAsync(ct));
         if (await db.Users.FirstOrDefaultAsync(u => u.Email == email, ct) is { } user) user.NewsletterConsentedAt = null;

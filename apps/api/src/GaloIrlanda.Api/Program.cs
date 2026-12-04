@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
 using GaloIrlanda.Api.Common.Http;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.OpenApi;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Features.Account;
@@ -14,11 +15,11 @@ using GaloIrlanda.Api.Features.Events;
 using GaloIrlanda.Api.Features.Fixtures;
 using GaloIrlanda.Api.Features.Health;
 using GaloIrlanda.Api.Features.History;
+using GaloIrlanda.Api.Features.Kits;
 using GaloIrlanda.Api.Features.Landing;
 using GaloIrlanda.Api.Features.MemberArea;
 using GaloIrlanda.Api.Features.Members;
 using GaloIrlanda.Api.Features.Membership;
-using GaloIrlanda.Api.Features.Kits;
 using GaloIrlanda.Api.Features.Milestones;
 using GaloIrlanda.Api.Features.Photos;
 using GaloIrlanda.Api.Features.Polls;
@@ -74,6 +75,8 @@ if (args is [SeedLayoutContent.Command, ..])
     return;
 }
 
+// Antes de tudo, para até o tratamento de erro responder no idioma pedido.
+app.UseGaloLanguages();
 app.UseExceptionHandler();
 app.UseLocalMedia();
 app.UseStatusCodePages();

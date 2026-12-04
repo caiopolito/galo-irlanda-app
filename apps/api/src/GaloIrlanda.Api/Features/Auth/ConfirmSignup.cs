@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -13,8 +14,6 @@ namespace GaloIrlanda.Api.Features.Auth;
 /// <summary>O link do cadastro foi aberto: cria a conta (sem papel nenhum) e já entra. Por POST, como o link mágico.</summary>
 public static class ConfirmSignup
 {
-    private const string InvalidMessage = "Link inválido ou expirado. Faça o cadastro de novo.";
-
     public sealed record Request(string Token);
 
     public sealed class Validator : AbstractValidator<Request>
@@ -60,6 +59,7 @@ public static class ConfirmSignup
             await NewsletterContacts.AbsorbAsync(db, user, ct);
         }
         user.LastLoginAt = now;
+        user.Locale ??= pending.Locale ?? Languages.Current;
         await db.SignupRequests.Where(r => r.Email == pending.Email).ExecuteDeleteAsync(ct);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -72,5 +72,5 @@ public static class ConfirmSignup
     }
 
     private static ValidationProblem Invalid() =>
-        TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["token"] = [InvalidMessage] });
+        TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["token"] = [Texts.SignupLinkInvalid] });
 }
