@@ -5,6 +5,7 @@ using GaloIrlanda.Api.Common.Auth;
 using GaloIrlanda.Api.Common.Http;
 using GaloIrlanda.Api.Common.OpenApi;
 using GaloIrlanda.Api.Data;
+using GaloIrlanda.Api.Features.Account;
 using GaloIrlanda.Api.Features.Auth;
 using GaloIrlanda.Api.Features.Benefits;
 using GaloIrlanda.Api.Features.Cities;
@@ -59,6 +60,7 @@ services.AddStripe(builder.Configuration);
 services.AddGoogleWallet(builder.Configuration);
 services.AddMembership();
 services.AddMemberArea();
+services.AddAccount();
 
 var app = builder.Build();
 
@@ -106,6 +108,7 @@ groups.MapBenefitsEndpoints();
 groups.MapDocumentsEndpoints();
 groups.MapMembersEndpoints();
 groups.MapKitsEndpoints();
+groups.MapAccountEndpoints();
 
 await BootstrapAdmin.EnsureAsync(app.Services);
 

@@ -65,7 +65,9 @@ public sealed class MemberWallet(
             var member = await db.Members.AsNoTracking().FirstOrDefaultAsync(m => m.UserId == userId, ct);
             if (member is null) return;
 
-            var state = await MemberStatus.StateAsync(db, userId, ct);
+            // Conta excluída: o passe vence, mesmo que a assinatura ainda esteja correndo até o fim do período.
+            var erased = await db.Users.AnyAsync(u => u.Id == userId && u.Status == UserStatus.Erased, ct);
+            var state = erased ? MembershipState.None : await MemberStatus.StateAsync(db, userId, ct);
             await googleApi.PatchGenericObjectAsync(ObjectId(member), PassObject(member, state), ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)

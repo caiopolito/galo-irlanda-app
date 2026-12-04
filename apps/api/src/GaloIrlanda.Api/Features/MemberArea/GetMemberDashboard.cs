@@ -40,7 +40,7 @@ public static class GetMemberDashboard
         var referrals = await db.Members.CountAsync(m => m.ReferredBy == userId, ct);
 
         return TypedResults.Ok(new Response(member.FullName, member.User.DisplayName, member.User.Email,
-            member.MemberNumber, member.JoinedAt, member.CityCode.Trim(), member.Phone, member.PhotoTagOptIn,
+            member.MemberNumber, member.JoinedAt, member.CityCode?.Trim() ?? "", member.Phone, member.PhotoTagOptIn,
             await MemberStatus.StateAsync(db, userId, ct), attended, member.ReferralCode, referrals, member.Version));
     }
 }

@@ -722,6 +722,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/newsletter/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baixa a lista de novidades (CSV) */
+        get: operations["ExportNewsletter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/events": {
         parameters: {
             query?: never;
@@ -852,6 +869,23 @@ export interface paths {
         put?: never;
         /** Começa a adesão: devolve o link de pagamento da tarifa escolhida */
         post: operations["StartCheckout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/newsletter/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Para de receber novidades */
+        post: operations["Unsubscribe"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1199,6 +1233,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/conta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Perfil da conta */
+        get: operations["GetAccount"];
+        /** Edita o perfil da conta */
+        put: operations["UpdateAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conta/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Avisos antes de excluir a conta */
+        get: operations["GetAccountDeletion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/conta/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exclui a própria conta */
+        post: operations["DeleteAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1330,12 +1416,34 @@ export interface components {
             /** Format: uint32 */
             version: number;
         };
+        DeleteAccountRequest: {
+            confirmEmail: string;
+            keepForNewsletter: boolean;
+        };
         /** @enum {unknown} */
         EventKind: "match" | "meetup";
         /** @enum {unknown} */
         EventStatus: "scheduled" | "voting" | "confirmed" | "postponed" | "cancelled";
         /** @enum {unknown} */
         FixtureStatus: "scheduled" | "postponed" | "cancelled" | "finished";
+        GetAccountDeletionResponse: {
+            blocker: null | string;
+            losesPaidTime: boolean;
+            pendingKit: boolean;
+        };
+        GetAccountResponse: {
+            email: string;
+            displayName: string;
+            fullName: null | string;
+            phone: null | string;
+            cityCode: null | string;
+            newsletter: boolean;
+            /** Format: int32 */
+            memberNumber: null | number;
+            photoTagOptIn: null | boolean;
+            /** Format: uint32 */
+            version: number;
+        };
         GetBillingInvoice: {
             /** Format: date-time */
             date: string;
@@ -1905,6 +2013,8 @@ export interface components {
             roles: string[];
             /** Format: date-time */
             lastLoginAt: null | string;
+            phone: null | string;
+            newsletter: boolean;
         };
         ListVenuesItem: {
             /** Format: uuid */
@@ -2131,6 +2241,23 @@ export interface components {
             /** Format: int32 */
             memberNumber: number;
             fullName: string;
+        };
+        UnsubscribeRequest: {
+            token: string;
+        };
+        UpdateAccountRequest: {
+            displayName: string;
+            fullName: string;
+            phone: string;
+            cityCode: null | string;
+            newsletter: boolean;
+            photoTagOptIn: null | boolean;
+            /** Format: uint32 */
+            version: number;
+        };
+        UpdateAccountResponse: {
+            /** Format: uint32 */
+            version: number;
         };
         UpdateCityRequest: {
             name: string;
@@ -4350,6 +4477,24 @@ export interface operations {
             };
         };
     };
+    ExportNewsletter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ListUpcomingEvents: {
         parameters: {
             query?: never;
@@ -4560,6 +4705,37 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    Unsubscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnsubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
         };
@@ -5125,6 +5301,119 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    GetAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetAccountResponse"];
+                };
+            };
+        };
+    };
+    UpdateAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateAccountResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAccountDeletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetAccountDeletionResponse"];
+                };
+            };
+        };
+    };
+    DeleteAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
             };
         };
     };

@@ -9,6 +9,7 @@ public sealed record EndpointGroups(
     RouteGroupBuilder Public,
     RouteGroupBuilder Auth,
     RouteGroupBuilder Member,
+    RouteGroupBuilder Account,
     RouteGroupBuilder Internal);
 
 public static class EndpointGroupsExtensions
@@ -27,10 +28,13 @@ public static class EndpointGroupsExtensions
 
         var member = api.MapGroup("/socio").RequireAuthorization(Policies.Socio).WithTags("Sócio");
 
+        // Qualquer pessoa logada, sócia ou não (ADR 0026).
+        var account = api.MapGroup("/conta").RequireAuthorization().WithTags("Conta");
+
         var @internal = app.MapGroup("/internal")
             .AddEndpointFilter<InternalSecretFilter>()
             .ExcludeFromDescription();
 
-        return new EndpointGroups(admin, @public, auth, member, @internal);
+        return new EndpointGroups(admin, @public, auth, member, account, @internal);
     }
 }

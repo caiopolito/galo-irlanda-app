@@ -9,6 +9,12 @@ public sealed class User : ITimestamped
     public Guid Id { get; init; } = Guid.CreateVersion7();
     public required string Email { get; set; }
     public required string DisplayName { get; set; }
+    /// <summary>Perfil de qualquer conta, sócia ou não (ADR 0026). Contas antigas podem não ter.</summary>
+    public string? FullName { get; set; }
+    public string? Phone { get; set; }
+    public string? CityCode { get; set; }
+    /// <summary>Quando aceitou receber novidades por e-mail; <c>null</c> = não aceitou (ADR 0028).</summary>
+    public DateTimeOffset? NewsletterConsentedAt { get; set; }
     public UserStatus Status { get; set; } = UserStatus.Active;
     public DateTimeOffset? LastLoginAt { get; set; }
     public DateTimeOffset? ErasedAt { get; set; }
@@ -35,6 +41,10 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         b.Property(u => u.Email).HasColumnType("citext");
         b.HasIndex(u => u.Email).IsUnique();
         b.Property(u => u.DisplayName).HasMaxLength(80);
+        b.Property(u => u.FullName).HasMaxLength(120);
+        b.Property(u => u.Phone).HasMaxLength(30);
+        b.Property(u => u.CityCode).HasColumnType("char(3)");
+        b.HasOne<City>().WithMany().HasForeignKey(u => u.CityCode).OnDelete(DeleteBehavior.Restrict);
         b.Property(u => u.Status).HasTextConversion();
         b.Property(u => u.Version).IsRowVersion();
         b.HasMany(u => u.Roles).WithOne().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);

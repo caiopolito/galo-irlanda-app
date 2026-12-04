@@ -12,7 +12,8 @@ public sealed class Member : ITimestamped
     public int MemberNumber { get; private set; }
     public required string FullName { get; set; }
     public string? Phone { get; set; }
-    public required string CityCode { get; set; }
+    /// <summary>Vazio só em conta excluída.</summary>
+    public string? CityCode { get; set; }
     public DateTimeOffset JoinedAt { get; init; }
     /// <summary>Código do link "indicar amigo".</summary>
     public required string ReferralCode { get; init; }

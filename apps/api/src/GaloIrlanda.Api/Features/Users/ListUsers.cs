@@ -8,7 +8,8 @@ namespace GaloIrlanda.Api.Features.Users;
 public static class ListUsers
 {
     public sealed record Item(
-        Guid Id, string Email, string DisplayName, UserStatus Status, IReadOnlyList<string> Roles, DateTimeOffset? LastLoginAt);
+        Guid Id, string Email, string DisplayName, UserStatus Status, IReadOnlyList<string> Roles, DateTimeOffset? LastLoginAt,
+        string? Phone, bool Newsletter);
 
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/", Handle).WithName(nameof(ListUsers)).WithSummary("Lista os usuários do admin");
@@ -17,6 +18,7 @@ public static class ListUsers
         TypedResults.Ok(await db.Users
             .Where(u => u.Status != UserStatus.Erased)
             .OrderBy(u => u.DisplayName)
-            .Select(u => new Item(u.Id, u.Email, u.DisplayName, u.Status, u.Roles.Select(r => r.Role).ToList(), u.LastLoginAt))
+            .Select(u => new Item(u.Id, u.Email, u.DisplayName, u.Status, u.Roles.Select(r => r.Role).ToList(), u.LastLoginAt,
+                u.Phone, u.NewsletterConsentedAt != null))
             .ToListAsync(ct));
 }
