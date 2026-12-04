@@ -4,12 +4,13 @@ import type { Schemas } from "@galo/api-client";
 export const links = {
 	memberArea: "/socio",
 	becomeMember: "/seja-socio",
+	/** O convite do WhatsApp só aparece para quem tem conta (ADR 0027). */
+	group: "/grupo",
 	allNews: "#todas-as-noticias",
 	partnerPubs: "/#cidades",
 };
 
 export interface ExternalLinks {
-	whatsappGroup: string;
 	instagram: string;
 	contact: string;
 }
@@ -18,7 +19,6 @@ export function externalLinks(
 	settings?: Schemas["GetLandingSiteLinks"],
 ): ExternalLinks {
 	return {
-		whatsappGroup: settings?.whatsappUrl ?? "#entrar-no-grupo",
 		instagram: settings?.instagramUrl ?? "#instagram",
 		contact: settings?.contactEmail
 			? `mailto:${settings.contactEmail}`

@@ -28,7 +28,7 @@ public sealed class MembershipTests(ApiFactory api) : IAsyncLifetime
     public async Task Checkout_carries_the_signup_data_to_stripe()
     {
         var response = await (await api.CreateClientAsAsync(role: null)).PostAsJsonAsync("/api/public/membership/checkout",
-            new StartCheckout.Request("Maria da Silva", "maria@teste.local", "dub", null, "abc123"), Json.Options, Ct);
+            new StartCheckout.Request("Maria da Silva", "maria@teste.local", "dub", "+353 85 123 4567", "abc123"), Json.Options, Ct);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<StartCheckout.Response>(Json.Options, Ct);
@@ -84,7 +84,7 @@ public sealed class MembershipTests(ApiFactory api) : IAsyncLifetime
         await Send(StripeWebhooks.CheckoutCompleted("evt_1", "maria@teste.local", "Maria", "sub_1"));
 
         var response = await (await api.CreateClientAsAsync(role: null)).PostAsJsonAsync("/api/public/membership/checkout",
-            new StartCheckout.Request("Maria", "MARIA@teste.local", "DUB", null, null), Json.Options, Ct);
+            new StartCheckout.Request("Maria", "MARIA@teste.local", "DUB", "+353 85 123 4567", null), Json.Options, Ct);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }

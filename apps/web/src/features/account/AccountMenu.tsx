@@ -5,6 +5,7 @@ import { BusyLabel } from "#/components/feedback/BusyLabel";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { api, unwrap } from "#/lib/api";
 import { cx } from "#/lib/cx";
+import { returnFrom } from "#/lib/return-path";
 import styles from "./AccountMenu.module.css";
 import { accountLinks, initial } from "./menu";
 import { forgetSession } from "./session";
@@ -68,7 +69,11 @@ export function AccountMenu({ placement = "down" }: AccountMenuProps) {
 	const user = me.data;
 	if (!user)
 		return (
-			<Link to="/entrar" className={styles.signIn}>
+			<Link
+				to="/entrar"
+				search={{ voltar: returnFrom(pathname, href) }}
+				className={styles.signIn}
+			>
 				<svg
 					className={styles.signInIcon}
 					width="20"

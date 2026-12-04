@@ -1,10 +1,11 @@
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { LoadError } from "#/components/feedback/LoadError";
 import { PageLoader } from "#/components/feedback/PageLoader";
 import { SimpleHeader } from "#/components/layout/SimpleHeader";
 import { DeleteAccount } from "#/features/account/DeleteAccount";
 import { ProfileForm } from "#/features/account/ProfileForm";
 import { Sessions } from "#/features/account/Sessions";
+import { SignInRedirect } from "#/features/account/SignInRedirect";
 import { useAccount } from "#/features/account/useAccount";
 import { useMe } from "#/features/admin/hooks/useMe";
 import admin from "#/features/admin/ui/admin.module.css";
@@ -26,7 +27,7 @@ function AccountPage() {
 	const me = useMe();
 
 	if (me.isPending) return <PageLoader />;
-	if (me.data === null) return <Navigate to="/entrar" />;
+	if (me.data === null) return <SignInRedirect />;
 	if (me.isError)
 		return <LoadError query={me}>Não foi possível falar com a API.</LoadError>;
 

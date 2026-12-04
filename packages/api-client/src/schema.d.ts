@@ -977,6 +977,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pede uma conta: manda o link de confirmação por e-mail */
+        post: operations["Signup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/signup/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirma o cadastro e entra */
+        post: operations["ConfirmSignup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/socio/me": {
         parameters: {
             query?: never;
@@ -1285,6 +1319,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/conta/whatsapp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Link do grupo do WhatsApp */
+        get: operations["GetWhatsappGroup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1293,6 +1344,9 @@ export interface components {
         BillingInterval: "month" | "year" | null;
         ChangeUserRolesRequest: {
             roles: string[];
+        };
+        ConfirmSignupRequest: {
+            token: string;
         };
         /** @enum {unknown} */
         ConsentBasis: "pending" | "no_identifiable_people" | "consent_recorded" | "withdrawn";
@@ -1703,6 +1757,9 @@ export interface components {
             updatedAt: string;
             /** Format: uint32 */
             version: number;
+        };
+        GetWhatsappGroupResponse: {
+            url: null | string;
         };
         HttpValidationProblemDetails: {
             type?: null | string;
@@ -2182,6 +2239,7 @@ export interface components {
         };
         RequestMagicLinkRequest: {
             email: string;
+            returnTo?: null | string;
         };
         RequestMagicLinkResponse: {
             message: string;
@@ -2221,6 +2279,18 @@ export interface components {
         SetRsvpRequest: {
             answer: components["schemas"]["RsvpAnswer"];
         };
+        SignupRequest: {
+            fullName: string;
+            email: string;
+            phone: string;
+            cityCode: null | string;
+            newsletter: boolean;
+            turnstileToken: null | string;
+            returnTo?: null | string;
+        };
+        SignupResponse: {
+            message: string;
+        };
         StartCheckoutRequest: {
             fullName: string;
             email: string;
@@ -2228,6 +2298,9 @@ export interface components {
             phone: null | string;
             referralCode: null | string;
             plan?: null | components["schemas"]["MembershipPlan"];
+            /** @default false */
+            newsletter: boolean;
+            turnstileToken?: null | string;
         };
         StartCheckoutResponse: {
             checkoutUrl: string;
@@ -4862,6 +4935,79 @@ export interface operations {
             };
         };
     };
+    Signup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ConfirmSignup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmSignupRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
     GetMemberDashboard: {
         parameters: {
             query?: never;
@@ -5413,6 +5559,26 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    GetWhatsappGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetWhatsappGroupResponse"];
                 };
             };
         };

@@ -170,7 +170,7 @@ function SettingsForm({
 					<Field
 						label="Grupo do WhatsApp"
 						error={error?.field("whatsappUrl")}
-						hint="Link de convite: https://chat.whatsapp.com/…"
+						hint="Só quem tem conta vê. Link de convite: https://chat.whatsapp.com/…"
 					>
 						{(id, invalid) => (
 							<input

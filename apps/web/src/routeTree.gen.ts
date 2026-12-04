@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ContaRouteImport } from './routes/conta'
 import { Route as DescadastrarRouteImport } from './routes/descadastrar'
 import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as GrupoRouteImport } from './routes/grupo'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as SocioRouteImport } from './routes/socio'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
@@ -30,6 +31,8 @@ import { Route as AdminSociosRouteImport } from './routes/admin/socios'
 import { Route as AdminUsuariosRouteImport } from './routes/admin/usuarios'
 import { Route as AdminVotacoesRouteImport } from './routes/admin/votacoes'
 import { Route as CarteirinhaTokenRouteImport } from './routes/carteirinha/$token'
+import { Route as CriarContaIndexRouteImport } from './routes/criar-conta/index'
+import { Route as CriarContaConfirmarRouteImport } from './routes/criar-conta/confirmar'
 import { Route as SejaSocioIndexRouteImport } from './routes/seja-socio/index'
 import { Route as SejaSocioDadosRouteImport } from './routes/seja-socio/dados'
 import { Route as SejaSocioObrigadoRouteImport } from './routes/seja-socio/obrigado'
@@ -65,6 +68,11 @@ const DescadastrarRoute = DescadastrarRouteImport.update({
 const EntrarRoute = EntrarRouteImport.update({
   id: '/entrar',
   path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GrupoRoute = GrupoRouteImport.update({
+  id: '/grupo',
+  path: '/grupo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -147,6 +155,16 @@ const CarteirinhaTokenRoute = CarteirinhaTokenRouteImport.update({
   path: '/carteirinha/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CriarContaIndexRoute = CriarContaIndexRouteImport.update({
+  id: '/criar-conta/',
+  path: '/criar-conta/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CriarContaConfirmarRoute = CriarContaConfirmarRouteImport.update({
+  id: '/criar-conta/confirmar',
+  path: '/criar-conta/confirmar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SejaSocioIndexRoute = SejaSocioIndexRouteImport.update({
   id: '/seja-socio/',
   path: '/seja-socio/',
@@ -209,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/conta': typeof ContaRoute
   '/descadastrar': typeof DescadastrarRoute
   '/entrar': typeof EntrarRoute
+  '/grupo': typeof GrupoRoute
   '/privacidade': typeof PrivacidadeRoute
   '/socio': typeof SocioRouteWithChildren
   '/admin/beneficios': typeof AdminBeneficiosRoute
@@ -224,10 +243,12 @@ export interface FileRoutesByFullPath {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/votacoes': typeof AdminVotacoesRoute
   '/carteirinha/$token': typeof CarteirinhaTokenRoute
+  '/criar-conta/confirmar': typeof CriarContaConfirmarRoute
   '/seja-socio/dados': typeof SejaSocioDadosRoute
   '/seja-socio/obrigado': typeof SejaSocioObrigadoRoute
   '/socio/perfil': typeof SocioPerfilRoute
   '/admin/': typeof AdminIndexRoute
+  '/criar-conta/': typeof CriarContaIndexRoute
   '/seja-socio/': typeof SejaSocioIndexRoute
   '/socio/': typeof SocioIndexRoute
   '/admin/eventos/$id': typeof AdminEventosIdRoute
@@ -242,6 +263,7 @@ export interface FileRoutesByTo {
   '/conta': typeof ContaRoute
   '/descadastrar': typeof DescadastrarRoute
   '/entrar': typeof EntrarRoute
+  '/grupo': typeof GrupoRoute
   '/privacidade': typeof PrivacidadeRoute
   '/admin/beneficios': typeof AdminBeneficiosRoute
   '/admin/cidades': typeof AdminCidadesRoute
@@ -256,10 +278,12 @@ export interface FileRoutesByTo {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/votacoes': typeof AdminVotacoesRoute
   '/carteirinha/$token': typeof CarteirinhaTokenRoute
+  '/criar-conta/confirmar': typeof CriarContaConfirmarRoute
   '/seja-socio/dados': typeof SejaSocioDadosRoute
   '/seja-socio/obrigado': typeof SejaSocioObrigadoRoute
   '/socio/perfil': typeof SocioPerfilRoute
   '/admin': typeof AdminIndexRoute
+  '/criar-conta': typeof CriarContaIndexRoute
   '/seja-socio': typeof SejaSocioIndexRoute
   '/socio': typeof SocioIndexRoute
   '/admin/eventos/$id': typeof AdminEventosIdRoute
@@ -276,6 +300,7 @@ export interface FileRoutesById {
   '/conta': typeof ContaRoute
   '/descadastrar': typeof DescadastrarRoute
   '/entrar': typeof EntrarRoute
+  '/grupo': typeof GrupoRoute
   '/privacidade': typeof PrivacidadeRoute
   '/socio': typeof SocioRouteWithChildren
   '/admin/beneficios': typeof AdminBeneficiosRoute
@@ -291,10 +316,12 @@ export interface FileRoutesById {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/votacoes': typeof AdminVotacoesRoute
   '/carteirinha/$token': typeof CarteirinhaTokenRoute
+  '/criar-conta/confirmar': typeof CriarContaConfirmarRoute
   '/seja-socio/dados': typeof SejaSocioDadosRoute
   '/seja-socio/obrigado': typeof SejaSocioObrigadoRoute
   '/socio/perfil': typeof SocioPerfilRoute
   '/admin/': typeof AdminIndexRoute
+  '/criar-conta/': typeof CriarContaIndexRoute
   '/seja-socio/': typeof SejaSocioIndexRoute
   '/socio/': typeof SocioIndexRoute
   '/admin/eventos/$id': typeof AdminEventosIdRoute
@@ -312,6 +339,7 @@ export interface FileRouteTypes {
     | '/conta'
     | '/descadastrar'
     | '/entrar'
+    | '/grupo'
     | '/privacidade'
     | '/socio'
     | '/admin/beneficios'
@@ -327,10 +355,12 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/admin/votacoes'
     | '/carteirinha/$token'
+    | '/criar-conta/confirmar'
     | '/seja-socio/dados'
     | '/seja-socio/obrigado'
     | '/socio/perfil'
     | '/admin/'
+    | '/criar-conta/'
     | '/seja-socio/'
     | '/socio/'
     | '/admin/eventos/$id'
@@ -345,6 +375,7 @@ export interface FileRouteTypes {
     | '/conta'
     | '/descadastrar'
     | '/entrar'
+    | '/grupo'
     | '/privacidade'
     | '/admin/beneficios'
     | '/admin/cidades'
@@ -359,10 +390,12 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/admin/votacoes'
     | '/carteirinha/$token'
+    | '/criar-conta/confirmar'
     | '/seja-socio/dados'
     | '/seja-socio/obrigado'
     | '/socio/perfil'
     | '/admin'
+    | '/criar-conta'
     | '/seja-socio'
     | '/socio'
     | '/admin/eventos/$id'
@@ -378,6 +411,7 @@ export interface FileRouteTypes {
     | '/conta'
     | '/descadastrar'
     | '/entrar'
+    | '/grupo'
     | '/privacidade'
     | '/socio'
     | '/admin/beneficios'
@@ -393,10 +427,12 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/admin/votacoes'
     | '/carteirinha/$token'
+    | '/criar-conta/confirmar'
     | '/seja-socio/dados'
     | '/seja-socio/obrigado'
     | '/socio/perfil'
     | '/admin/'
+    | '/criar-conta/'
     | '/seja-socio/'
     | '/socio/'
     | '/admin/eventos/$id'
@@ -413,11 +449,14 @@ export interface RootRouteChildren {
   ContaRoute: typeof ContaRoute
   DescadastrarRoute: typeof DescadastrarRoute
   EntrarRoute: typeof EntrarRoute
+  GrupoRoute: typeof GrupoRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   SocioRoute: typeof SocioRouteWithChildren
   CarteirinhaTokenRoute: typeof CarteirinhaTokenRoute
+  CriarContaConfirmarRoute: typeof CriarContaConfirmarRoute
   SejaSocioDadosRoute: typeof SejaSocioDadosRoute
   SejaSocioObrigadoRoute: typeof SejaSocioObrigadoRoute
+  CriarContaIndexRoute: typeof CriarContaIndexRoute
   SejaSocioIndexRoute: typeof SejaSocioIndexRoute
 }
 
@@ -456,6 +495,13 @@ declare module '@tanstack/react-router' {
       path: '/entrar'
       fullPath: '/entrar'
       preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grupo': {
+      id: '/grupo'
+      path: '/grupo'
+      fullPath: '/grupo'
+      preLoaderRoute: typeof GrupoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -568,6 +614,20 @@ declare module '@tanstack/react-router' {
       path: '/carteirinha/$token'
       fullPath: '/carteirinha/$token'
       preLoaderRoute: typeof CarteirinhaTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/criar-conta/': {
+      id: '/criar-conta/'
+      path: '/criar-conta'
+      fullPath: '/criar-conta/'
+      preLoaderRoute: typeof CriarContaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/criar-conta/confirmar': {
+      id: '/criar-conta/confirmar'
+      path: '/criar-conta/confirmar'
+      fullPath: '/criar-conta/confirmar'
+      preLoaderRoute: typeof CriarContaConfirmarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/seja-socio/': {
@@ -714,11 +774,14 @@ const rootRouteChildren: RootRouteChildren = {
   ContaRoute: ContaRoute,
   DescadastrarRoute: DescadastrarRoute,
   EntrarRoute: EntrarRoute,
+  GrupoRoute: GrupoRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   SocioRoute: SocioRouteWithChildren,
   CarteirinhaTokenRoute: CarteirinhaTokenRoute,
+  CriarContaConfirmarRoute: CriarContaConfirmarRoute,
   SejaSocioDadosRoute: SejaSocioDadosRoute,
   SejaSocioObrigadoRoute: SejaSocioObrigadoRoute,
+  CriarContaIndexRoute: CriarContaIndexRoute,
   SejaSocioIndexRoute: SejaSocioIndexRoute,
 }
 export const routeTree = rootRouteImport

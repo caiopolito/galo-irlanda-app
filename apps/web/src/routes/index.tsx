@@ -48,7 +48,7 @@ function Landing() {
 
 	return (
 		<>
-			<SiteHeader external={external} />
+			<SiteHeader />
 			<main>
 				<Hero photo={content.hero} nextMatch={content.nextMatch} />
 				<DepartureBoard events={content.events} />

@@ -28,7 +28,8 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
         string StripeSubscriptionId,
         SubscriptionState Subscription,
         DateTimeOffset EventAt,
-        string? KitCheckoutSessionId = null);
+        string? KitCheckoutSessionId = null,
+        bool Newsletter = false);
 
     public async Task<Member> RunAsync(Input input, CancellationToken ct)
     {
@@ -36,7 +37,7 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
         var user = await db.Users.Include(u => u.Roles).FirstOrDefaultAsync(u => u.Email == input.Email, ct);
         if (user is null)
         {
-            user = new User { Email = input.Email, DisplayName = FirstName(input.FullName) };
+            user = new User { Email = input.Email, DisplayName = User.FirstName(input.FullName) };
             db.Users.Add(user);
             await NewsletterContacts.AbsorbAsync(db, user, ct);
         }
@@ -66,6 +67,7 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
         user.FullName ??= input.FullName;
         user.Phone ??= string.IsNullOrEmpty(input.Phone) ? null : input.Phone;
         user.CityCode ??= cityCode;
+        if (input.Newsletter) user.NewsletterConsentedAt ??= now;
 
         if (user.Roles.All(r => r.Role != Roles.Socio))
             user.Roles.Add(new UserRole { UserId = user.Id, Role = Roles.Socio, GrantedAt = now });
@@ -118,8 +120,6 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
                 Sua carteirinha já está na área do sócio: acesse {link} e entre com este e-mail.
                 """), ct);
     }
-
-    private static string FirstName(string fullName) => fullName.Trim().Split(' ', 2)[0];
 
     private static string NewReferralCode() =>
         string.Concat(Enumerable.Range(0, 8).Select(_ => ReferralAlphabet[RandomNumberGenerator.GetInt32(ReferralAlphabet.Length)]));

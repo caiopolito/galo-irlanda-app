@@ -27,7 +27,7 @@ public static class StripeWebhooks
     public static object CheckoutCompleted(
         string eventId, string email, string fullName, string subscriptionId, string? referralCode = null,
         string plan = "monthly", string paymentStatus = "paid", string type = "checkout.session.completed",
-        string? sessionId = null) => new
+        string? sessionId = null, bool newsletter = false) => new
     {
         id = eventId,
         @object = "event",
@@ -51,6 +51,7 @@ public static class StripeWebhooks
                     ["phone"] = "",
                     ["referral_code"] = referralCode ?? "",
                     ["plan"] = plan,
+                    ["newsletter"] = newsletter ? "true" : "",
                 },
             },
         },

@@ -41,6 +41,9 @@ public static class CronTick
             .Where(t => t.ExpiresAt < now.AddHours(-24))
             .ExecuteDeleteAsync(ct);
 
+        // Cadastros que ninguém confirmou (ADR 0026).
+        await db.SignupRequests.Where(r => r.ExpiresAt < now).ExecuteDeleteAsync(ct);
+
         // Retenção (docs/database/schema.md): sessões somem 7 dias após expirar ou serem revogadas.
         var sessionCutoff = now.AddDays(-7);
         var oldSessions = await db.Sessions

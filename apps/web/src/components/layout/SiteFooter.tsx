@@ -10,7 +10,7 @@ export function SiteFooter({
 }) {
 	const footerLinks = [
 		{ href: external.instagram, label: "Instagram" },
-		{ href: external.whatsappGroup, label: "WhatsApp" },
+		{ href: links.group, label: "WhatsApp" },
 		{ href: links.partnerPubs, label: "Pubs parceiros" },
 		{ href: external.contact, label: "Contato" },
 		{ href: "/privacidade", label: "Privacidade" },

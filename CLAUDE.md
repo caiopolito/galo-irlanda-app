@@ -62,7 +62,7 @@ Common/        Auth (Roles, Policies, CurrentUser), Http (grupos de rota, CSRF, 
                Validation (ValidationFilter), Paging, Text (Slug), OpenApi
 Data/          AppDbContext, AuditingInterceptor, EnumText, DataSetup, Migrations/
 Domain/        entidades + IEntityTypeConfiguration no mesmo arquivo
-Integrations/  Email (Resend), Storage (R2 / Local), Stripe, GoogleWallet, Cloudflare (deploy hook), Espn (só interpreta; o workflow busca)
+Integrations/  Email (Resend), Storage (R2 / Local), Stripe, GoogleWallet, Turnstile, Cloudflare (deploy hook), Espn (só interpreta; o workflow busca)
 Features/      uma pasta por recurso, um arquivo por caso de uso
 ```
 
@@ -111,7 +111,7 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 4. **Erros**: regra de negócio → `TypedResults.ValidationProblem` com chave do campo em camelCase (o front lê `error.field("nome")`). Unicidade/versão → 409 global.
 5. **Tempo**: `DateTimeOffset` em UTC, sempre via `TimeProvider` injetado (nunca `DateTime.UtcNow`/`DateTimeOffset.UtcNow`). Converter entrada com `.ToUniversalTime()`.
 6. **Duplicar antes de abstrair**: 3ª repetição → extrair (pasta da feature se só ela usa; `Common/` se várias).
-7. **Interface só em fronteira de I/O** que teste troca (`IEmailSender`, `IDeployHook`, `IObjectStorage`, `IStripeGateway`, `IGoogleWalletApi`).
+7. **Interface só em fronteira de I/O** que teste troca (`IEmailSender`, `IDeployHook`, `IObjectStorage`, `IStripeGateway`, `IGoogleWalletApi`, `ITurnstileVerifier`).
 8. Compila com `TreatWarningsAsErrors` e `Nullable` — não deixar warnings.
 9. Versões de pacotes só em `Directory.Packages.props`. **Não usar**: MediatR, AutoMapper, FluentAssertions 8+, ImageSharp, Swashbuckle, Carter/FastEndpoints, Hangfire/Quartz, repositório genérico, Specification, ErrorOr/OneOf.
 
@@ -130,12 +130,12 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 - Espelham `Features/`. **Todo slice novo tem teste de integração**: caminho feliz, autorização (anônimo/papel errado) e validação.
 - Um Postgres via Testcontainers para a suíte toda (`[assembly: AssemblyFixture(typeof(ApiFactory))]`), testes em série.
 - Padrão de classe: `public sealed class XxxTests(ApiFactory api) : IAsyncLifetime`, com `await api.ResetAsync()` no `InitializeAsync`.
-- Helpers do `ApiFactory`: `CreateClientAsAsync(Roles.Editor | Roles.Admin | null)`, `CreateClientWithUserAsync`, `CreateMemberClientAsync(active)`, `CreateBrowserClient()` (cookies reais), `SeedAsync(entity)`, `CreateDbContext()`, `Clock` (`FakeTimeProvider`, começa em 2026-11-01 12:00 UTC), fakes `DeployHook`, `Email`, `Storage`, `Stripe`, `GoogleWallet` (registra os `PATCH` de passe; `Fail = true` simula o Google fora do ar). O Google Wallet já vem configurado com uma chave RSA de teste (`ApiFactory.GoogleWalletKey`).
+- Helpers do `ApiFactory`: `CreateClientAsAsync(Roles.Editor | Roles.Admin | null)`, `CreateClientWithUserAsync`, `CreateMemberClientAsync(active)`, `CreateBrowserClient()` (cookies reais), `SeedAsync(entity)`, `CreateDbContext()`, `Clock` (`FakeTimeProvider`, começa em 2026-11-01 12:00 UTC), fakes `DeployHook`, `Email`, `Storage`, `Stripe`, `Turnstile`, `GoogleWallet` (registra os `PATCH` de passe; `Fail = true` simula o Google fora do ar). O Google Wallet já vem configurado com uma chave RSA de teste (`ApiFactory.GoogleWalletKey`).
 - Serializar com `Json.Options`; usar `TestContext.Current.CancellationToken`. Nomes de teste em inglês com underscores.
 
 ### Integrações e config
 
-Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly` (sem chave, webhook e mensal o checkout responde 503; `docs/integracoes/stripe.md`), `Cloudflare__DeployHookUrl`, `Internal__Secret`, `Admin__BootstrapEmail`, `Internal__Secret` (usado também pelo workflow de jogos; a ESPN não usa chave), `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets set` (só linhas `NOME=valor` preenchidas, como argumentos; ver `docs/deploy.md`). Config não secreta de produção fica no `apps/api/fly.toml` (`[env]`). Nunca colocar segredo em `appsettings*.json`.
+Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly` (sem chave, webhook e mensal o checkout responde 503; `docs/integracoes/stripe.md`), `Cloudflare__DeployHookUrl`, `Turnstile__SecretKey` (sem ela, em produção cadastro e adesão respondem 503; a chave pública é o segredo `TURNSTILE_SITE_KEY` do GitHub, lido no build do site), `Internal__Secret`, `Admin__BootstrapEmail`, `Internal__Secret` (usado também pelo workflow de jogos; a ESPN não usa chave), `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets set` (só linhas `NOME=valor` preenchidas, como argumentos; ver `docs/deploy.md`). Config não secreta de produção fica no `apps/api/fly.toml` (`[env]`). Nunca colocar segredo em `appsettings*.json`.
 
 - **Auth**: link mágico + cookie de sessão com tabelas próprias (sem ASP.NET Identity — ADR 0014). Papéis: `admin`, `editor`, `socio`.
 - **Sócio**: "pagou, virou sócio" — `/seja-socio` (tarifa) → `/seja-socio/dados` → Stripe Checkout → webhook `POST /stripe/webhook` cria o sócio (Stripe é a fonte da verdade da mensalidade).
@@ -158,6 +158,7 @@ routes/         rotas por arquivo (TanStack Router). routeTree.gen.ts é gerado 
   socio.tsx + socio/*      área do sócio (ssr: false)
   seja-socio/ (index = tarifa, dados, obrigado), carteirinha/$token.tsx
   conta.tsx (perfil de qualquer conta, ssr: false), privacidade.tsx, descadastrar.tsx
+  criar-conta/ (cadastro e confirmação), grupo.tsx (convite do WhatsApp)
 components/     layout/ (SiteHeader, SiteFooter, NotFound), ui/ (Button, Logo, Crest, Clover, FlapTile, StatusPill...),
                 boarding-pass/
 features/       landing/ (componentes por seção + board-status), admin/ (ui/, hooks/useMe, forms), member/, membership/ (tarifas), account/ (menu da conta, perfil, exclusão)
@@ -216,8 +217,8 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0023 | ESPN buscada pelo workflow | A ESPN dá 403 ao IP do Fly.io: o `fixtures.yml` busca (`/sources` diz o quê) e envia o JSON ao `/sync`; a API só interpreta. Não chamar a ESPN de dentro da API |
 | 0024 | Checks obrigatórios em PR | `ci.yml` roda na PR e no deploy |
 | 0025 | Planos de sócio e kit (complementa o 0008) | Preços lidos do Stripe (um id por preço); `subscriptions.billing_interval`; `kit_orders` separado da assinatura; assinatura em aberto não abre outra; quem volta reaproveita o cliente do Stripe |
-| 0026 | Contas sem pagamento (perfil e `/api/conta` feitos; cadastro aberto, Turnstile e checkout pendentes) | Conta = usuário sem papel; cadastro confirmado por link (`signup_requests`), Turnstile, perfil em `users`, endpoints em `/api/conta`; checkout sem login recusa e-mail já cadastrado |
-| 0027 | WhatsApp só para contas (ainda não implementado) | A API pública não envia o link; `GET /api/conta/whatsapp` |
+| 0026 | Contas sem pagamento | Conta = usuário sem papel; cadastro confirmado por link (`signup_requests`), Turnstile, perfil em `users`, endpoints em `/api/conta`; checkout sem login recusa e-mail já cadastrado |
+| 0027 | WhatsApp só para contas | A API pública não envia o link; `GET /api/conta/whatsapp` |
 | 0028 | Novidades e exclusão de conta | Consentimento separado e desmarcado; exclusão anonimiza; `newsletter_subscribers`; `/privacidade` com `privacy@galoirlanda.com` |
 | 0029 | Telefone com código do país | `PhoneInput` no site e `PhoneRules` na API (libphonenumber); guardar em E.164 |
 

@@ -120,6 +120,13 @@ Um componente só (`AccountMenu`) no cabeçalho do site, na área do sócio e no
 
 O cabeçalho do site fica fixo no topo. Os links de seção apontam para `/#secao` (funcionam de qualquer página), seguem a ordem da página (Jogos, Pubs, Da Torcida, Fotos) e a seção à vista fica marcada pela rolagem; "Da Torcida" e "Fotos" continuam na página mesmo vazias. Na área do sócio, o cabeçalho fica fixo no topo (desktop; no celular há a barra de baixo) e a marcação acompanha a rolagem: no topo, "Painel"; depois cada seção na ordem da página (o menu segue a mesma ordem), inclusive as lado a lado e as do fim; a clicada fica marcada até a pessoa rolar.
 
+### Entrar, criar conta e grupo
+
+- `/entrar`: link por e-mail; leva a `/criar-conta`. Depois de entrar a pessoa volta para onde estava; sem destino, sócio vai para `/socio` e os demais para `/conta`.
+- `/criar-conta`: nome, e-mail, telefone (obrigatório), cidade (opcional, Dublin marcada), novidades (desmarcado), Turnstile. A conta só nasce no link do e-mail (`/criar-conta/confirmar`).
+- "Entrar no grupo" (cabeçalho) e "WhatsApp" (rodapé) levam a `/grupo`: visitante cai no cadastro e volta; quem tem conta vê o botão com o convite.
+- `/seja-socio/dados`: visitante preenche tudo (e passa pelo Turnstile); logado vê com qual conta assina e só os campos que faltam.
+
 ### Sua conta e privacidade
 
 - `/conta` (qualquer pessoa logada; `/socio/perfil` redireciona para cá): situação de sócio, dados (como chamar, nome completo, telefone obrigatório com código do país numa lista (bandeira emoji e código) e número só com dígitos, cidade opcional, novidades por e-mail; marcação em fotos para sócios), sessão e **excluir conta** (avisos, caixa desmarcada "manter meu nome e e-mail para novidades", e-mail digitado como confirmação).

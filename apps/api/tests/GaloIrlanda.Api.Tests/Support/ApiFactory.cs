@@ -8,6 +8,7 @@ using GaloIrlanda.Api.Integrations.Email;
 using GaloIrlanda.Api.Integrations.GoogleWallet;
 using GaloIrlanda.Api.Integrations.Storage;
 using GaloIrlanda.Api.Integrations.Stripe;
+using GaloIrlanda.Api.Integrations.Turnstile;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
@@ -39,6 +40,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public FakeEmailSender Email { get; } = new();
     public InMemoryObjectStorage Storage { get; } = new();
     public FakeStripeGateway Stripe { get; } = new();
+    public FakeTurnstileVerifier Turnstile { get; } = new();
     public FakeGoogleWalletApi GoogleWallet { get; } = new();
 
     public async ValueTask InitializeAsync()
@@ -71,6 +73,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Email.Sent.Clear();
         Storage.Objects.Clear();
         Stripe.Reset();
+        Turnstile.Result = TurnstileResult.Passed;
         Services.GetRequiredService<PlanCatalog>().Clear();
         GoogleWallet.Reset();
     }
@@ -99,6 +102,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IEmailSender>(Email);
             services.AddSingleton<IObjectStorage>(Storage);
             services.AddSingleton<IStripeGateway>(Stripe);
+            services.AddSingleton<ITurnstileVerifier>(Turnstile);
             services.AddSingleton<IGoogleWalletApi>(GoogleWallet);
             services.AddSingleton<IGoogleWalletKeySource, FakeGoogleWalletKeySource>();
             // O relógio falso começa em 01/11/2026 e o cookie de sessão vence em 30 dias pelo relógio do handler,

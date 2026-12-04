@@ -8,9 +8,12 @@ public static class PhoneRules
 {
     private static readonly PhoneNumberUtil Util = PhoneNumberUtil.GetInstance();
 
+    public const string Message = "Informe um telefone válido, com o código do país.";
+
+    public static bool IsValid(string? value) => Parse(value) is not null;
+
     public static IRuleBuilderOptions<T, string?> PhoneNumber<T>(this IRuleBuilder<T, string?> rule) =>
-        rule.Must(value => Parse(value) is not null)
-            .WithMessage("Informe um telefone válido, com o código do país.");
+        rule.Must(IsValid).WithMessage(Message);
 
     /// <summary>"+353 85 123 4567" → "+353851234567". Use depois de validar.</summary>
     public static string Normalize(string value) => Util.Format(

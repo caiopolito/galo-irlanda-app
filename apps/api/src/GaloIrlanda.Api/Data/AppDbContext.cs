@@ -25,6 +25,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
     public DbSet<KitOrder> KitOrders => Set<KitOrder>();
     public DbSet<NewsletterSubscriber> NewsletterSubscribers => Set<NewsletterSubscriber>();
+    public DbSet<SignupRequest> SignupRequests => Set<SignupRequest>();
     public DbSet<StripeEvent> StripeEvents => Set<StripeEvent>();
     public DbSet<EventRsvp> EventRsvps => Set<EventRsvp>();
     public DbSet<Document> Documents => Set<Document>();

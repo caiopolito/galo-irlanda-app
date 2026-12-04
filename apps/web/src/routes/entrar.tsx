@@ -1,19 +1,25 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { PageLoader } from "#/components/feedback/PageLoader";
 import { Logo } from "#/components/ui/Logo";
-import { meQueryKey } from "#/features/admin/hooks/useMe";
+import { RedirectOnce } from "#/features/account/RedirectOnce";
+import { meQueryKey, useMe } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
 import { Field, inputClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { afterSignIn, safeReturnPath } from "#/lib/return-path";
 
 export const Route = createFileRoute("/entrar")({
 	ssr: false,
-	validateSearch: (search: Record<string, unknown>): { token?: string } =>
-		typeof search.token === "string" ? { token: search.token } : {},
+	validateSearch: (
+		search: Record<string, unknown>,
+	): { token?: string; voltar?: string } => ({
+		token: typeof search.token === "string" ? search.token : undefined,
+		voltar: safeReturnPath(search.voltar),
+	}),
 	head: () => ({
 		meta: [
 			{ title: "Entrar · Galo Irlanda" },
@@ -24,7 +30,15 @@ export const Route = createFileRoute("/entrar")({
 });
 
 function Login() {
-	const { token } = Route.useSearch();
+	const { token, voltar } = Route.useSearch();
+	const me = useMe();
+	// Já logado e sem link para consumir: segue para onde ia.
+	const [arrived] = useState(() => !token);
+	if (arrived && me.data) {
+		const { roles } = me.data;
+		return <RedirectOnce to={() => afterSignIn(voltar, roles)} />;
+	}
+
 	return (
 		<main
 			style={{ maxWidth: 440, margin: "0 auto", padding: "64px var(--gutter)" }}
@@ -34,17 +48,33 @@ function Login() {
 					<Logo size={56} />
 					<h1 className={styles.pageTitle}>Entrar</h1>
 				</div>
-				{token ? <ConsumeToken token={token} /> : <RequestLink />}
+				{token ? (
+					<ConsumeToken token={token} voltar={voltar} />
+				) : (
+					<>
+						<RequestLink voltar={voltar} />
+						<p className={styles.muted}>
+							Ainda não tem conta?{" "}
+							<Link to="/criar-conta" search={{ voltar }}>
+								Criar conta grátis
+							</Link>
+						</p>
+					</>
+				)}
 			</div>
 		</main>
 	);
 }
 
-function RequestLink() {
+function RequestLink({ voltar }: { voltar: string | undefined }) {
 	const [email, setEmail] = useState("");
 	const request = useMutation({
 		mutationFn: () =>
-			unwrap(api.POST("/api/auth/magic-link", { body: { email } })),
+			unwrap(
+				api.POST("/api/auth/magic-link", {
+					body: { email, returnTo: voltar ?? null },
+				}),
+			),
 		meta: { inlineError: true },
 	});
 	const error = request.error instanceof ApiError ? request.error : null;
@@ -96,8 +126,14 @@ function RequestLink() {
 	);
 }
 
-function ConsumeToken({ token }: { token: string }) {
-	const navigate = useNavigate();
+function ConsumeToken({
+	token,
+	voltar,
+}: {
+	token: string;
+	voltar: string | undefined;
+}) {
+	const router = useRouter();
 	const queryClient = useQueryClient();
 	const consume = useMutation({
 		mutationFn: () =>
@@ -105,10 +141,7 @@ function ConsumeToken({ token }: { token: string }) {
 		meta: { inlineError: true },
 		onSuccess: async (user) => {
 			await queryClient.invalidateQueries({ queryKey: meQueryKey });
-			// Quem cuida do site vai para o admin; sócio vai para a área do sócio.
-			const staff =
-				user.roles.includes("admin") || user.roles.includes("editor");
-			await navigate({ to: staff ? "/admin" : "/socio", replace: true });
+			router.history.replace(afterSignIn(voltar, user.roles));
 		},
 	});
 

@@ -1,15 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
-import {
-	createFileRoute,
-	Link,
-	Navigate,
-	Outlet,
-} from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { LoadError } from "#/components/feedback/LoadError";
 import { PageLoader } from "#/components/feedback/PageLoader";
 import { SimpleHeader } from "#/components/layout/SimpleHeader";
 import { Logo } from "#/components/ui/Logo";
 import { AccountMenu } from "#/features/account/AccountMenu";
+import { SignInRedirect } from "#/features/account/SignInRedirect";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import shell from "#/features/admin/ui/AdminShell.module.css";
@@ -57,7 +53,7 @@ function AdminLayout() {
 	});
 
 	if (me.isPending) return <PageLoader />;
-	if (me.data === null) return <Navigate to="/entrar" />;
+	if (me.data === null) return <SignInRedirect />;
 	if (me.isError)
 		return (
 			<LoadError query={me}>
