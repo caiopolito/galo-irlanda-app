@@ -1,5 +1,3 @@
-import { isMember } from "#/lib/roles";
-
 /**
  * Para onde voltar depois de entrar. Só caminhos do próprio site: um endereço de fora no link
  * levaria a pessoa, já logada, para onde quem montou o link quisesse. A API confere de novo.
@@ -24,7 +22,7 @@ export function afterSignIn(
 	returnTo: string | undefined,
 	roles: readonly string[],
 ) {
-	return returnTo ?? (isMember(roles) ? "/member" : "/account");
+	return returnTo ?? (roles.includes("member") ? "/member" : "/account");
 }
 
 export function withReturn(path: string, returnTo: string | undefined) {

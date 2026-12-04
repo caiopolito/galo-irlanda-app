@@ -78,9 +78,6 @@ export const ROLE: Record<string, string> = {
 	get member() {
 		return m.adm_member();
 	},
-	get socio() {
-		return m.adm_member();
-	},
 };
 
 export function formatDate(iso: string) {

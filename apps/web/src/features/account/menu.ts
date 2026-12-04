@@ -1,4 +1,3 @@
-import { isMember } from "#/lib/roles";
 import { m } from "#/paraglide/messages.js";
 export interface AccountLink {
 	to: "/member" | "/account" | "/join" | "/admin";
@@ -7,7 +6,7 @@ export interface AccountLink {
 
 /** O que o menu da conta oferece a cada um, conforme os papéis. */
 export function accountLinks(roles: readonly string[]): AccountLink[] {
-	const member = isMember(roles);
+	const member = roles.includes("member");
 	const staff = roles.includes("admin") || roles.includes("editor");
 	return [
 		...(member ? ([{ to: "/member", label: m.member_area() }] as const) : []),
