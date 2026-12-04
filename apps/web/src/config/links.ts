@@ -5,7 +5,7 @@ export const links = {
 	memberArea: "/socio",
 	becomeMember: "/seja-socio",
 	allNews: "#todas-as-noticias",
-	partnerPubs: "#cidades",
+	partnerPubs: "/#cidades",
 };
 
 export interface ExternalLinks {

@@ -10,8 +10,6 @@ export function Benefits() {
 		queryKey: memberKeys.benefits,
 		queryFn: () => unwrap(api.GET("/api/socio/benefits")),
 	});
-	if (benefits.data?.length === 0) return null;
-
 	return (
 		<section
 			id="beneficios"
@@ -20,6 +18,10 @@ export function Benefits() {
 			<h2 className={styles.h2}>Seus benefícios</h2>
 			{benefits.isPending && <Skeleton />}
 			{benefits.isError && <LoadError query={benefits} />}
+			{/* A seção fica mesmo vazia: o menu "Benefícios" precisa ter para onde ir. */}
+			{benefits.data?.length === 0 && (
+				<p className={styles.text}>Nenhum benefício cadastrado ainda.</p>
+			)}
 			<div className={styles.benefits}>
 				{benefits.data?.map((benefit) => (
 					<div key={benefit.id} className={styles.benefit}>

@@ -7,7 +7,8 @@ import type { LandingContent } from "../types";
 import styles from "./News.module.css";
 
 export function News({ news }: { news: LandingContent["news"] }) {
-	if (news.length === 0) return null;
+	// A seção fica mesmo vazia: o menu "Da Torcida" precisa ter para onde ir.
+	const empty = news.length === 0;
 
 	return (
 		<section
@@ -20,11 +21,16 @@ export function News({ news }: { news: LandingContent["news"] }) {
 					id="torcida-title"
 					title="Da Torcida"
 					aside={
-						<a href={links.allNews} className={styles.all}>
-							Todas as notícias
-						</a>
+						!empty && (
+							<a href={links.allNews} className={styles.all}>
+								Todas as notícias
+							</a>
+						)
 					}
 				/>
+				{empty && (
+					<p className={styles.empty}>Nenhuma notícia publicada ainda.</p>
+				)}
 				<ul className={styles.list}>
 					{news.map((item) => (
 						<li key={item.slug} className={styles.item}>

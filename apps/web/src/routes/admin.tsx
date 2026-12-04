@@ -1,14 +1,15 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
 	createFileRoute,
 	Link,
 	Navigate,
 	Outlet,
-	useNavigate,
 } from "@tanstack/react-router";
 import { LoadError } from "#/components/feedback/LoadError";
 import { PageLoader } from "#/components/feedback/PageLoader";
+import { SimpleHeader } from "#/components/layout/SimpleHeader";
 import { Logo } from "#/components/ui/Logo";
+import { AccountMenu } from "#/features/account/AccountMenu";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import shell from "#/features/admin/ui/AdminShell.module.css";
@@ -49,16 +50,7 @@ const ADMIN_NAV = [
 
 function AdminLayout() {
 	const me = useMe();
-	const navigate = useNavigate();
-	const queryClient = useQueryClient();
 
-	const logout = useMutation({
-		mutationFn: () => unwrap(api.POST("/api/auth/logout")),
-		onSuccess: async () => {
-			queryClient.clear();
-			await navigate({ to: "/entrar" });
-		},
-	});
 	const rebuild = useMutation({
 		mutationFn: () => unwrap(api.POST("/api/admin/publishing/rebuild")),
 		meta: { success: "Site sendo atualizado (1–2 min)." },
@@ -77,7 +69,14 @@ function AdminLayout() {
 	const isAdmin = user.roles.includes("admin");
 	const canEdit = isAdmin || user.roles.includes("editor");
 	if (!canEdit)
-		return <Notice tone="error">Sua conta não tem acesso ao admin.</Notice>;
+		return (
+			<>
+				<SimpleHeader />
+				<main className={shell.main}>
+					<Notice tone="error">Sua conta não tem acesso ao admin.</Notice>
+				</main>
+			</>
+		);
 
 	return (
 		<div className={shell.shell}>
@@ -108,17 +107,7 @@ function AdminLayout() {
 				>
 					Publicar site agora
 				</AdminButton>
-				<div className={shell.user}>
-					<span>{user.displayName}</span>
-					<AdminButton
-						variant="ghost"
-						busy={logout.isPending}
-						busyLabel="Saindo…"
-						onClick={() => logout.mutate()}
-					>
-						Sair
-					</AdminButton>
-				</div>
+				<AccountMenu placement="up" />
 			</aside>
 			<main className={shell.main}>
 				<Outlet />

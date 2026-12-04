@@ -1,0 +1,179 @@
+.placeholder {
+	display: block;
+	width: var(--tap-min);
+	height: var(--tap-min);
+}
+
+.signIn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--tap-min);
+	height: var(--tap-min);
+	border-radius: var(--radius-pill);
+	background: var(--color-surface);
+	color: var(--color-text);
+	font-size: 15px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.signIn:hover {
+	color: var(--color-amber-hover);
+}
+
+.signInText {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (min-width: 960px) {
+	.signIn {
+		padding: 0 14px;
+		background: none;
+	}
+
+	.signInIcon {
+		display: none;
+	}
+
+	.signInText {
+		position: static;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		clip-path: none;
+	}
+}
+
+.root {
+	position: relative;
+}
+
+.toggle {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	min-height: var(--tap-min);
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-pill);
+	background: none;
+	color: var(--color-text);
+	font: inherit;
+	cursor: pointer;
+}
+
+.avatar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: var(--tap-min);
+	height: var(--tap-min);
+	border: 2px solid var(--color-amber);
+	border-radius: 50%;
+	background: var(--color-surface);
+	font-family: var(--font-display);
+	font-size: 17px;
+}
+
+.name {
+	overflow: hidden;
+	font-size: 13px;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.caret {
+	color: var(--color-muted);
+	font-size: 12px;
+}
+
+.panel {
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	z-index: 30;
+	display: flex;
+	flex-direction: column;
+	width: 240px;
+	padding: 8px;
+	border: 1px solid var(--color-line-strong);
+	border-radius: var(--radius-lg);
+	background: var(--color-surface);
+	box-shadow: var(--shadow-float);
+}
+
+.panel[hidden] {
+	display: none;
+}
+
+/* Na barra do admin (desktop) o menu fica no pé da tela: abre para cima. */
+@media (min-width: 960px) {
+	.up .panel {
+		top: auto;
+		right: auto;
+		bottom: calc(100% + 8px);
+		left: 0;
+	}
+}
+
+/* No celular a barra do admin fica no topo e o menu começa à esquerda. */
+@media (max-width: 959px) {
+	.up .panel {
+		right: auto;
+		left: 0;
+	}
+}
+
+.who {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 8px 12px 10px;
+	border-bottom: 1px solid var(--color-line);
+	margin-bottom: 6px;
+	font-size: 14px;
+}
+
+.who span {
+	overflow: hidden;
+	color: var(--color-muted);
+	font-size: 12px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.item {
+	display: flex;
+	align-items: center;
+	min-height: var(--tap-min);
+	padding: 0 12px;
+	border: 0;
+	border-radius: var(--radius-md);
+	background: none;
+	color: var(--color-text);
+	font: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.item:hover {
+	background: var(--color-bg);
+	color: var(--color-amber-hover);
+}
+
+.leave {
+	gap: 8px;
+	color: var(--color-muted);
+}

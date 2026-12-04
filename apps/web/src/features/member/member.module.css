@@ -7,6 +7,12 @@
 
 .header {
 	border-bottom: 1px solid var(--color-line);
+	background: var(--color-bg);
+}
+
+/* As seções param logo abaixo do topo, sem o título ficar escondido. */
+.shell [id] {
+	scroll-margin-top: 16px;
 }
 
 .headerInner {
@@ -16,27 +22,7 @@
 	gap: 16px;
 	max-width: var(--container-max);
 	margin: 0 auto;
-	padding: 16px var(--gutter) 10px;
-}
-
-.brand {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	color: var(--color-text);
-	text-decoration: none;
-}
-
-.brandText {
-	font-family: var(--font-display);
-	font-size: 18px;
-}
-
-.back {
-	color: var(--color-muted);
-	font-size: 14px;
-	font-weight: 600;
-	text-decoration: none;
+	padding: 10px var(--gutter);
 }
 
 .topNav {
@@ -55,20 +41,6 @@
 .topNavLinkActive {
 	background: var(--color-paper);
 	color: var(--color-ink);
-}
-
-.avatar {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 44px;
-	height: 44px;
-	border: 2px solid var(--color-amber);
-	border-radius: 50%;
-	background: var(--color-surface);
-	color: var(--color-text);
-	font-family: var(--font-display);
-	text-decoration: none;
 }
 
 .bottomNav {
@@ -123,8 +95,19 @@
 		padding-bottom: 0;
 	}
 
+	/* No desktop o menu das seções fica sempre à mão (no celular, a barra de baixo já faz isso). */
+	.header {
+		position: sticky;
+		top: 0;
+		z-index: 20;
+	}
+
+	.shell [id] {
+		scroll-margin-top: 96px;
+	}
+
 	.headerInner {
-		padding-block: 18px;
+		padding-block: 12px;
 	}
 
 	.topNav {

@@ -6,7 +6,7 @@ Código, comentários, mensagens de erro e textos de interface em **português**
 Antes de mexer em algo grande, leia a fonte da verdade:
 - `docs/DESIGN.md` — identidade visual, estrutura das páginas e **regras do produto** (obrigatórias).
 - `docs/api/ARQUITETURA.md` — como a API é organizada e as regras do time.
-- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0025).
+- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0028).
 - `docs/layout/*.dc.html` — telas de referência (HTML do canvas de design; estilos inline podem ser portados).
 
 ## Estrutura
@@ -158,7 +158,7 @@ routes/         rotas por arquivo (TanStack Router). routeTree.gen.ts é gerado 
   seja-socio/ (index = tarifa, dados, obrigado), carteirinha/$token.tsx
 components/     layout/ (SiteHeader, SiteFooter, NotFound), ui/ (Button, Logo, Crest, Clover, FlapTile, StatusPill...),
                 boarding-pass/
-features/       landing/ (componentes por seção + board-status), admin/ (ui/, hooks/useMe, forms), member/, membership/ (tarifas)
+features/       landing/ (componentes por seção + board-status), admin/ (ui/, hooks/useMe, forms), member/, membership/ (tarifas), account/ (menu da conta)
 lib/            api.ts (client, ApiError, unwrap, uploadPhoto, photoUrl), time.ts, money.ts, cx.ts, use-now.ts
 config/links.ts links externos
 styles/tokens.css   tokens de design (CSS custom properties)
@@ -214,6 +214,9 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0023 | ESPN buscada pelo workflow | A ESPN dá 403 ao IP do Fly.io: o `fixtures.yml` busca (`/sources` diz o quê) e envia o JSON ao `/sync`; a API só interpreta. Não chamar a ESPN de dentro da API |
 | 0024 | Checks obrigatórios em PR | `ci.yml` roda na PR e no deploy |
 | 0025 | Planos de sócio e kit (complementa o 0008) | Preços lidos do Stripe (um id por preço); `subscriptions.billing_interval`; `kit_orders` separado da assinatura; assinatura em aberto não abre outra; quem volta reaproveita o cliente do Stripe |
+| 0026 | Contas sem pagamento (ainda não implementado) | Conta = usuário sem papel; cadastro confirmado por link (`signup_requests`), Turnstile, perfil em `users`, endpoints em `/api/conta`; checkout sem login recusa e-mail já cadastrado |
+| 0027 | WhatsApp só para contas (ainda não implementado) | A API pública não envia o link; `GET /api/conta/whatsapp` |
+| 0028 | Novidades e exclusão de conta (ainda não implementado) | Consentimento separado e desmarcado; exclusão anonimiza; `newsletter_subscribers`; `/privacidade` com `privacy@galoirlanda.com` |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 
