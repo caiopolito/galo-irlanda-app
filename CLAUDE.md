@@ -118,7 +118,7 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 4. **Erros**: regra de negócio → `TypedResults.ValidationProblem` com chave do campo em camelCase (o front lê `error.field("nome")`). Unicidade/versão → 409 global. Texto que a pessoa lê (admin incluído) sai de `Texts` (nos dois `.resx`; `.WithMessage(_ => Texts.X)`); e-mail ou passe escrito para alguém usa `Languages.Use(user.Locale)` (ADR 0031).
 5. **Tempo**: `DateTimeOffset` em UTC, sempre via `TimeProvider` injetado (nunca `DateTime.UtcNow`/`DateTimeOffset.UtcNow`). Converter entrada com `.ToUniversalTime()`.
 6. **Duplicar antes de abstrair**: 3ª repetição → extrair (pasta da feature se só ela usa; `Common/` se várias).
-7. **Interface só em fronteira de I/O** que teste troca (`IEmailSender`, `IDeployHook`, `IObjectStorage`, `IStripeGateway`, `IGoogleWalletApi`, `ITurnstileVerifier`).
+7. **Interface só em fronteira de I/O** que teste troca (`IEmailSender`, `IDeployHook`, `IObjectStorage`, `IStripeGateway`, `IGoogleWalletApi`, `IApplePushSender`, `ITurnstileVerifier`).
 8. Compila com `TreatWarningsAsErrors` e `Nullable` — não deixar warnings.
 9. Versões de pacotes só em `Directory.Packages.props`. **Não usar**: MediatR, AutoMapper, FluentAssertions 8+, ImageSharp, Swashbuckle, Carter/FastEndpoints, Hangfire/Quartz, repositório genérico, Specification, ErrorOr/OneOf.
 
@@ -137,7 +137,7 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 - Espelham `Features/`. **Todo slice novo tem teste de integração**: caminho feliz, autorização (anônimo/papel errado) e validação.
 - Um Postgres via Testcontainers para a suíte toda (`[assembly: AssemblyFixture(typeof(ApiFactory))]`), testes em série.
 - Padrão de classe: `public sealed class XxxTests(ApiFactory api) : IAsyncLifetime`, com `await api.ResetAsync()` no `InitializeAsync`.
-- Helpers do `ApiFactory`: `CreateClientAsAsync(Roles.Editor | Roles.Admin | null)`, `CreateClientWithUserAsync`, `CreateMemberClientAsync(active)`, `CreateBrowserClient()` (cookies reais), `SeedAsync(entity)`, `CreateDbContext()`, `Clock` (`FakeTimeProvider`, começa em 2026-11-01 12:00 UTC), fakes `DeployHook`, `Email`, `Storage`, `Stripe`, `Turnstile`, `GoogleWallet` (registra os `PATCH` de passe; `Fail = true` simula o Google fora do ar). O Google Wallet já vem configurado com uma chave RSA de teste (`ApiFactory.GoogleWalletKey`).
+- Helpers do `ApiFactory`: `CreateClientAsAsync(Roles.Editor | Roles.Admin | null)`, `CreateClientWithUserAsync`, `CreateMemberClientAsync(active)`, `CreateBrowserClient()` (cookies reais), `SeedAsync(entity)`, `CreateDbContext()`, `Clock` (`FakeTimeProvider`, começa em 2026-11-01 12:00 UTC), fakes `DeployHook`, `Email`, `Storage`, `Stripe`, `Turnstile`, `ApplePush` (registra os avisos ao APNs), `GoogleWallet` (registra os `PATCH` de passe; `Fail = true` simula o Google fora do ar). O Google Wallet já vem configurado com uma chave RSA de teste (`ApiFactory.GoogleWalletKey`).
 - Serializar com `Json.Options`; usar `TestContext.Current.CancellationToken`. Nomes de teste em inglês com underscores.
 
 ### Integrações e config
@@ -152,7 +152,7 @@ Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrin
 - **Calendário de jogos** (`docs/integracoes/espn.md`, ADR 0020, 0022 e 0023): a ESPN bloqueia o IP do Fly.io, então o workflow `fixtures.yml` (1×/dia) é quem busca: lê `GET /internal/fixtures/sources` (competições e URLs; a lista mora em `FixtureCompetitions`), baixa a temporada e `?fixture=true` de cada uma e entrega o JSON em `POST /internal/fixtures/sync`. A API (`EspnSchedule`) só interpreta e grava em `fixtures` (Brasileirão, Copa do Brasil, Sul-Americana, Campeonato Mineiro), sem corte de data. Competição ausente ou ilegível vai para `failedCompetitions` e o job fica vermelho. `Event.FixtureId` liga o evento ao jogo e, enquanto ligado, horário/adversário/campeonato vêm do sync (somente leitura; `UnlinkEventFixture` solta). Criar evento a partir do jogo: `CreateEvent` com `FixtureId`, título `Atlético x Adversário`. Nos testes, o sync recebe JSON no formato da ESPN (`Support/EspnJson.cs`).
 - **Carteirinha**: QR assinado, verificado em `/card/$token` (ADR 0011). PDF em `/api/member/card.pdf`.
 - **Google Wallet** (`docs/integracoes/google-wallet.md`): passe genérico com o mesmo QR, link `GET /api/member/card/google-wallet` (JWT RS256). Mudou algo que aparece no passe (nome, mensalidade, reemissão)? Chame `MemberWallet.SyncAsync(userId)` **depois** do `SaveChangesAsync` — ele nunca lança. O Google avisa quando o sócio salva/remove o passe em `POST /google-wallet/callback` (assinatura ECv2SigningOnly verificada em `GoogleWalletCallbackVerifier`) → `members.google_wallet_saved_at` (ADR 0019).
-- **Apple Wallet** (`docs/integracoes/apple-wallet.md`, ADR 0037): `.pkpass` em `GET /api/member/card/apple-wallet` (mesmo QR e dados do passe do Google, no idioma da pessoa), assinado com o certificado do Pass Type ID (`AppleWalletSigner`, PKCS #7 com o intermediário WWDR G4 embutido em `Assets/AppleWallet`). O site mostra o botão no iPhone/iPad. Por enquanto estático; atualização automática (PassKit + APNs) é a próxima etapa.
+- **Apple Wallet** (`docs/integracoes/apple-wallet.md`, ADR 0037): `.pkpass` em `GET /api/member/card/apple-wallet` (mesmo QR e dados do passe do Google, no idioma da pessoa), assinado com o certificado do Pass Type ID (`AppleWalletSigner`, PKCS #7 com o intermediário WWDR G4 embutido em `Assets/AppleWallet`). O site mostra o botão no iPhone/iPad. Atualização automática: com `AppleWallet__WebServiceUrl` (`fly.toml`), o iPhone chama o web service do PassKit em `/apple-wallet/v1/...` e o `AppleWalletUpdates` avisa pelo APNs (`IApplePushSender`), chamado pelo `MemberWallet.SyncAsync`.
 
 ---
 
@@ -239,7 +239,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0034 | Estrutura do app e pacotes compartilhados | `packages/shared` (sem DOM) e `packages/tokens` (fonte dos tokens); Biome e tsconfig na raiz; API muda só de forma aditiva; arquivos gerados em conflito: fica o da `main` e gera de novo |
 | 0035 | Sessão no app nativo (proposto) | Token opaco no Keychain, `Authorization: Bearer`, Universal Links, código de 6 dígitos no e-mail |
 | 0036 | Sem compra no app (proposto) | v1 do app não vende nem aponta para a adesão |
-| 0037 | Apple Wallet pelo site | `.pkpass` assinado pela API, mesmo QR e dados do Google; botão no iPhone/iPad; segredos `AppleWallet__Certificate|CertificatePassword`; estático por enquanto (depois PassKit + APNs) |
+| 0037 | Apple Wallet pelo site | `.pkpass` assinado pela API, mesmo QR e dados do Google; botão no iPhone/iPad; segredos `AppleWallet__Certificate|CertificatePassword`; passe atualizado pelo web service do PassKit + APNs |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 
@@ -299,7 +299,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 - **Editável por voluntários**: todo conteúdo novo do site (jogos, notícias, fotos, benefícios...) precisa ser gerenciável pelo `/admin`.
 
 ### Fases e pendências
-- Fases 0–3 entregues (admin + site, área do sócio, mensalidade Stripe, votações/benefícios/marcação de fotos). Google Wallet em produção desde 2026-12-02. Apple Wallet: passe estático pelo site (ADR 0037); falta a atualização automática.
+- Fases 0–3 entregues (admin + site, área do sócio, mensalidade Stripe, votações/benefícios/marcação de fotos). Google Wallet em produção desde 2026-12-02. Apple Wallet pelo site, com atualização automática (ADR 0037).
 - Pendências fora do código: domínio (`.com`/`.ie`, necessário para o login em produção), titular da conta Stripe, ensaio fotográfico real para substituir os placeholders.
 
 ## Git

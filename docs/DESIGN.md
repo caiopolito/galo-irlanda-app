@@ -186,7 +186,7 @@ Decisões registradas em [`docs/adr/`](adr/README.md). Resumo:
 | 0 | API + Postgres, login, papéis, admin de posts/jogos/fotos, site público consumindo a API |
 | 1 | Área do sócio: perfil, carteirinha (QR + PDF), RSVP, documentos — **feito** |
 | 2 | Mensalidade (Stripe Checkout + Customer Portal) — **feito** (adesão: pagou, virou sócio) |
-| 3 | Votações (secretas ou abertas), benefícios, fotos com marcação — **feito**; Google Wallet **feito** ([ADR 0017](adr/0017-google-wallet-passe-sincronizado.md); sincronizado com a mensalidade; publicado em produção em 2026-12-02); Apple Wallet pelo site **feito** ([ADR 0037](adr/0037-apple-wallet-pelo-site.md); passe estático, atualização automática pendente) |
+| 3 | Votações (secretas ou abertas), benefícios, fotos com marcação — **feito**; Google Wallet **feito** ([ADR 0017](adr/0017-google-wallet-passe-sincronizado.md); sincronizado com a mensalidade; publicado em produção em 2026-12-02); Apple Wallet pelo site **feito** ([ADR 0037](adr/0037-apple-wallet-pelo-site.md); com atualização automática do passe) |
 
 ## Pendências
 
