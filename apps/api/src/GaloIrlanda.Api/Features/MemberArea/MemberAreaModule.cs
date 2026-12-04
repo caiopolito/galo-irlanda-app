@@ -5,7 +5,7 @@ namespace GaloIrlanda.Api.Features.MemberArea;
 public static class MemberAreaModule
 {
     public static IServiceCollection AddMemberArea(this IServiceCollection services) =>
-        services.AddSingleton<MemberCard>().AddScoped<MemberWallet>();
+        services.AddSingleton<MemberCard>().AddScoped<MemberWallet>().AddSingleton<AppleWalletPass>();
 
     public static void MapMemberAreaEndpoints(this EndpointGroups groups, IEndpointRouteBuilder app)
     {
@@ -13,6 +13,7 @@ public static class MemberAreaModule
         UpdateMemberProfile.Map(groups.Member);
         GetMemberCard.Map(groups.Member);
         GetGoogleWalletLink.Map(groups.Member);
+        GetAppleWalletPass.Map(groups.Member);
         ListMemberEvents.Map(groups.Member);
         SetRsvp.Map(groups.Member);
         GetBilling.Map(groups.Member);

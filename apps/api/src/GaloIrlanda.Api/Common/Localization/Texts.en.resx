@@ -28,6 +28,8 @@
   <data name="PollMembersOnly" xml:space="preserve"><value>Only members with their fee up to date can vote.</value></data>
   <data name="PollAlreadyVoted" xml:space="preserve"><value>You've already voted in this poll.</value></data>
   <data name="WalletNotReady" xml:space="preserve"><value>Google Wallet isn't set up yet. Use the PDF for now.</value></data>
+  <data name="AppleWalletNotReady" xml:space="preserve"><value>Apple Wallet isn't set up yet. Use the PDF for now.</value></data>
+  <data name="AppleWalletDescription" xml:space="preserve"><value>Galo Irlanda membership card</value></data>
   <data name="PricesUnavailable" xml:space="preserve"><value>We couldn't check the prices right now. Try again.</value></data>
   <data name="PaymentNotReady" xml:space="preserve"><value>Payments aren't set up yet. Talk to the committee.</value></data>
   <data name="JoinUnavailable" xml:space="preserve"><value>Joining is unavailable right now. Try again later.</value></data>

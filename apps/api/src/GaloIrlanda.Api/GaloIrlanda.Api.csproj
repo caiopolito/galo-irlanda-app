@@ -25,11 +25,15 @@
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
     <PackageReference Include="Stripe.net" />
+    <!-- Assinatura PKCS #7 do passe do Apple Wallet (ADR 0037). -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Fontes do layout (OFL) para gerar o PDF da carteirinha: o container do Fly não tem fontes do sistema. -->
     <EmbeddedResource Include="Assets/Fonts/*.ttf" />
+    <!-- Apple Wallet: logo do passe e o certificado intermediário da Apple (WWDR G4, público). -->
+    <EmbeddedResource Include="Assets/AppleWallet/*" />
   </ItemGroup>
 
 </Project>

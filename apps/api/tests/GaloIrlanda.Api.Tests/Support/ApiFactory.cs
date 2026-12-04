@@ -20,6 +20,7 @@ using Microsoft.Extensions.Time.Testing;
 using Npgsql;
 using Respawn;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using Testcontainers.PostgreSql;
 
 namespace GaloIrlanda.Api.Tests.Support;
@@ -34,6 +35,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     /// <summary>Chave da "conta de serviço" de teste: os testes conferem a assinatura do link do Wallet com ela.</summary>
     public static RSA GoogleWalletKey { get; } = RSA.Create(2048);
+
+    public const string AppleWalletPassTypeId = "pass.com.galoirlanda.teste";
+    public const string AppleWalletTeamId = "TESTTEAM01";
+    public const string AppleWalletPassword = "senha-de-teste";
+
+    /// <summary>
+    /// Certificados de teste do Apple Wallet: uma "Apple" (no lugar do intermediário WWDR) que assina o certificado
+    /// do Pass Type ID. Os testes conferem a assinatura do passe com eles.
+    /// </summary>
+    public static (X509Certificate2 Wwdr, X509Certificate2 Pass) AppleWalletCertificates { get; } = CreateAppleWalletCertificates();
 
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 11, 1, 12, 0, 0, TimeSpan.Zero));
     public FakeDeployHook DeployHook { get; } = new();
@@ -95,6 +106,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("GoogleWallet:ServiceAccountEmail", GoogleWalletEmail);
         builder.UseSetting("GoogleWallet:PrivateKey", GoogleWalletKey.ExportPkcs8PrivateKeyPem());
         builder.UseSetting("GoogleWallet:CallbackUrl", "https://api.teste/google-wallet/callback");
+        builder.UseSetting("AppleWallet:PassTypeId", AppleWalletPassTypeId);
+        builder.UseSetting("AppleWallet:TeamId", AppleWalletTeamId);
+        builder.UseSetting("AppleWallet:Certificate",
+            Convert.ToBase64String(AppleWalletCertificates.Pass.Export(X509ContentType.Pkcs12, AppleWalletPassword)));
+        builder.UseSetting("AppleWallet:CertificatePassword", AppleWalletPassword);
+        builder.UseSetting("AppleWallet:WwdrCertificate", Convert.ToBase64String(AppleWalletCertificates.Wwdr.RawData));
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
@@ -179,6 +196,21 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             await db.SaveChangesAsync();
         }
         return (client, userId);
+    }
+
+    private static (X509Certificate2 Wwdr, X509Certificate2 Pass) CreateAppleWalletCertificates()
+    {
+        var now = DateTimeOffset.UtcNow;
+        using var caKey = RSA.Create(2048);
+        var caRequest = new CertificateRequest("CN=Apple de Teste WWDR", caKey, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        caRequest.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
+        var wwdr = caRequest.CreateSelfSigned(now.AddDays(-1), now.AddYears(5));
+
+        using var passKey = RSA.Create(2048);
+        var passRequest = new CertificateRequest(
+            $"CN=Pass Type ID: {AppleWalletPassTypeId}", passKey, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        using var issued = passRequest.Create(wwdr, now.AddDays(-1), now.AddYears(1), [1, 2, 3, 4]);
+        return (wwdr, issued.CopyWithPrivateKey(passKey));
     }
 
     public AppDbContext CreateDbContext() =>
