@@ -20,6 +20,7 @@ import { Route as AdminConfiguracoesRouteImport } from './routes/admin/configura
 import { Route as AdminDocumentosRouteImport } from './routes/admin/documentos'
 import { Route as AdminFotosRouteImport } from './routes/admin/fotos'
 import { Route as AdminHistoricoRouteImport } from './routes/admin/historico'
+import { Route as AdminKitsRouteImport } from './routes/admin/kits'
 import { Route as AdminLocaisRouteImport } from './routes/admin/locais'
 import { Route as AdminMarcosRouteImport } from './routes/admin/marcos'
 import { Route as AdminSociosRouteImport } from './routes/admin/socios'
@@ -27,6 +28,7 @@ import { Route as AdminUsuariosRouteImport } from './routes/admin/usuarios'
 import { Route as AdminVotacoesRouteImport } from './routes/admin/votacoes'
 import { Route as CarteirinhaTokenRouteImport } from './routes/carteirinha/$token'
 import { Route as SejaSocioIndexRouteImport } from './routes/seja-socio/index'
+import { Route as SejaSocioDadosRouteImport } from './routes/seja-socio/dados'
 import { Route as SejaSocioObrigadoRouteImport } from './routes/seja-socio/obrigado'
 import { Route as SocioIndexRouteImport } from './routes/socio/index'
 import { Route as SocioPerfilRouteImport } from './routes/socio/perfil'
@@ -92,6 +94,11 @@ const AdminHistoricoRoute = AdminHistoricoRouteImport.update({
   path: '/historico',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminKitsRoute = AdminKitsRouteImport.update({
+  id: '/kits',
+  path: '/kits',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminLocaisRoute = AdminLocaisRouteImport.update({
   id: '/locais',
   path: '/locais',
@@ -125,6 +132,11 @@ const CarteirinhaTokenRoute = CarteirinhaTokenRouteImport.update({
 const SejaSocioIndexRoute = SejaSocioIndexRouteImport.update({
   id: '/seja-socio/',
   path: '/seja-socio/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SejaSocioDadosRoute = SejaSocioDadosRouteImport.update({
+  id: '/seja-socio/dados',
+  path: '/seja-socio/dados',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SejaSocioObrigadoRoute = SejaSocioObrigadoRouteImport.update({
@@ -184,12 +196,14 @@ export interface FileRoutesByFullPath {
   '/admin/documentos': typeof AdminDocumentosRoute
   '/admin/fotos': typeof AdminFotosRoute
   '/admin/historico': typeof AdminHistoricoRoute
+  '/admin/kits': typeof AdminKitsRoute
   '/admin/locais': typeof AdminLocaisRoute
   '/admin/marcos': typeof AdminMarcosRoute
   '/admin/socios': typeof AdminSociosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/votacoes': typeof AdminVotacoesRoute
   '/carteirinha/$token': typeof CarteirinhaTokenRoute
+  '/seja-socio/dados': typeof SejaSocioDadosRoute
   '/seja-socio/obrigado': typeof SejaSocioObrigadoRoute
   '/socio/perfil': typeof SocioPerfilRoute
   '/admin/': typeof AdminIndexRoute
@@ -211,12 +225,14 @@ export interface FileRoutesByTo {
   '/admin/documentos': typeof AdminDocumentosRoute
   '/admin/fotos': typeof AdminFotosRoute
   '/admin/historico': typeof AdminHistoricoRoute
+  '/admin/kits': typeof AdminKitsRoute
   '/admin/locais': typeof AdminLocaisRoute
   '/admin/marcos': typeof AdminMarcosRoute
   '/admin/socios': typeof AdminSociosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/votacoes': typeof AdminVotacoesRoute
   '/carteirinha/$token': typeof CarteirinhaTokenRoute
+  '/seja-socio/dados': typeof SejaSocioDadosRoute
   '/seja-socio/obrigado': typeof SejaSocioObrigadoRoute
   '/socio/perfil': typeof SocioPerfilRoute
   '/admin': typeof AdminIndexRoute
@@ -241,12 +257,14 @@ export interface FileRoutesById {
   '/admin/documentos': typeof AdminDocumentosRoute
   '/admin/fotos': typeof AdminFotosRoute
   '/admin/historico': typeof AdminHistoricoRoute
+  '/admin/kits': typeof AdminKitsRoute
   '/admin/locais': typeof AdminLocaisRoute
   '/admin/marcos': typeof AdminMarcosRoute
   '/admin/socios': typeof AdminSociosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/votacoes': typeof AdminVotacoesRoute
   '/carteirinha/$token': typeof CarteirinhaTokenRoute
+  '/seja-socio/dados': typeof SejaSocioDadosRoute
   '/seja-socio/obrigado': typeof SejaSocioObrigadoRoute
   '/socio/perfil': typeof SocioPerfilRoute
   '/admin/': typeof AdminIndexRoute
@@ -272,12 +290,14 @@ export interface FileRouteTypes {
     | '/admin/documentos'
     | '/admin/fotos'
     | '/admin/historico'
+    | '/admin/kits'
     | '/admin/locais'
     | '/admin/marcos'
     | '/admin/socios'
     | '/admin/usuarios'
     | '/admin/votacoes'
     | '/carteirinha/$token'
+    | '/seja-socio/dados'
     | '/seja-socio/obrigado'
     | '/socio/perfil'
     | '/admin/'
@@ -299,12 +319,14 @@ export interface FileRouteTypes {
     | '/admin/documentos'
     | '/admin/fotos'
     | '/admin/historico'
+    | '/admin/kits'
     | '/admin/locais'
     | '/admin/marcos'
     | '/admin/socios'
     | '/admin/usuarios'
     | '/admin/votacoes'
     | '/carteirinha/$token'
+    | '/seja-socio/dados'
     | '/seja-socio/obrigado'
     | '/socio/perfil'
     | '/admin'
@@ -328,12 +350,14 @@ export interface FileRouteTypes {
     | '/admin/documentos'
     | '/admin/fotos'
     | '/admin/historico'
+    | '/admin/kits'
     | '/admin/locais'
     | '/admin/marcos'
     | '/admin/socios'
     | '/admin/usuarios'
     | '/admin/votacoes'
     | '/carteirinha/$token'
+    | '/seja-socio/dados'
     | '/seja-socio/obrigado'
     | '/socio/perfil'
     | '/admin/'
@@ -353,6 +377,7 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   SocioRoute: typeof SocioRouteWithChildren
   CarteirinhaTokenRoute: typeof CarteirinhaTokenRoute
+  SejaSocioDadosRoute: typeof SejaSocioDadosRoute
   SejaSocioObrigadoRoute: typeof SejaSocioObrigadoRoute
   SejaSocioIndexRoute: typeof SejaSocioIndexRoute
 }
@@ -436,6 +461,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminHistoricoRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/kits': {
+      id: '/admin/kits'
+      path: '/kits'
+      fullPath: '/admin/kits'
+      preLoaderRoute: typeof AdminKitsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/locais': {
       id: '/admin/locais'
       path: '/locais'
@@ -483,6 +515,13 @@ declare module '@tanstack/react-router' {
       path: '/seja-socio'
       fullPath: '/seja-socio/'
       preLoaderRoute: typeof SejaSocioIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/seja-socio/dados': {
+      id: '/seja-socio/dados'
+      path: '/seja-socio/dados'
+      fullPath: '/seja-socio/dados'
+      preLoaderRoute: typeof SejaSocioDadosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/seja-socio/obrigado': {
@@ -558,6 +597,7 @@ interface AdminRouteChildren {
   AdminDocumentosRoute: typeof AdminDocumentosRoute
   AdminFotosRoute: typeof AdminFotosRoute
   AdminHistoricoRoute: typeof AdminHistoricoRoute
+  AdminKitsRoute: typeof AdminKitsRoute
   AdminLocaisRoute: typeof AdminLocaisRoute
   AdminMarcosRoute: typeof AdminMarcosRoute
   AdminSociosRoute: typeof AdminSociosRoute
@@ -579,6 +619,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminDocumentosRoute: AdminDocumentosRoute,
   AdminFotosRoute: AdminFotosRoute,
   AdminHistoricoRoute: AdminHistoricoRoute,
+  AdminKitsRoute: AdminKitsRoute,
   AdminLocaisRoute: AdminLocaisRoute,
   AdminMarcosRoute: AdminMarcosRoute,
   AdminSociosRoute: AdminSociosRoute,
@@ -613,6 +654,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   SocioRoute: SocioRouteWithChildren,
   CarteirinhaTokenRoute: CarteirinhaTokenRoute,
+  SejaSocioDadosRoute: SejaSocioDadosRoute,
   SejaSocioObrigadoRoute: SejaSocioObrigadoRoute,
   SejaSocioIndexRoute: SejaSocioIndexRoute,
 }

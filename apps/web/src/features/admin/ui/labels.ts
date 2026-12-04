@@ -38,6 +38,13 @@ export const ROLE: Record<string, string> = {
 	socio: "Sócio",
 };
 
+export function formatDate(iso: string) {
+	return new Intl.DateTimeFormat("pt-BR", {
+		timeZone: "Europe/Dublin",
+		dateStyle: "short",
+	}).format(new Date(iso));
+}
+
 export function formatDateTime(iso: string) {
 	return new Intl.DateTimeFormat("pt-BR", {
 		timeZone: "Europe/Dublin",

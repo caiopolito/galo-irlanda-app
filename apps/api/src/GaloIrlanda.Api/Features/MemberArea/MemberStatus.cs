@@ -5,9 +5,13 @@ using Microsoft.EntityFrameworkCore;
 namespace GaloIrlanda.Api.Features.MemberArea;
 
 /// <summary>Situação da mensalidade de um sócio, a partir da assinatura mais recente.</summary>
-public sealed record MembershipState(string Status, bool IsActive, DateTimeOffset? CurrentPeriodEnd, bool CancelAtPeriodEnd)
+public sealed record MembershipState(
+    string Status, bool IsActive, DateTimeOffset? CurrentPeriodEnd, bool CancelAtPeriodEnd, BillingInterval? Interval)
 {
-    public static readonly MembershipState None = new("none", false, null, false);
+    public static readonly MembershipState None = new("none", false, null, false, null);
+
+    public static MembershipState From(Subscription s) =>
+        new(s.Status, s.IsActive, s.CurrentPeriodEnd, s.CancelAtPeriodEnd, s.BillingInterval);
 }
 
 internal static class MemberStatus
@@ -17,6 +21,6 @@ internal static class MemberStatus
 
     public static async Task<MembershipState> StateAsync(AppDbContext db, Guid userId, CancellationToken ct) =>
         await LatestSubscriptionAsync(db, userId, ct) is { } s
-            ? new MembershipState(s.Status, s.IsActive, s.CurrentPeriodEnd, s.CancelAtPeriodEnd)
+            ? MembershipState.From(s)
             : MembershipState.None;
 }

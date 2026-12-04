@@ -25,19 +25,22 @@ public static class StripeWebhooks
     }
 
     public static object CheckoutCompleted(
-        string eventId, string email, string fullName, string subscriptionId, string? referralCode = null) => new
+        string eventId, string email, string fullName, string subscriptionId, string? referralCode = null,
+        string plan = "monthly", string paymentStatus = "paid", string type = "checkout.session.completed",
+        string? sessionId = null) => new
     {
         id = eventId,
         @object = "event",
         created = 1_793_000_000,
-        type = "checkout.session.completed",
+        type,
         data = new
         {
             @object = new
             {
-                id = "cs_" + eventId,
+                id = sessionId ?? "cs_" + eventId,
                 @object = "checkout.session",
                 mode = "subscription",
+                payment_status = paymentStatus,
                 customer = "cus_" + subscriptionId,
                 subscription = subscriptionId,
                 customer_details = new { email, name = fullName },
@@ -47,12 +50,14 @@ public static class StripeWebhooks
                     ["city_code"] = "DUB",
                     ["phone"] = "",
                     ["referral_code"] = referralCode ?? "",
+                    ["plan"] = plan,
                 },
             },
         },
     };
 
-    public static object SubscriptionUpdated(string eventId, string subscriptionId, string status, long created) => new
+    public static object SubscriptionUpdated(
+        string eventId, string subscriptionId, string status, long created, string interval = "month") => new
     {
         id = eventId,
         @object = "event",
@@ -69,7 +74,16 @@ public static class StripeWebhooks
                 items = new
                 {
                     @object = "list",
-                    data = new[] { new { id = "si_1", @object = "subscription_item", current_period_end = 1_798_000_000 } },
+                    data = new[]
+                    {
+                        new
+                        {
+                            id = "si_1",
+                            @object = "subscription_item",
+                            current_period_end = 1_798_000_000,
+                            price = new { id = "price_x", @object = "price", recurring = new { interval, interval_count = 1 } },
+                        },
+                    },
                 },
             },
         },

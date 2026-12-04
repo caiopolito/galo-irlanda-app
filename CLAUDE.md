@@ -6,7 +6,7 @@ Código, comentários, mensagens de erro e textos de interface em **português**
 Antes de mexer em algo grande, leia a fonte da verdade:
 - `docs/DESIGN.md` — identidade visual, estrutura das páginas e **regras do produto** (obrigatórias).
 - `docs/api/ARQUITETURA.md` — como a API é organizada e as regras do time.
-- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0016).
+- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0025).
 - `docs/layout/*.dc.html` — telas de referência (HTML do canvas de design; estilos inline podem ser portados).
 
 ## Estrutura
@@ -67,7 +67,7 @@ Features/      uma pasta por recurso, um arquivo por caso de uso
 ```
 
 Features existentes: Auth, Events, Posts, Photos, Cities, Venues, Milestones, Settings, Users, History, Publishing,
-Landing, Fixtures, Membership (Stripe Checkout + webhook), MemberArea, Members, Polls, Benefits, Documents, Health, Seed.
+Landing, Fixtures, Membership (planos, Stripe Checkout + webhook), Kits (entrega), MemberArea, Members, Polls, Benefits, Documents, Health, Seed.
 
 ### Anatomia de um slice (seguir sempre)
 
@@ -134,10 +134,11 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 
 ### Integrações e config
 
-Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret|PriceId` (sem eles o checkout responde 503), `Cloudflare__DeployHookUrl`, `Internal__Secret`, `Admin__BootstrapEmail`, `Internal__Secret` (usado também pelo workflow de jogos; a ESPN não usa chave), `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets set` (só linhas `NOME=valor` preenchidas, como argumentos; ver `docs/deploy.md`). Config não secreta de produção fica no `apps/api/fly.toml` (`[env]`). Nunca colocar segredo em `appsettings*.json`.
+Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly` (sem chave, webhook e mensal o checkout responde 503; `docs/integracoes/stripe.md`), `Cloudflare__DeployHookUrl`, `Internal__Secret`, `Admin__BootstrapEmail`, `Internal__Secret` (usado também pelo workflow de jogos; a ESPN não usa chave), `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets set` (só linhas `NOME=valor` preenchidas, como argumentos; ver `docs/deploy.md`). Config não secreta de produção fica no `apps/api/fly.toml` (`[env]`). Nunca colocar segredo em `appsettings*.json`.
 
 - **Auth**: link mágico + cookie de sessão com tabelas próprias (sem ASP.NET Identity — ADR 0014). Papéis: `admin`, `editor`, `socio`.
-- **Sócio**: "pagou, virou sócio" — `/seja-socio` → Stripe Checkout → webhook `POST /stripe/webhook` cria o sócio (Stripe é a fonte da verdade da mensalidade).
+- **Sócio**: "pagou, virou sócio" — `/seja-socio` (tarifa) → `/seja-socio/dados` → Stripe Checkout → webhook `POST /stripe/webhook` cria o sócio (Stripe é a fonte da verdade da mensalidade).
+- **Planos e kit** (ADR 0025): quatro tarifas (`MembershipPlan`); os valores são lidos do Stripe por `PlanCatalog`, nunca fixos no código. A assinatura guarda `BillingInterval`; o kit pago vira `kit_orders` (independente da assinatura), entregue pelo `/admin/kits`.
 - **Fotos**: upload pela API, processadas com SkiaSharp em variantes 480/1024/2048 `.webp`; consentimento obrigatório, sem biometria (ADR 0010/0016).
 - **Publicação**: mutações em conteúdo público enfileiram `site_rebuild_requests`; `SiteRebuilder` dispara o deploy hook da Cloudflare (intervalo mínimo de 2 min; o cron em `/internal` pega o resto).
 - **Calendário de jogos** (`docs/integracoes/espn.md`, ADR 0020, 0022 e 0023): a ESPN bloqueia o IP do Fly.io, então o workflow `fixtures.yml` (1×/dia) é quem busca: lê `GET /internal/fixtures/sources` (competições e URLs; a lista mora em `FixtureCompetitions`), baixa a temporada e `?fixture=true` de cada uma e entrega o JSON em `POST /internal/fixtures/sync`. A API (`EspnSchedule`) só interpreta e grava em `fixtures` (Brasileirão, Copa do Brasil, Sul-Americana, Campeonato Mineiro), sem corte de data. Competição ausente ou ilegível vai para `failedCompetitions` e o job fica vermelho. `Event.FixtureId` liga o evento ao jogo e, enquanto ligado, horário/adversário/campeonato vêm do sync (somente leitura; `UnlinkEventFixture` solta). Criar evento a partir do jogo: `CreateEvent` com `FixtureId`, título `Atlético x Adversário`. Nos testes, o sync recebe JSON no formato da ESPN (`Support/EspnJson.cs`).
@@ -154,10 +155,10 @@ routes/         rotas por arquivo (TanStack Router). routeTree.gen.ts é gerado 
   entrar.tsx    login por link mágico
   admin.tsx + admin/*      painel (ssr: false). eventos/ e noticias/ com index, novo, $id
   socio.tsx + socio/*      área do sócio (ssr: false)
-  seja-socio/, carteirinha/$token.tsx
+  seja-socio/ (index = tarifa, dados, obrigado), carteirinha/$token.tsx
 components/     layout/ (SiteHeader, SiteFooter, NotFound), ui/ (Button, Logo, Crest, Clover, FlapTile, StatusPill...),
                 boarding-pass/
-features/       landing/ (componentes por seção + board-status), admin/ (ui/, hooks/useMe, forms), member/
+features/       landing/ (componentes por seção + board-status), admin/ (ui/, hooks/useMe, forms), member/, membership/ (tarifas)
 lib/            api.ts (client, ApiError, unwrap, uploadPhoto, photoUrl), time.ts, money.ts, cx.ts, use-now.ts
 config/links.ts links externos
 styles/tokens.css   tokens de design (CSS custom properties)
@@ -211,6 +212,8 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0021 | Sync de jogos em lotes (substituído pelo 0022) | — |
 | 0022 | Jogos do Atlético vindos da ESPN | temporada + `?fixture=true` por competição; `external_id` = `espn:{id}`; competições em `FixtureCompetitions` (Mineiro incluído, Libertadores desligada); sync numa requisição só; API não documentada: falha de uma competição não derruba as outras e jogo que some da fonte não é apagado |
 | 0023 | ESPN buscada pelo workflow | A ESPN dá 403 ao IP do Fly.io: o `fixtures.yml` busca (`/sources` diz o quê) e envia o JSON ao `/sync`; a API só interpreta. Não chamar a ESPN de dentro da API |
+| 0024 | Checks obrigatórios em PR | `ci.yml` roda na PR e no deploy |
+| 0025 | Planos de sócio e kit (complementa o 0008) | Preços lidos do Stripe (um id por preço); `subscriptions.billing_interval`; `kit_orders` separado da assinatura; assinatura em aberto não abre outra; quem volta reaproveita o cliente do Stripe |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 

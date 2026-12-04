@@ -8,6 +8,7 @@ Documento de referência para continuar o desenvolvimento do site da torcida **G
   - Página **Website · Landing A**: direção escolhida (desktop + mobile).
   - Página **App · Madrugada**: direção "C", guardada como opção para app.
   - Página **Arquivo**: propostas anteriores, só para referência.
+- Canvas dos planos de sócio (privado): https://claude.ai/artifact/XxkBt9FRGDkqybgU3MtgTt
 - Cópia do HTML das telas escolhidas em [`docs/layout/`](layout/):
 
 | Arquivo | Tela |
@@ -16,6 +17,8 @@ Documento de referência para continuar o desenvolvimento do site da torcida **G
 | `Landing-A1.dc.html` | Área do sócio, desktop (responsiva) |
 | `Landing-A-m.dc.html` | Landing pública, mobile (390 px) |
 | `Landing-A1-m.dc.html` | Área do sócio, mobile (390 px) |
+| `Planos.dc.html` / `Planos-m.dc.html` | Escolha da tarifa de sócio (`/seja-socio`), desktop / mobile — ver [planos-de-socio.md](planos-de-socio.md) |
+| `Planos-Checkout.dc.html` / `Planos-Checkout-m.dc.html` | Dados do sócio antes do Stripe (`/seja-socio/dados`), desktop / mobile |
 
 > Os `.dc.html` são arquivos do canvas (usam `<x-dc>` e `support.js` do artifact). Servem como referência visual e de marcação — os estilos são inline e podem ser portados direto para componentes React.
 
@@ -104,6 +107,15 @@ estado continuam.
 8. Escalas — 1908, 1950, 1971, 2013, 2021.
 9. Seja sócio — cartão de embarque + CTA para a área do sócio.
 10. Footer — "Eu acredito. Em qualquer fuso." + aviso legal.
+
+### Seja sócio (planos)
+
+Etapas: **Tarifa → Seus dados → Pagamento** (no Stripe).
+
+1. `/seja-socio` — "Escolha sua tarifa.": quatro tarifas como bilhetes (plaquinhas MEN, KIT, ANO, A+K; Mensal + Kit marcada de saída; selo "☘ melhor preço" na Anual), resumo com "Continuar" (fixo embaixo no celular), tabela comparativa (só em telas largas) e perguntas rápidas.
+2. `/seja-socio/dados` — "Quem vai embarcar?": formulário e o resumo da tarifa em cartão de embarque sobre papel (no celular, o cartão vem antes).
+
+Preços vêm do Stripe; itens e entrega do kit, de `/admin/configuracoes`. Sem eles, os placeholders `€[valor]` e `[...]`.
 
 ### Área do sócio (A1)
 

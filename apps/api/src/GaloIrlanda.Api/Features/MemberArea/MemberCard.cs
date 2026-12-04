@@ -33,6 +33,13 @@ public sealed class MemberCard(IDataProtectionProvider dataProtection, IConfigur
 
     public string VerificationUrl(string token) => $"{configuration["Site:PublicUrl"]}/carteirinha/{token}";
 
+    public static string PlanName(BillingInterval? interval) => interval switch
+    {
+        BillingInterval.Month => "Mensal",
+        BillingInterval.Year => "Anual",
+        _ => "—",
+    };
+
     public static string QrSvg(string content)
     {
         using var data = QRCodeGenerator.GenerateQrCode(content, QRCodeGenerator.ECCLevel.M);
@@ -41,7 +48,7 @@ public sealed class MemberCard(IDataProtectionProvider dataProtection, IConfigur
     }
 
     /// <summary>Cartão de embarque em PDF (A6 deitado), com as fontes do layout.</summary>
-    public static byte[] Pdf(Member member, string verificationUrl, DateTimeOffset? validUntil)
+    public static byte[] Pdf(Member member, string verificationUrl, DateTimeOffset? validUntil, BillingInterval? interval)
     {
         const float width = 420, height = 298; // A6 deitado, em pontos
         using var stream = new MemoryStream();
@@ -71,7 +78,8 @@ public sealed class MemberCard(IDataProtectionProvider dataProtection, IConfigur
             DrawRoute(canvas, serif, ink, SKColor.Parse("#1E5C3C"));
             Label(canvas, "Passageiro", member.FullName, 24, 150, sans, muted, ink);
             Label(canvas, "Sócio nº", member.MemberNumber.ToString("0000"), 24, 200, sans, muted, ink);
-            Label(canvas, "Válido até", validUntil?.ToString("dd/MM/yyyy") ?? "—", 130, 200, sans, muted, ink);
+            Label(canvas, "Válido até", validUntil?.ToString("dd/MM/yyyy") ?? "—", 118, 200, sans, muted, ink);
+            Label(canvas, "Tarifa", PlanName(interval), 210, 200, sans, muted, ink);
             Text(canvas, "Torcida independente. Sem vínculo oficial com o Clube Atlético Mineiro.", 24, 274, sans, 7, muted);
 
             using (var dash = new SKPaint

@@ -29,16 +29,16 @@ Configuração que não é segredo fica no [`apps/api/fly.toml`](../apps/api/fly
 
 ### 3. Stripe (live)
 1. Ative a conta para cobranças reais (dados da conta e do banco).
-2. Em **live mode**: crie o produto "Sócio Galo Irlanda" com preço **recorrente mensal em EUR** → copie o `price_...`.
+2. Em **live mode**: crie os produtos e os quatro preços de [`integracoes/stripe.md`](integracoes/stripe.md) → copie os `price_...`.
 3. **Developers → API keys** → secret key `sk_live_...` (ou uma restricted key).
-4. **Developers → Webhooks → Add endpoint** `https://api.galoirlanda.com/stripe/webhook`, eventos `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → copie o **signing secret** `whsec_...`.
+4. **Developers → Webhooks → Add endpoint** `https://api.galoirlanda.com/stripe/webhook`, eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` → copie o **signing secret** `whsec_...`.
 5. **Settings → Billing → Customer portal**: salve a configuração em live mode (o botão "Pagamentos" da área do sócio depende dele).
 
 ### 4. Segredos da API
 Preencha `apps/api/.env.production` (Neon e Resend já estão lá):
 - `ADMIN_BOOTSTRAP_EMAIL`: seu e-mail (vira o primeiro admin no primeiro boot).
 - `Internal__Secret`: um valor aleatório longo. No PowerShell 7: `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`.
-- `Stripe__*`: os três valores **live** do passo 3.
+- `Stripe__SecretKey`, `Stripe__WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly`: valores **live** do passo 3.
 - `Storage__R2*`: os valores do passo 2.
 
 ### 5. Fly.io
@@ -77,7 +77,7 @@ Faça o merge da branch de trabalho na `main` (PR). O workflow **Deploy** roda o
 ### 9. Conferência
 - https://galoirlanda.com abre a landing (vazia até cadastrar conteúdo no admin).
 - https://galoirlanda.com/entrar com o `ADMIN_BOOTSTRAP_EMAIL`: o link chega por e-mail (Resend) e o `/admin` abre.
-- `/admin/configuracoes`: valor da mensalidade igual ao preço do Stripe; cidades, eventos e fotos (upload vai para o R2 e aparece em `fotos.galoirlanda.com`).
+- `/admin/configuracoes`: conteúdo e entrega do kit; cidades, eventos e fotos (upload vai para o R2 e aparece em `fotos.galoirlanda.com`).
 - `/seja-socio` com um cartão real (dá para reembolsar no Stripe depois): o webhook cria o sócio e a carteirinha aparece em `/socio`.
 - GitHub → Actions → **Cron** → *Run workflow*: termina verde.
 

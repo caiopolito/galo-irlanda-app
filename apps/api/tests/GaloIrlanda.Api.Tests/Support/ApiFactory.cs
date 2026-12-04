@@ -2,6 +2,7 @@ using GaloIrlanda.Api.Common.Auth;
 using GaloIrlanda.Api.Common.Http;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
+using GaloIrlanda.Api.Features.Membership;
 using GaloIrlanda.Api.Integrations.Cloudflare;
 using GaloIrlanda.Api.Integrations.Email;
 using GaloIrlanda.Api.Integrations.GoogleWallet;
@@ -70,6 +71,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Email.Sent.Clear();
         Storage.Objects.Clear();
         Stripe.Reset();
+        Services.GetRequiredService<PlanCatalog>().Clear();
         GoogleWallet.Reset();
     }
 
@@ -82,7 +84,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Auth:RateLimitPerMinute", "1000");
         builder.UseSetting("Stripe:SecretKey", "sk_test_teste");
         builder.UseSetting("Stripe:WebhookSecret", StripeWebhooks.Secret);
-        builder.UseSetting("Stripe:PriceId", "price_teste");
+        builder.UseSetting("Stripe:Prices:Monthly", FakeStripeGateway.Monthly);
+        builder.UseSetting("Stripe:Prices:Yearly", FakeStripeGateway.Yearly);
+        builder.UseSetting("Stripe:Prices:KitMonthly", FakeStripeGateway.KitMonthly);
+        builder.UseSetting("Stripe:Prices:KitYearly", FakeStripeGateway.KitYearly);
         builder.UseSetting("GoogleWallet:IssuerId", GoogleWalletIssuer);
         builder.UseSetting("GoogleWallet:ServiceAccountEmail", GoogleWalletEmail);
         builder.UseSetting("GoogleWallet:PrivateKey", GoogleWalletKey.ExportPkcs8PrivateKeyPem());

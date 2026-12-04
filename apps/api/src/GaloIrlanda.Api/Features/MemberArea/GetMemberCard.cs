@@ -1,5 +1,6 @@
 using GaloIrlanda.Api.Common.Auth;
 using GaloIrlanda.Api.Data;
+using GaloIrlanda.Api.Domain;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +14,7 @@ public static class GetMemberCard
 {
     public sealed record Response(
         string FullName, int MemberNumber, DateTimeOffset? ValidUntil, bool IsActive, string VerificationUrl, string QrSvg,
-        bool GoogleWallet, bool GoogleWalletSaved);
+        bool GoogleWallet, bool GoogleWalletSaved, BillingInterval? Interval);
 
     public static void Map(RouteGroupBuilder group)
     {
@@ -32,7 +33,7 @@ public static class GetMemberCard
         var state = await MemberStatus.StateAsync(db, userId, ct);
         var url = card.VerificationUrl(card.Token(member));
         return TypedResults.Ok(new Response(member.FullName, member.MemberNumber, state.CurrentPeriodEnd, state.IsActive,
-            url, MemberCard.QrSvg(url), wallet.IsEnabled, member.GoogleWalletSavedAt is not null));
+            url, MemberCard.QrSvg(url), wallet.IsEnabled, member.GoogleWalletSavedAt is not null, state.Interval));
     }
 
     private static async Task<Results<FileContentHttpResult, NotFound>> Pdf(
@@ -43,7 +44,7 @@ public static class GetMemberCard
         if (member is null) return TypedResults.NotFound();
 
         var state = await MemberStatus.StateAsync(db, userId, ct);
-        var pdf = MemberCard.Pdf(member, card.VerificationUrl(card.Token(member)), state.CurrentPeriodEnd);
+        var pdf = MemberCard.Pdf(member, card.VerificationUrl(card.Token(member)), state.CurrentPeriodEnd, state.Interval);
         return TypedResults.File(pdf, "application/pdf", $"carteirinha-galo-irlanda-{member.MemberNumber:0000}.pdf");
     }
 }

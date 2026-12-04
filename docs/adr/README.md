@@ -28,6 +28,7 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0022](0022-jogos-da-espn.md) | Jogos do Atlético vindos da ESPN (substitui a fonte do 0020 e o 0021) | Aceito (quem busca: 0023) |
 | [0023](0023-espn-buscada-pelo-workflow.md) | ESPN buscada pelo workflow do GitHub Actions, porque bloqueia o IP do Fly.io | Aceito |
 | [0024](0024-checks-obrigatorios-em-pr.md) | Testes e checagens obrigatórios em PR para a `main` (`ci.yml` reaproveitado pelo deploy) | Aceito |
+| [0025](0025-planos-de-socio-e-kit.md) | Planos de sócio (mensal e anual, com ou sem kit) e entrega do kit | Aceito |
 
 ## Modelo
 

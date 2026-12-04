@@ -26,7 +26,8 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
         string StripeCustomerId,
         string StripeSubscriptionId,
         SubscriptionState Subscription,
-        DateTimeOffset EventAt);
+        DateTimeOffset EventAt,
+        string? KitCheckoutSessionId = null);
 
     public async Task<Member> RunAsync(Input input, CancellationToken ct)
     {
@@ -74,8 +75,15 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
                 Status = input.Subscription.Status,
                 CurrentPeriodEnd = input.Subscription.CurrentPeriodEnd,
                 CancelAtPeriodEnd = input.Subscription.CancelAtPeriodEnd,
+                BillingInterval = input.Subscription.Interval ?? BillingInterval.Month,
                 LastEventAt = input.EventAt,
             });
+        }
+
+        if (input.KitCheckoutSessionId is { } checkout
+            && !await db.KitOrders.AnyAsync(k => k.StripeCheckoutSessionId == checkout, ct))
+        {
+            db.KitOrders.Add(new KitOrder { UserId = user.Id, StripeCheckoutSessionId = checkout, PurchasedAt = now });
         }
 
         await db.SaveChangesAsync(ct);

@@ -688,6 +688,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/kits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista os kits pagos e a entrega */
+        get: operations["ListKitOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/kits/{id}/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Marca ou desmarca a entrega do kit */
+        put: operations["SetKitDelivery"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/events": {
         parameters: {
             query?: never;
@@ -790,6 +824,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/membership/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tarifas de sócio e preços */
+        get: operations["ListMembershipPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/membership/checkout": {
         parameters: {
             query?: never;
@@ -799,7 +850,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Começa a adesão: devolve o link de pagamento da mensalidade */
+        /** Começa a adesão: devolve o link de pagamento da tarifa escolhida */
         post: operations["StartCheckout"];
         delete?: never;
         options?: never;
@@ -1152,6 +1203,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {unknown} */
+        BillingInterval: "month" | "year" | null;
         ChangeUserRolesRequest: {
             roles: string[];
         };
@@ -1291,16 +1344,23 @@ export interface components {
             currency: string;
             receiptUrl: null | string;
         };
+        GetBillingKit: {
+            /** Format: date-time */
+            purchasedAt: string;
+            /** Format: date-time */
+            deliveredAt: null | string;
+        };
         GetBillingPortalResponse: {
             url: string;
         };
         GetBillingResponse: {
-            /** Format: int32 */
+            /** Format: int64 */
             feeCents: null | number;
             currency: string;
             membership: components["schemas"]["MembershipState"];
             cardLast4: null | string;
             invoices: components["schemas"]["GetBillingInvoice"][];
+            kit: null | components["schemas"]["GetBillingKit"];
         };
         GetEventResponse: {
             /** Format: uuid */
@@ -1428,6 +1488,7 @@ export interface components {
             qrSvg: string;
             googleWallet: boolean;
             googleWalletSaved: boolean;
+            interval: null | components["schemas"]["BillingInterval"];
         };
         GetMemberDashboardResponse: {
             fullName: string;
@@ -1528,6 +1589,8 @@ export interface components {
             whatsappUrl: null | string;
             instagramUrl: null | string;
             contactEmail: null | string;
+            kitContents: null | string;
+            kitDeliveryInfo: null | string;
             /** Format: date-time */
             updatedAt: string;
             /** Format: uint32 */
@@ -1630,6 +1693,23 @@ export interface components {
             /** Format: uuid */
             eventId: null | string;
         };
+        ListKitOrdersItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            memberNumber: number;
+            fullName: string;
+            email: string;
+            phone: null | string;
+            cityCode: string;
+            /** Format: date-time */
+            purchasedAt: string;
+            /** Format: date-time */
+            deliveredAt: null | string;
+            deliveredByName: null | string;
+            /** Format: uint32 */
+            version: number;
+        };
         ListMemberBenefitsItem: {
             /** Format: uuid */
             id: string;
@@ -1681,6 +1761,22 @@ export interface components {
             /** Format: int32 */
             votes: null | number;
         };
+        ListMembershipPlansItem: {
+            plan: components["schemas"]["MembershipPlan"];
+            interval: components["schemas"]["BillingInterval"];
+            includesKit: boolean;
+            /** Format: int64 */
+            recurringCents: null | number;
+            /** Format: int64 */
+            kitCents: null | number;
+        };
+        ListMembershipPlansResponse: {
+            currency: string;
+            checkoutAvailable: boolean;
+            plans: components["schemas"]["ListMembershipPlansItem"][];
+            kitContents: null | string;
+            kitDeliveryInfo: null | string;
+        };
         ListMembersItem: {
             /** Format: uuid */
             userId: string;
@@ -1694,6 +1790,7 @@ export interface components {
             status: string;
             /** Format: date-time */
             paidUntil: null | string;
+            interval: null | components["schemas"]["BillingInterval"];
             photoTagOptIn: boolean;
         };
         ListMilestonesItem: {
@@ -1856,12 +1953,15 @@ export interface components {
             /** Format: int64 */
             sizeBytes: number;
         };
+        /** @enum {unknown} */
+        MembershipPlan: "monthly" | "monthly_kit" | "yearly" | "yearly_kit";
         MembershipState: {
             status: string;
             isActive: boolean;
             /** Format: date-time */
             currentPeriodEnd: null | string;
             cancelAtPeriodEnd: boolean;
+            interval: null | components["schemas"]["BillingInterval"];
         };
         MyPhotosItem: {
             /** Format: uuid */
@@ -1899,6 +1999,15 @@ export interface components {
         };
         PagedResponseOfListFixturesItem: {
             items: components["schemas"]["ListFixturesItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
+        PagedResponseOfListKitOrdersItem: {
+            items: components["schemas"]["ListKitOrdersItem"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -1988,6 +2097,17 @@ export interface components {
             /** Format: uint32 */
             version: number;
         };
+        SetKitDeliveryRequest: {
+            delivered: boolean;
+            /** Format: uint32 */
+            version: number;
+        };
+        SetKitDeliveryResponse: {
+            /** Format: date-time */
+            deliveredAt: null | string;
+            /** Format: uint32 */
+            version: number;
+        };
         SetRsvpRequest: {
             answer: components["schemas"]["RsvpAnswer"];
         };
@@ -1997,6 +2117,7 @@ export interface components {
             cityCode: string;
             phone: null | string;
             referralCode: null | string;
+            plan?: null | components["schemas"]["MembershipPlan"];
         };
         StartCheckoutResponse: {
             checkoutUrl: string;
@@ -2157,6 +2278,8 @@ export interface components {
             contactEmail: null | string;
             /** Format: uint32 */
             version: number;
+            kitContents?: null | string;
+            kitDeliveryInfo?: null | string;
         };
         UpdateSiteSettingsResponse: {
             /** Format: uint32 */
@@ -4160,6 +4283,73 @@ export interface operations {
             };
         };
     };
+    ListKitOrders: {
+        parameters: {
+            query?: {
+                Page?: number;
+                PageSize?: number;
+                delivered?: boolean;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResponseOfListKitOrdersItem"];
+                };
+            };
+        };
+    };
+    SetKitDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetKitDeliveryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetKitDeliveryResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListUpcomingEvents: {
         parameters: {
             query?: never;
@@ -4291,6 +4481,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ListMembershipPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListMembershipPlansResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };

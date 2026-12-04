@@ -54,7 +54,8 @@ public static class StripeWebhook
             Guid? changedMember = null;
             switch (stripeEvent.Data.Object)
             {
-                case CheckoutSession { Mode: "subscription" } session when stripeEvent.Type == EventTypes.CheckoutSessionCompleted:
+                case CheckoutSession { Mode: "subscription" } session when stripeEvent.Type
+                    is EventTypes.CheckoutSessionCompleted or EventTypes.CheckoutSessionAsyncPaymentSucceeded:
                     changedMember = await ProvisionAsync(session, eventAt, stripe, provision, ct);
                     break;
                 case global::Stripe.Subscription subscription when stripeEvent.Type.StartsWith("customer.subscription."):
@@ -96,9 +97,16 @@ public static class StripeWebhook
             StripeCustomerId: session.CustomerId,
             StripeSubscriptionId: session.SubscriptionId,
             Subscription: await stripe.GetSubscriptionAsync(session.SubscriptionId, ct),
-            EventAt: eventAt), ct);
+            EventAt: eventAt,
+            KitCheckoutSessionId: PaidKit(session, metadata) ? session.Id : null), ct);
         return member.UserId;
     }
+
+    /// <summary>O pedido do kit só nasce com o dinheiro confirmado; em meio de pagamento lento, no segundo aviso.</summary>
+    private static bool PaidKit(CheckoutSession session, IDictionary<string, string> metadata) =>
+        session.PaymentStatus != "unpaid"
+        && metadata.TryGetValue(MembershipMetadata.Plan, out var plan)
+        && Enum.GetValues<MembershipPlan>().Any(p => p.IncludesKit() && EnumText<MembershipPlan>.ToText(p) == plan);
 
     private static async Task<Guid?> UpdateSubscriptionAsync(
         AppDbContext db, global::Stripe.Subscription subscription, DateTimeOffset eventAt, CancellationToken ct)
@@ -111,6 +119,7 @@ public static class StripeWebhook
         mirror.Status = state.Status;
         mirror.CurrentPeriodEnd = state.CurrentPeriodEnd;
         mirror.CancelAtPeriodEnd = state.CancelAtPeriodEnd;
+        mirror.BillingInterval = state.Interval ?? mirror.BillingInterval;
         mirror.LastEventAt = eventAt;
         return mirror.UserId;
     }

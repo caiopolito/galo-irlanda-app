@@ -227,6 +227,8 @@ CREATE TABLE site_settings (
   hero_photo_id         uuid REFERENCES photos(id) ON DELETE SET NULL,
   membership_fee_cents  int CHECK (membership_fee_cents >= 0),
   membership_currency   char(3) NOT NULL DEFAULT 'EUR',
+  kit_contents          varchar(200),              -- o que vem no kit (ADR 0025)
+  kit_delivery_info     varchar(200),              -- como o kit chega
   whatsapp_url          text CHECK (whatsapp_url ~ '^https://'),
   instagram_url         text CHECK (instagram_url ~ '^https://'),
   contact_email         citext,
@@ -284,7 +286,11 @@ documents(id, title, r2_key UNIQUE, mime_type, visibility IN ('members','public'
 -- Fase 2: Stripe (fonte da verdade)
 members.stripe_customer_id text UNIQUE
 subscriptions(id, user_id FK, stripe_subscription_id UNIQUE, status (espelha o Stripe),
-              current_period_end, cancel_at_period_end, last_event_created)
+              current_period_end, cancel_at_period_end, last_event_created,
+              billing_interval IN ('month','year') DEFAULT 'month')         -- ADR 0025
+kit_orders(id, user_id FK, stripe_checkout_session_id UNIQUE, purchased_at,
+           delivered_at NULL, delivered_by FK NULL, created_by, updated_by,
+           created_at, updated_at)                                       -- ADR 0025
 stripe_events(id text PK /* evt_... */, type, received_at, processed_at, error)
 
 -- Fase 3

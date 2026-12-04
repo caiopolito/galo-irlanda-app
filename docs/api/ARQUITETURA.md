@@ -26,7 +26,7 @@ apps/api/
 │       ├── Publishing/          regeração do site público
 │       ├── Fixtures/            calendário de jogos do Atlético: sync diário (o workflow busca na ESPN e entrega à API) e lista para o admin
 │       ├── Landing/             GET /api/public/landing (cruza recursos)
-│       ├── Membership/          adesão pelo Stripe Checkout + webhook
+│       ├── Membership/          planos, adesão pelo Stripe Checkout + webhook (Kits/: entrega do kit)
 │       ├── MemberArea/          área do sócio: carteirinha (QR, PDF, Google Wallet), RSVP, votos...
 │       └── Members/ Polls/ Benefits/ Documents/
 └── tests/GaloIrlanda.Api.Tests/

@@ -105,6 +105,7 @@ public sealed class MemberWallet(
             {
                 Module("numero", "Nº de sócio", number),
                 Module("mensalidade", "Mensalidade", situation),
+                Module("tarifa", "Tarifa", MemberCard.PlanName(state.Interval)),
                 Module("validade", "Válido até", validUntil),
                 Module("aviso", "Aviso", "Torcida independente. Sem vínculo oficial com o Clube Atlético Mineiro."),
             },

@@ -17,6 +17,7 @@ using GaloIrlanda.Api.Features.Landing;
 using GaloIrlanda.Api.Features.MemberArea;
 using GaloIrlanda.Api.Features.Members;
 using GaloIrlanda.Api.Features.Membership;
+using GaloIrlanda.Api.Features.Kits;
 using GaloIrlanda.Api.Features.Milestones;
 using GaloIrlanda.Api.Features.Photos;
 using GaloIrlanda.Api.Features.Polls;
@@ -104,6 +105,7 @@ groups.MapPollsEndpoints();
 groups.MapBenefitsEndpoints();
 groups.MapDocumentsEndpoints();
 groups.MapMembersEndpoints();
+groups.MapKitsEndpoints();
 
 await BootstrapAdmin.EnsureAsync(app.Services);
 
