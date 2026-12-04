@@ -1,3 +1,4 @@
+import { m } from "#/paraglide/messages.js";
 import styles from "../membership.module.css";
 import { money, PLACEHOLDER, PLAN_NAMES, type Plan } from "../plans";
 
@@ -10,20 +11,20 @@ export function Comparison({
 	currency: string;
 }) {
 	const rows: { label: string; cell: (plan: Plan) => string }[] = [
-		{ label: "Carteirinha digital (QR + Google Wallet)", cell: () => "✓" },
-		{ label: "Desconto nos pubs parceiros", cell: () => "✓" },
-		{ label: "Voto nas decisões da torcida", cell: () => "✓" },
+		{ label: m.row_card(), cell: () => "✓" },
+		{ label: m.perk_pubs(), cell: () => "✓" },
+		{ label: m.perk_vote(), cell: () => "✓" },
 		{
-			label: "Kit de boas-vindas",
+			label: m.row_kit(),
 			cell: (p) => (p.includesKit ? "✓" : "—"),
 		},
 		{
-			label: "Cobrança",
+			label: m.row_billing(),
 			cell: (p) =>
-				`${p.interval === "year" ? "Anual" : "Mensal"}${p.includesKit ? " + adesão única" : ""}`,
+				`${p.interval === "year" ? m.billing_yearly() : m.billing_monthly()}${p.includesKit ? m.plus_joining() : ""}`,
 		},
 		{
-			label: "Pago no primeiro dia",
+			label: m.row_first(),
 			cell: (p) =>
 				p.includesKit
 					? `${money(p.recurringCents, currency)} + ${money(p.kitCents, currency, PLACEHOLDER.joining)}`
@@ -33,12 +34,12 @@ export function Comparison({
 
 	return (
 		<section className={styles.comparison}>
-			<h2 className={styles.h2}>O que vem em cada tarifa</h2>
+			<h2 className={styles.h2}>{m.compare_title()}</h2>
 			<div className={styles.tableWrap}>
 				<table className={styles.table}>
 					<thead>
 						<tr>
-							<th scope="col">Benefício</th>
+							<th scope="col">{m.benefit()}</th>
 							{plans.map((p) => (
 								<th key={p.plan} scope="col">
 									{PLAN_NAMES[p.plan]}

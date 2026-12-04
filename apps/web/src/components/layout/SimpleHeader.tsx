@@ -1,4 +1,5 @@
 import { Brand } from "#/components/layout/Brand";
+import { VisitorLanguageMenu } from "#/components/layout/LanguageMenu";
 import { AccountMenu } from "#/features/account/AccountMenu";
 import styles from "./SimpleHeader.module.css";
 
@@ -7,7 +8,10 @@ export function SimpleHeader() {
 	return (
 		<header className={styles.header}>
 			<Brand />
-			<AccountMenu />
+			<div className={styles.actions}>
+				<VisitorLanguageMenu />
+				<AccountMenu />
+			</div>
 		</header>
 	);
 }

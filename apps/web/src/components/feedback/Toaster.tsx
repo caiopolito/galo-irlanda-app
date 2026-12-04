@@ -5,6 +5,7 @@ import {
 	getToasts,
 	subscribeToasts,
 } from "#/lib/feedback/toast-store";
+import { m } from "#/paraglide/messages.js";
 import styles from "./feedback.module.css";
 
 const NONE: ReturnType<typeof getToasts> = [];
@@ -25,7 +26,7 @@ export function Toaster() {
 					<button
 						type="button"
 						className={styles.close}
-						aria-label="Fechar aviso"
+						aria-label={m.dismiss()}
 						onClick={() => dismissToast(toast.id)}
 					>
 						✕

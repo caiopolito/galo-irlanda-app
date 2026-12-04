@@ -1,20 +1,22 @@
 import { useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { Brand } from "#/components/layout/Brand";
+import { VisitorLanguageMenu } from "#/components/layout/LanguageMenu";
 import { SectionLink } from "#/components/layout/SectionLink";
 import { Button } from "#/components/ui/Button";
 import { links } from "#/config/links";
 import { AccountMenu } from "#/features/account/AccountMenu";
 import { cx } from "#/lib/cx";
 import { useActiveSection } from "#/lib/scroll/use-active-section";
+import { m } from "#/paraglide/messages.js";
 import styles from "./SiteHeader.module.css";
 
 /** Na ordem em que as seções aparecem na página inicial: a marcação anda sempre para a frente. */
 const NAV_ITEMS = [
-	{ section: "matches", label: "Jogos" },
-	{ section: "pubs", label: "Pubs" },
-	{ section: "news", label: "Da Torcida" },
-	{ section: "photos", label: "Fotos" },
+	{ section: "matches", label: m.nav_matches },
+	{ section: "pubs", label: m.nav_pubs },
+	{ section: "news", label: m.nav_news },
+	{ section: "photos", label: m.nav_photos },
 ];
 
 /** As do menu e as que vêm depois: ao passar por estas, nada fica marcado. */
@@ -40,7 +42,7 @@ export function SiteHeader() {
 
 				<nav
 					id="main-menu"
-					aria-label="Principal"
+					aria-label={m.nav_main()}
 					className={cx(styles.nav, menuOpen && styles.navOpen)}
 				>
 					{NAV_ITEMS.map((item) => (
@@ -53,12 +55,19 @@ export function SiteHeader() {
 							activeClassName={styles.navLinkActive}
 							onFollow={() => setMenuOpen(false)}
 						>
-							{item.label}
+							{item.label()}
 						</SectionLink>
 					))}
+					{/* No celular a troca de idioma mora dentro do menu: no topo não cabe. */}
+					<span className={styles.narrowOnly}>
+						<VisitorLanguageMenu align="start" />
+					</span>
 				</nav>
 
 				<div className={styles.actions}>
+					<span className={styles.wideOnly}>
+						<VisitorLanguageMenu />
+					</span>
 					<AccountMenu />
 					<Button
 						href={links.group}
@@ -67,11 +76,11 @@ export function SiteHeader() {
 						arrow
 						className={styles.cta}
 					>
-						Entrar no grupo
+						{m.join_group()}
 					</Button>
 					<button
 						type="button"
-						aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+						aria-label={menuOpen ? m.menu_close() : m.menu_open()}
 						aria-expanded={menuOpen}
 						aria-controls="main-menu"
 						className={cx(styles.iconButton, styles.menuButton)}

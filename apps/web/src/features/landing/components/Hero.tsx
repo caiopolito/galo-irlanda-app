@@ -4,6 +4,7 @@ import { HandNote } from "#/components/ui/HandNote";
 import { Photo } from "#/components/ui/Photo";
 import { Placeholder } from "#/components/ui/Placeholder";
 import { formatDualTime, formatWeekdayShort } from "#/lib/time";
+import { m } from "#/paraglide/messages.js";
 import type { LandingContent } from "../types";
 import styles from "./Hero.module.css";
 
@@ -20,17 +21,13 @@ export function Hero({ photo, nextMatch }: HeroProps) {
 			<div className={styles.intro}>
 				<span className={styles.eyebrow}>
 					<Clover filled size={14} className={styles.eyebrowClover} />
-					Torcida atleticana em Dublin, Cork e Galway
+					{m.hero_eyebrow()}
 				</span>
 				<h1 id="hero-title" className={styles.title}>
-					O Galo nunca joga sozinho.
+					{m.hero_title()}
 				</h1>
-				<HandNote underline="clover">nem às 2 da manhã em Dublin.</HandNote>
-				<p className={styles.lead}>
-					Somos a turma que acorda de madrugada, atravessa a cidade no frio e
-					enche um pub irlandês de mineiro. Jogo, churrasco, pelada e uma
-					saudade danada de BH.
-				</p>
+				<HandNote underline="clover">{m.hero_note()}</HandNote>
+				<p className={styles.lead}>{m.hero_lead()}</p>
 			</div>
 
 			<div className={styles.media}>
@@ -42,16 +39,13 @@ export function Hero({ photo, nextMatch }: HeroProps) {
 						className={styles.photo}
 					/>
 				) : (
-					<Placeholder
-						caption="[foto real: pub lotado na hora do gol]"
-						className={styles.photo}
-					/>
+					<Placeholder caption={m.hero_photo()} className={styles.photo} />
 				)}
 				{nextMatch && kickoff && (
 					<div className={styles.nextCard}>
 						<span className={styles.nextLabel}>
 							<Clover filled size={12} className={styles.nextClover} />
-							PRÓXIMO EMBARQUE
+							{m.next_departure()}
 						</span>
 						<span className={styles.nextTitle}>{nextMatch.title}</span>
 						<span className={styles.nextTime}>
@@ -62,17 +56,17 @@ export function Hero({ photo, nextMatch }: HeroProps) {
 				)}
 				<div className={styles.stamp} aria-hidden="true">
 					<span className={styles.stampRoute}>DUB ⇄ CNF</span>
-					<span className={styles.stampKm}>9.000</span>
-					<span className={styles.stampText}>km de saudade</span>
+					<span className={styles.stampKm}>{m.stamp_km()}</span>
+					<span className={styles.stampText}>{m.stamp_text()}</span>
 				</div>
 			</div>
 
 			<div className={styles.actions}>
 				<Button href="#matches" arrow className={styles.primary}>
-					Ver o próximo jogo
+					{m.see_next_match()}
 				</Button>
 				<Button href="/join" variant="link">
-					Quero ser sócio
+					{m.want_to_join()}
 				</Button>
 			</div>
 		</section>

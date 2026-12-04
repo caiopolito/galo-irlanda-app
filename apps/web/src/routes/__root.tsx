@@ -9,8 +9,11 @@ import { useState } from "react";
 
 import { ProgressBar } from "#/components/feedback/ProgressBar";
 import { Toaster } from "#/components/feedback/Toaster";
+import { AlternateLanguages } from "#/components/layout/AlternateLanguages";
 import { LegacyAnchor } from "#/components/layout/LegacyAnchor";
+import { LocaleSuggestion } from "#/components/layout/LocaleSuggestion";
 import { modernHref } from "#/lib/legacy-routes";
+import { getLocale, localePath } from "#/lib/locale";
 import { createQueryClient } from "#/lib/query-client";
 import appCss from "../styles.css?url";
 
@@ -18,7 +21,7 @@ export const Route = createRootRoute({
 	// Endereços antigos (ADR 0030): no servidor, um 301 de verdade.
 	beforeLoad: ({ location }) => {
 		const target = modernHref(location.href);
-		if (target) throw redirect({ href: target, statusCode: 301 });
+		if (target) throw redirect({ href: localePath(target), statusCode: 301 });
 	},
 	head: () => ({
 		meta: [
@@ -45,14 +48,16 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 	const [queryClient] = useState(createQueryClient);
 
 	return (
-		<html lang="pt-BR">
+		<html lang={getLocale()}>
 			<head>
 				<HeadContent />
+				<AlternateLanguages />
 			</head>
 			<body>
 				<QueryClientProvider client={queryClient}>
 					<ProgressBar />
 					<LegacyAnchor />
+					<LocaleSuggestion />
 					{children}
 					<Toaster />
 				</QueryClientProvider>

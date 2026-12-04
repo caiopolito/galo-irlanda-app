@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "#/lib/cx";
+import { localePath } from "#/lib/locale";
 import styles from "./Button.module.css";
 
 type Variant = "amber" | "light" | "dark" | "outlineDark" | "link";
@@ -23,7 +24,7 @@ export function Button({
 }: ButtonProps) {
 	return (
 		<a
-			href={href}
+			href={localePath(href)}
 			className={cx(styles.button, styles[variant], styles[size], className)}
 		>
 			{children}

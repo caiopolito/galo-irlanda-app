@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Notice } from "#/features/admin/ui/Notice";
+import { getLocale } from "#/lib/locale";
+import { m } from "#/paraglide/messages.js";
 
 /** Chave pública do widget. Em desenvolvimento, a de teste da Cloudflare, que sempre passa. */
 const SITE_KEY: string =
@@ -60,7 +62,7 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
 				widget = turnstile.render(box.current, {
 					sitekey: SITE_KEY,
 					theme: "dark",
-					language: "pt-br",
+					language: getLocale() === "en" ? "en" : "pt-br",
 					callback: (token: string) => notify.current(token),
 					"expired-callback": () => notify.current(""),
 					"error-callback": () => notify.current(""),
@@ -74,11 +76,6 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
 	}, []);
 
 	if (!SITE_KEY || failed)
-		return (
-			<Notice tone="error">
-				Não deu pra carregar a verificação anti-robô. Recarregue a página ou
-				desligue o bloqueador.
-			</Notice>
-		);
+		return <Notice tone="error">{m.turnstile_failed()}</Notice>;
 	return <div ref={box} style={{ minHeight: 65 }} />;
 }

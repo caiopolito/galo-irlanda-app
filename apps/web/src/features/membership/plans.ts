@@ -1,5 +1,6 @@
 import type { Schemas } from "@galo/api-client";
 import { formatMoney } from "#/lib/money";
+import { m } from "#/paraglide/messages.js";
 
 export type PlanId = Schemas["MembershipPlan"];
 export type Plan = Schemas["ListMembershipPlansItem"];
@@ -7,27 +8,48 @@ export type Plan = Schemas["ListMembershipPlansItem"];
 /** A tarifa marcada quando a pessoa não escolheu nenhuma. */
 export const DEFAULT_PLAN: PlanId = "monthly_kit";
 
+/** Nomes no idioma atual (calculados na leitura). */
 export const PLAN_NAMES: Record<PlanId, string> = {
-	monthly: "Mensal",
-	monthly_kit: "Mensal + Kit",
-	yearly: "Anual",
-	yearly_kit: "Anual + Kit",
+	get monthly() {
+		return m.plan_monthly();
+	},
+	get monthly_kit() {
+		return m.plan_monthly_kit();
+	},
+	get yearly() {
+		return m.plan_yearly();
+	},
+	get yearly_kit() {
+		return m.plan_yearly_kit();
+	},
 };
 
 /** As letras das plaquinhas split-flap de cada tarifa. */
-export const PLAN_LETTERS: Record<PlanId, readonly string[]> = {
-	monthly: ["M", "E", "N"],
-	monthly_kit: ["K", "I", "T"],
-	yearly: ["A", "N", "O"],
-	yearly_kit: ["A", "+", "K"],
-};
+export const planLetters = (plan: PlanId): string[] => [
+	...{
+		monthly: m.letters_monthly(),
+		monthly_kit: "KIT",
+		yearly: m.letters_yearly(),
+		yearly_kit: m.letters_yearly_kit(),
+	}[plan],
+];
 
 export const PLACEHOLDER = {
-	price: "€[valor]",
-	joining: "€[adesão]",
-	total: "€[total]",
-	kitContents: "[Itens do kit de boas-vindas]",
-	kitDelivery: "[Como e quando o kit chega]",
+	get price() {
+		return m.price_placeholder();
+	},
+	get joining() {
+		return m.joining_placeholder();
+	},
+	get total() {
+		return m.total_placeholder();
+	},
+	get kitContents() {
+		return m.kit_contents_placeholder();
+	},
+	get kitDelivery() {
+		return m.kit_delivery_placeholder();
+	},
 };
 
 export function isPlanId(value: unknown): value is PlanId {
@@ -55,7 +77,7 @@ export function money(
 }
 
 export const period = (plan: Plan) =>
-	plan.interval === "year" ? "/ano" : "/mês";
+	plan.interval === "year" ? m.per_year() : m.per_month();
 
 /** Primeira cobrança: o período mais o kit; `null` enquanto faltar algum valor. */
 export function firstCharge(plan: Plan) {

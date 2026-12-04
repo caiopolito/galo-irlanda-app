@@ -22,6 +22,7 @@ import {
 } from "#/features/membership/plans";
 import { usePlans } from "#/features/membership/usePlans";
 import { api, unwrap } from "#/lib/api";
+import { m } from "#/paraglide/messages.js";
 
 interface Search {
 	ref?: string;
@@ -36,11 +37,10 @@ export const Route = createFileRoute("/join/")({
 	loader: () => unwrap(api.GET("/api/public/landing")),
 	head: () => ({
 		meta: [
-			{ title: "Seja sócio · Galo Irlanda" },
+			{ title: m.join_page_title() },
 			{
 				name: "description",
-				content:
-					"Vire sócio da torcida de atleticanos na Irlanda: escolha a tarifa mensal ou anual.",
+				content: m.join_description(),
 			},
 		],
 	}),
@@ -61,24 +61,16 @@ function ChooseFare() {
 			<main className={styles.page}>
 				<Steps current={1} />
 				<section className={styles.intro}>
-					<HandNote>sem taxa de bagagem</HandNote>
-					<h1 className={styles.title}>Escolha sua tarifa.</h1>
-					<p className={styles.lead}>
-						Toda tarifa embarca com carteirinha, desconto nos pubs parceiros e
-						voto na torcida. Escolha o jeito de pagar, mensal ou anual, e se
-						quer levar o kit de boas-vindas.
-					</p>
+					<HandNote>{m.join_note()}</HandNote>
+					<h1 className={styles.title}>{m.join_title()}</h1>
+					<p className={styles.lead}>{m.join_lead()}</p>
 				</section>
 
 				{plans.isPending && <Skeleton lines={6} />}
 				{plans.isError && <LoadError query={plans} />}
 				{data && selected && (
 					<>
-						{!data.checkoutAvailable && (
-							<Notice>
-								O pagamento ainda não está configurado. Fale com a diretoria.
-							</Notice>
-						)}
+						{!data.checkoutAvailable && <Notice>{m.payment_unset()}</Notice>}
 						<FareCards
 							plans={data.plans}
 							currency={data.currency}
@@ -89,7 +81,7 @@ function ChooseFare() {
 						/>
 						<div className={styles.summary}>
 							<output className={styles.summaryText}>
-								<small>Sua tarifa</small>
+								<small>{m.your_fare()}</small>
 								<strong>
 									{PLAN_NAMES[selected.plan]} ·{" "}
 									{money(selected.recurringCents, data.currency)}
@@ -101,7 +93,8 @@ function ChooseFare() {
 								search={{ plan: selected.plan, ref }}
 								className={styles.continue}
 							>
-								Continuar <span className={styles.long}>para seus dados</span> →
+								{m.continue()}{" "}
+								<span className={styles.long}>{m.to_details()}</span> →
 							</Link>
 						</div>
 						<Comparison plans={data.plans} currency={data.currency} />
@@ -110,27 +103,21 @@ function ChooseFare() {
 
 				<section className={styles.questions}>
 					<div className={styles.question}>
-						<h2>Posso cancelar?</h2>
+						<h2>{m.q_cancel()}</h2>
+						<p>{m.a_cancel()}</p>
+					</div>
+					<div className={styles.question}>
+						<h2>{m.q_kit()}</h2>
 						<p>
-							Quando quiser, na área do sócio, pelo portal do Stripe. A
-							carteirinha vale até o fim do período pago.
+							{m.a_kit({
+								contents: data?.kitContents ?? PLACEHOLDER.kitContents,
+								delivery: data?.kitDeliveryInfo ?? PLACEHOLDER.kitDelivery,
+							})}
 						</p>
 					</div>
 					<div className={styles.question}>
-						<h2>O que vem no kit?</h2>
-						<p>
-							{data?.kitContents ?? PLACEHOLDER.kitContents} —{" "}
-							{data?.kitDeliveryInfo ?? PLACEHOLDER.kitDelivery}. O kit é uma
-							adesão paga uma vez só, na Mensal ou na Anual; depois segue a
-							cobrança normal.
-						</p>
-					</div>
-					<div className={styles.question}>
-						<h2>O pagamento é seguro?</h2>
-						<p>
-							O cartão é digitado no Stripe. Os dados do cartão nunca passam
-							pelo site da torcida.
-						</p>
+						<h2>{m.q_safe()}</h2>
+						<p>{m.a_safe()}</p>
 					</div>
 				</section>
 			</main>

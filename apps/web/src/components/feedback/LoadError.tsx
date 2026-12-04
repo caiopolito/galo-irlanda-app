@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
+import { m } from "#/paraglide/messages.js";
 import { BusyLabel } from "./BusyLabel";
 import styles from "./feedback.module.css";
 
 /** Falha ao carregar, sempre com saída: tentar de novo. */
 export function LoadError({
 	query,
-	children = "Não deu pra carregar agora.",
+	children = m.load_error(),
 }: {
 	query: { refetch: () => unknown; isFetching: boolean };
 	children?: ReactNode;
@@ -19,7 +20,7 @@ export function LoadError({
 				disabled={query.isFetching}
 				onClick={() => query.refetch()}
 			>
-				<BusyLabel busy={query.isFetching}>Tentar de novo</BusyLabel>
+				<BusyLabel busy={query.isFetching}>{m.try_again()}</BusyLabel>
 			</button>
 		</div>
 	);

@@ -3,6 +3,7 @@ import { Placeholder } from "#/components/ui/Placeholder";
 import { SectionHeader } from "#/components/ui/SectionHeader";
 import { links } from "#/config/links";
 import { formatDayMonth } from "#/lib/time";
+import { m } from "#/paraglide/messages.js";
 import type { LandingContent } from "../types";
 import styles from "./News.module.css";
 
@@ -15,18 +16,16 @@ export function News({ news }: { news: LandingContent["news"] }) {
 			<div className={styles.inner}>
 				<SectionHeader
 					id="news-title"
-					title="Da Torcida"
+					title={m.nav_news()}
 					aside={
 						!empty && (
 							<a href={links.allNews} className={styles.all}>
-								Todas as notícias
+								{m.all_news()}
 							</a>
 						)
 					}
 				/>
-				{empty && (
-					<p className={styles.empty}>Nenhuma notícia publicada ainda.</p>
-				)}
+				{empty && <p className={styles.empty}>{m.news_empty()}</p>}
 				<ul className={styles.list}>
 					{news.map((item) => (
 						<li key={item.slug} className={styles.item}>

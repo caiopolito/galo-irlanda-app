@@ -1,4 +1,5 @@
 import crestUrl from "#/assets/atletico.svg";
+import { m } from "#/paraglide/messages.js";
 
 // Proporção do viewBox do arquivo oficial (322.7 × 480.1).
 const RATIO = 322.7 / 480.1;
@@ -19,7 +20,7 @@ export function Crest({
 	return (
 		<img
 			src={crestUrl}
-			alt={decorative ? "" : "Escudo do Clube Atlético Mineiro"}
+			alt={decorative ? "" : m.crest_alt()}
 			height={height}
 			width={Math.round(height * RATIO)}
 			className={className}

@@ -3,7 +3,7 @@
   "name": "galo-irlanda-web",
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
+  "main": "./src/server.ts",
   // Domínio próprio (ADR 0018): a API fica em api.galoirlanda.com, no mesmo site, para o cookie de login valer.
   "routes": [
     { "pattern": "galoirlanda.com", "custom_domain": true },

@@ -90,7 +90,24 @@
 	color: var(--color-ink);
 }
 
+.wideOnly {
+	display: none;
+}
+
+.narrowOnly {
+	display: flex;
+	padding: 4px 8px;
+}
+
 @media (min-width: 960px) {
+	.wideOnly {
+		display: contents;
+	}
+
+	.narrowOnly {
+		display: none;
+	}
+
 	:root:has(.header) [id] {
 		scroll-margin-top: 80px;
 	}
@@ -120,11 +137,14 @@
 		font-size: 15px;
 	}
 
-	.cta {
-		display: inline-flex;
-	}
-
 	.menuButton {
 		display: none;
+	}
+}
+
+/* Abaixo disto o botão empurraria o menu para uma segunda linha. */
+@media (min-width: 1100px) {
+	.cta {
+		display: inline-flex;
 	}
 }

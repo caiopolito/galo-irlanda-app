@@ -3,12 +3,13 @@ import { Button } from "#/components/ui/Button";
 import { HandNote } from "#/components/ui/HandNote";
 import { links } from "#/config/links";
 import { formatMoney } from "#/lib/money";
+import { m } from "#/paraglide/messages.js";
 import type { SiteLinks } from "../types";
 import styles from "./MemberCta.module.css";
 
 function formatFee({ membershipFeeCents, membershipCurrency }: SiteLinks) {
 	return membershipFeeCents === null
-		? "€[valor]"
+		? m.price_placeholder()
 		: formatMoney(membershipFeeCents, membershipCurrency);
 }
 
@@ -16,23 +17,20 @@ export function MemberCta({ settings }: { settings: SiteLinks }) {
 	return (
 		<section id="join" className={styles.section} aria-labelledby="join-title">
 			<div className={styles.card}>
-				<HandNote className={styles.note}>vem com a gente</HandNote>
+				<HandNote className={styles.note}>{m.cta_note()}</HandNote>
 				<h2 id="join-title" className={styles.title}>
-					Seja sócio da Massa Dublin.
+					{m.cta_title()}
 				</h2>
 				<div className={styles.passWrapper}>
-					<BoardingPass passenger="[Seu nome]" number="0001" />
+					<BoardingPass passenger={m.your_name()} number="0001" />
 				</div>
-				<p className={styles.text}>
-					Desconto nos pubs parceiros, lugar guardado em jogo lotado, voto nas
-					decisões da torcida e a carteirinha mais bonita da Irlanda.
-				</p>
+				<p className={styles.text}>{m.cta_text()}</p>
 				<div className={styles.actions}>
 					<Button href={links.becomeMember} arrow className={styles.action}>
-						Quero ser sócio
+						{m.want_to_join()}
 					</Button>
 					<span className={styles.price}>
-						a partir de {formatFee(settings)}/mês
+						{m.from_price({ price: formatFee(settings) })}
 					</span>
 				</div>
 			</div>

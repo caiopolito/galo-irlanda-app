@@ -1,6 +1,7 @@
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { useDelayed } from "#/lib/use-delayed";
+import { m } from "#/paraglide/messages.js";
 import styles from "./feedback.module.css";
 
 /**
@@ -20,7 +21,7 @@ export function ProgressBar() {
 		<div
 			className={styles.progress}
 			role="progressbar"
-			aria-label="Carregando"
+			aria-label={m.loading()}
 		/>
 	);
 }

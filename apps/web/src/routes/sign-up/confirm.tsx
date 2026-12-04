@@ -6,7 +6,9 @@ import { SimpleHeader } from "#/components/layout/SimpleHeader";
 import { Notice } from "#/features/admin/ui/Notice";
 import styles from "#/features/member/signup.module.css";
 import { ApiError, api, unwrap } from "#/lib/api";
+import { localePath } from "#/lib/locale";
 import { safeReturnPath } from "#/lib/return-path";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/sign-up/confirm")({
 	ssr: false,
@@ -18,7 +20,7 @@ export const Route = createFileRoute("/sign-up/confirm")({
 	}),
 	head: () => ({
 		meta: [
-			{ title: "Confirmar conta · Galo Irlanda" },
+			{ title: m.confirm_title() },
 			{ name: "robots", content: "noindex" },
 		],
 	}),
@@ -31,7 +33,8 @@ function Confirm() {
 		mutationFn: (value: string) =>
 			unwrap(api.POST("/api/auth/signup/confirm", { body: { token: value } })),
 		// Carrega a página de novo, já com a sessão.
-		onSuccess: () => window.location.replace(returnTo ?? "/account"),
+		onSuccess: () =>
+			window.location.replace(localePath(returnTo ?? "/account")),
 		meta: { inlineError: true },
 	});
 
@@ -52,11 +55,11 @@ function Confirm() {
 			<main className={styles.result}>
 				<Notice tone="error">
 					{!token
-						? "Link incompleto. Abra o endereço que veio no e-mail."
-						: (error?.field("token") ?? "Não deu pra confirmar agora.")}
+						? m.incomplete_link()
+						: (error?.field("token") ?? m.confirm_failed())}
 				</Notice>
 				<Link to="/sign-up" search={{ returnTo }}>
-					Fazer o cadastro de novo
+					{m.signup_again()}
 				</Link>
 			</main>
 		</>

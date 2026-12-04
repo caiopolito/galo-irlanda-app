@@ -2,10 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { BusyLabel } from "#/components/feedback/BusyLabel";
+import { LanguageLinks } from "#/components/layout/LanguageMenu";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { api, unwrap } from "#/lib/api";
 import { cx } from "#/lib/cx";
 import { returnFrom } from "#/lib/return-path";
+import { m } from "#/paraglide/messages.js";
 import styles from "./AccountMenu.module.css";
 import { accountLinks, initial } from "./menu";
 import { forgetSession } from "./session";
@@ -87,7 +89,7 @@ export function AccountMenu({ placement = "down" }: AccountMenuProps) {
 					<circle cx="12" cy="8" r="4" />
 					<path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
 				</svg>
-				<span className={styles.signInText}>Entrar</span>
+				<span className={styles.signInText}>{m.sign_in()}</span>
 			</Link>
 		);
 
@@ -102,7 +104,7 @@ export function AccountMenu({ placement = "down" }: AccountMenuProps) {
 				className={styles.toggle}
 				aria-expanded={open}
 				aria-controls={panelId}
-				aria-label={`Sua conta: ${user.displayName}`}
+				aria-label={m.account_menu({ name: user.displayName })}
 				onClick={() => setOpen((value) => !value)}
 			>
 				<span className={styles.avatar} aria-hidden="true">
@@ -130,6 +132,15 @@ export function AccountMenu({ placement = "down" }: AccountMenuProps) {
 						{item.label}
 					</Link>
 				))}
+				<div className={styles.languages}>
+					<span className={styles.groupTitle}>{m.language()}</span>
+					<ul>
+						<LanguageLinks
+							itemClassName={cx(styles.item, styles.language)}
+							onPick={() => setOpen(false)}
+						/>
+					</ul>
+				</div>
 				<button
 					type="button"
 					className={cx(styles.item, styles.leave)}
@@ -137,8 +148,8 @@ export function AccountMenu({ placement = "down" }: AccountMenuProps) {
 					aria-busy={logout.isPending || undefined}
 					onClick={() => logout.mutate()}
 				>
-					<BusyLabel busy={logout.isPending} busyLabel="Saindo…">
-						Sair
+					<BusyLabel busy={logout.isPending} busyLabel={m.signing_out()}>
+						{m.sign_out()}
 					</BusyLabel>
 				</button>
 			</div>

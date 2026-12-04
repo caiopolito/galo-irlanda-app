@@ -5,6 +5,8 @@ import {
 	parsePhoneNumberFromString,
 	validatePhoneNumberLength,
 } from "libphonenumber-js";
+import { m } from "#/paraglide/messages.js";
+import { intlLocale } from "./locale";
 
 export type { CountryCode };
 
@@ -53,12 +55,12 @@ export function phoneProblem({ country, digits }: PhoneParts) {
 		case undefined:
 			return null;
 		case "TOO_LONG":
-			return "Dígitos demais para esse país.";
+			return m.phone_too_long();
 		case "TOO_SHORT":
 		case "NOT_A_NUMBER":
-			return "Faltam dígitos para esse país.";
+			return m.phone_too_short();
 		default:
-			return "A quantidade de dígitos não confere com esse país.";
+			return m.phone_bad_length();
 	}
 }
 
@@ -69,7 +71,7 @@ export const flag = (country: CountryCode) =>
 	);
 
 export function countryOptions() {
-	const names = new Intl.DisplayNames(["pt-BR"], { type: "region" });
+	const names = new Intl.DisplayNames([intlLocale()], { type: "region" });
 	const name = (country: CountryCode) => names.of(country) ?? country;
 	// Só bandeira e código na lista; o nome fica na dica, e a ordem segue o nome.
 	const option = (country: CountryCode) => ({
@@ -79,7 +81,7 @@ export function countryOptions() {
 	});
 	const others = getCountries()
 		.filter((c) => !PINNED.includes(c))
-		.sort((a, b) => name(a).localeCompare(name(b), "pt-BR"))
+		.sort((a, b) => name(a).localeCompare(name(b), intlLocale()))
 		.map(option);
 	return { pinned: PINNED.map(option), others };
 }

@@ -2,6 +2,10 @@
 node_modules/
 npm-debug.log*
 
+# Código gerado pelo Paraglide (ADR 0031)
+apps/web/src/paraglide/
+apps/web/project.inlang/cache/
+
 # .NET
 bin/
 obj/

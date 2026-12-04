@@ -4,11 +4,12 @@ import { SiteHeader } from "#/components/layout/SiteHeader";
 import { Button } from "#/components/ui/Button";
 import { HandNote } from "#/components/ui/HandNote";
 import styles from "#/features/member/signup.module.css";
+import { m } from "#/paraglide/messages.js";
 
 export const Route = createFileRoute("/join/thanks")({
 	head: () => ({
 		meta: [
-			{ title: "Bem-vindo à Massa · Galo Irlanda" },
+			{ title: m.thanks_page_title() },
 			{ name: "robots", content: "noindex" },
 		],
 	}),
@@ -20,18 +21,14 @@ function Thanks() {
 		<>
 			<SiteHeader />
 			<main className={styles.result}>
-				<HandNote underline>embarque confirmado</HandNote>
-				<h1 className={styles.title}>Bem-vindo à Massa!</h1>
-				<p className={styles.lead}>
-					Pagamento recebido. Em instantes chega no seu e-mail o número da sua
-					carteirinha. Para entrar na área do sócio, use o mesmo e-mail do
-					cadastro: mandamos um link de acesso, sem senha.
-				</p>
+				<HandNote underline>{m.thanks_note()}</HandNote>
+				<h1 className={styles.title}>{m.welcome()}</h1>
+				<p className={styles.lead}>{m.thanks_lead()}</p>
 				<Button href="/sign-in" arrow>
-					Entrar na área do sócio
+					{m.enter_member_area()}
 				</Button>
 				<Link to="/" style={{ color: "var(--color-text-soft)" }}>
-					Voltar para o site
+					{m.back_to_site()}
 				</Link>
 			</main>
 			<SiteFooter />

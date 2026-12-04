@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { m } from "#/paraglide/messages.js";
 import styles from "../membership.module.css";
 import {
 	firstCharge,
@@ -26,8 +27,8 @@ export function Ticket({
 			<div className={styles.ticketBand} aria-hidden="true" />
 			<div className={styles.ticketTop}>
 				<span className={styles.ticketKicker}>
-					<span>Cartão de embarque</span>
-					<span>Tarifa</span>
+					<span>{m.boarding_pass()}</span>
+					<span>{m.fare()}</span>
 				</span>
 				<span className={styles.route}>
 					<span className={styles.dub}>DUB</span>
@@ -36,7 +37,7 @@ export function Ticket({
 				</span>
 				<span className={styles.chosen}>
 					<span>
-						<small>Tarifa escolhida</small>
+						<small>{m.chosen_fare()}</small>
 						<strong>{PLAN_NAMES[plan.plan]}</strong>
 					</span>
 					<Link
@@ -44,28 +45,28 @@ export function Ticket({
 						search={{ plan: plan.plan, ref: referral }}
 						className={styles.swap}
 					>
-						Trocar
+						{m.change()}
 					</Link>
 				</span>
 			</div>
 			<div className={styles.ticketTear} aria-hidden="true" />
 			<dl className={styles.bill}>
 				<div>
-					<dt>{yearly ? "1º ano" : "1º mês"}</dt>
+					<dt>{yearly ? m.first_year() : m.first_month()}</dt>
 					<dd>{recurring}</dd>
 				</div>
 				{plan.includesKit && (
 					<div>
-						<dt>Adesão com kit de boas-vindas (uma vez)</dt>
+						<dt>{m.joining_with_kit()}</dt>
 						<dd>{money(plan.kitCents, currency, PLACEHOLDER.joining)}</dd>
 					</div>
 				)}
 				<div className={styles.today}>
-					<dt>Hoje</dt>
+					<dt>{m.today()}</dt>
 					<dd>{money(firstCharge(plan), currency, PLACEHOLDER.total)}</dd>
 				</div>
 				<div>
-					<dt>{yearly ? "Depois, todo ano" : "Depois, todo mês"}</dt>
+					<dt>{yearly ? m.then_year() : m.then_month()}</dt>
 					<dd>{recurring}</dd>
 				</div>
 			</dl>

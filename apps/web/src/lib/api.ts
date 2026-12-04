@@ -1,4 +1,5 @@
 import { createApiClient } from "@galo/api-client";
+import { m } from "#/paraglide/messages.js";
 
 const isServer = typeof window === "undefined";
 
@@ -31,21 +32,16 @@ export class ApiError extends Error {
 	}
 
 	get summary() {
-		if (this.status === 409)
-			return (
-				this.problem.title ??
-				"Alguém alterou isto antes. Recarregue e tente de novo."
-			);
-		if (this.status === 403) return "Você não tem permissão para isso.";
-		if (this.problem.errors) return "Confira os campos destacados.";
-		return this.problem.title ?? "Algo deu errado. Tente de novo.";
+		if (this.status === 409) return this.problem.title ?? m.error_conflict();
+		if (this.status === 403) return m.error_forbidden();
+		if (this.problem.errors) return m.error_fields();
+		return this.problem.title ?? m.error_generic();
 	}
 }
 
 /** Mensagem para o aviso de uma ação que falhou. */
 export function errorMessage(error: unknown) {
-	if (!(error instanceof ApiError))
-		return "Não deu pra falar com a gente agora. Confira a internet e tente de novo.";
+	if (!(error instanceof ApiError)) return m.error_network();
 	return Object.values(error.problem.errors ?? {})[0]?.[0] ?? error.summary;
 }
 

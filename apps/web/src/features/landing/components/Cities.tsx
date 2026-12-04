@@ -1,6 +1,7 @@
 import { Photo } from "#/components/ui/Photo";
 import { Placeholder } from "#/components/ui/Placeholder";
 import { SectionHeader } from "#/components/ui/SectionHeader";
+import { m } from "#/paraglide/messages.js";
 import type { LandingContent } from "../types";
 import styles from "./Cities.module.css";
 
@@ -9,12 +10,12 @@ export function Cities({ cities }: { cities: LandingContent["cities"] }) {
 		<section id="pubs" className={styles.section} aria-labelledby="pubs-title">
 			<SectionHeader
 				id="pubs-title"
-				title="Três portões, uma Massa só."
-				subtitle="Mora longe de Dublin? Tem atleticano perto de você também."
+				title={m.cities_title()}
+				subtitle={m.cities_subtitle()}
 				className={styles.header}
 			/>
 			<p className={styles.hint} aria-hidden="true">
-				Arraste pro lado →
+				{m.swipe()}
 			</p>
 			<ul className={styles.list}>
 				{cities.map((city) => (
@@ -28,7 +29,7 @@ export function Cities({ cities }: { cities: LandingContent["cities"] }) {
 								/>
 							) : (
 								<Placeholder
-									caption={`[foto: a turma de ${city.name}]`}
+									caption={m.city_photo({ city: city.name })}
 									className={styles.placeholder}
 								/>
 							)}

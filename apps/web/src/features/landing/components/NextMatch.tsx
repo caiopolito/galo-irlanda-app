@@ -5,6 +5,7 @@ import { Placeholder } from "#/components/ui/Placeholder";
 import { links } from "#/config/links";
 import { apiBaseUrl } from "#/lib/api";
 import { formatDayMonth, formatDualTime, formatWeekdayLong } from "#/lib/time";
+import { m } from "#/paraglide/messages.js";
 import type { LandingContent } from "../types";
 import styles from "./NextMatch.module.css";
 
@@ -16,20 +17,18 @@ export function NextMatch({
 	const kickoff = new Date(match.startsAt);
 	const details = [
 		{
-			term: "Quando",
+			term: m.when(),
 			value: `${formatWeekdayLong(kickoff, "dublin")}, ${formatDayMonth(kickoff, "dublin")}`,
 		},
-		{ term: "Bola rola", value: formatDualTime(kickoff) },
-		{ term: "Onde", value: match.place },
-		...(match.homeTrip
-			? [{ term: "Volta pra casa", value: match.homeTrip }]
-			: []),
+		{ term: m.kickoff(), value: formatDualTime(kickoff) },
+		{ term: m.col_where(), value: match.place },
+		...(match.homeTrip ? [{ term: m.home_trip(), value: match.homeTrip }] : []),
 	];
 
 	return (
 		<section className={styles.section} aria-labelledby="proximo-jogo-title">
 			<div className={styles.inner}>
-				<span className={styles.label}>Portão 01 · o próximo jogo</span>
+				<span className={styles.label}>{m.gate_one()}</span>
 				<h2 id="proximo-jogo-title" className={styles.title}>
 					<Crest height={56} className={styles.crest} />
 					{match.title}
@@ -43,7 +42,7 @@ export function NextMatch({
 				) : (
 					<Placeholder
 						tone="light"
-						caption="[foto: fachada do pub parceiro, à noite]"
+						caption={m.pub_photo()}
 						className={styles.photo}
 					/>
 				)}
@@ -61,18 +60,18 @@ export function NextMatch({
 						variant="dark"
 						className={styles.action}
 					>
-						Tô dentro
+						{m.im_in()}
 					</Button>
 					<Button
 						href={`${apiBaseUrl}/api/public/events.ics?slug=${match.slug}`}
 						variant="outlineDark"
 						className={styles.action}
 					>
-						Pôr na agenda
+						{m.add_to_calendar()}
 					</Button>
 					{match.confirmed > 0 && (
 						<span className={styles.count}>
-							{match.confirmed} atleticanos confirmados
+							{m.confirmed_fans({ count: match.confirmed })}
 						</span>
 					)}
 				</div>
