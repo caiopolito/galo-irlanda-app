@@ -18,7 +18,7 @@ apps/api/
 │   │   └── Text/                Slug
 │   ├── Data/                    AppDbContext, AuditingInterceptor, Migrations
 │   ├── Domain/                  entidades + configuração EF no mesmo arquivo
-│   ├── Integrations/            Email, Storage (R2), Cloudflare (deploy hook), Stripe, GoogleWallet
+│   ├── Integrations/            Email, Storage (R2), Cloudflare (deploy hook), Stripe, GoogleWallet, Turnstile
 │   └── Features/                um diretório por recurso, um arquivo por caso de uso
 │       ├── Events/              EventsModule, CreateEvent, UpdateEvent, ListUpcomingEvents...
 │       ├── Posts/ Photos/ Cities/ Venues/ Milestones/ Settings/ Users/ Auth/

@@ -93,4 +93,4 @@ cd apps/api && dotnet ef migrations add NomeDaMudanca --project src/GaloIrlanda.
 
 Site em https://galoirlanda.com (Cloudflare Workers), API em https://api.galoirlanda.com (Fly.io), banco no Neon, fotos no R2, e-mail pelo Resend, mensalidade no Stripe (live). Push na `main` → GitHub Actions testa e publica; cron a cada 15 min e sync diário do calendário de jogos. Contas, segredos e primeiro deploy: [`docs/deploy.md`](docs/deploy.md) ([ADR 0018](docs/adr/0018-deploy-producao.md)).
 
-Configuração não secreta no `apps/api/fly.toml`; segredos (`ConnectionStrings__Db`, `ADMIN_BOOTSTRAP_EMAIL`, `Email__ResendApiKey`, `Internal__Secret`, `Stripe__*`, `Storage__R2*`, `GoogleWallet__*`) no `apps/api/.env.production` (gitignorado), importados com `fly secrets set`.
+Configuração não secreta no `apps/api/fly.toml`; segredos (`ConnectionStrings__Db`, `ADMIN_BOOTSTRAP_EMAIL`, `Email__ResendApiKey`, `Internal__Secret`, `Turnstile__SecretKey`, `Stripe__*`, `Storage__R2*`, `GoogleWallet__*`) no `apps/api/.env.production` (gitignorado), importados com `fly secrets set`.

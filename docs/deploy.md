@@ -40,6 +40,7 @@ Preencha `apps/api/.env.production` (Neon e Resend já estão lá):
 - `Internal__Secret`: um valor aleatório longo. No PowerShell 7: `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`.
 - `Stripe__SecretKey`, `Stripe__WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly`: valores **live** do passo 3.
 - `Storage__R2*`: os valores do passo 2.
+- `Turnstile__SecretKey`: Cloudflare → **Turnstile → Add widget** (hosts `galoirlanda.com` e `www.galoirlanda.com`, modo *Managed*) → *secret key*. A *site key* vai no GitHub (passo 7).
 
 ### 5. Fly.io
 ```powershell
@@ -70,6 +71,7 @@ Repositório → **Settings → Secrets and variables → Actions → New reposi
 | `CLOUDFLARE_API_TOKEN` | token do passo 6 |
 | `CLOUDFLARE_ACCOUNT_ID` | Account ID da Cloudflare |
 | `INTERNAL_SECRET` | o mesmo `Internal__Secret` do passo 4 |
+| `TURNSTILE_SITE_KEY` | *site key* do widget do Turnstile (pública; o deploy do site falha sem ela) |
 
 ### 8. Primeiro deploy completo
 Faça o merge da branch de trabalho na `main` (PR). O workflow **Deploy** roda os testes, publica a API e depois o site. O **Cron** passa a rodar a cada 15 min (só a partir da `main`).

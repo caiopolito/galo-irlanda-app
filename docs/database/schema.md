@@ -290,6 +290,8 @@ subscriptions(id, user_id FK, stripe_subscription_id UNIQUE, status (espelha o S
               billing_interval IN ('month','year') DEFAULT 'month')         -- ADR 0025
 users + full_name, phone, city_code FK NULL, newsletter_consented_at NULL  -- ADR 0026/0028
                 -- (members.city_code passa a aceitar NULL: conta excluída)
+signup_requests(id, email citext, full_name, phone, city_code NULL, newsletter, token_hash UNIQUE,
+                created_at, expires_at)                                  -- ADR 0026; cron apaga vencidos
 newsletter_subscribers(id, email citext UNIQUE, name, consented_at)     -- ADR 0028
 kit_orders(id, user_id FK, stripe_checkout_session_id UNIQUE, purchased_at,
            delivered_at NULL, delivered_by FK NULL, created_by, updated_by,
@@ -311,6 +313,7 @@ photo_tags(photo_id, user_id, status IN ('approved','removed'), tagged_by, creat
 | Dado | Regra |
 |---|---|
 | `login_tokens` | apagados 24 h após expirar |
+| `signup_requests` | valem 24 h; apagados pelo cron ou na confirmação |
 | `sessions` | 30 dias deslizantes, 90 absolutos; apagadas 7 dias após expirar ou serem revogadas |
 | `audit_log` | 24 meses; na exclusão de conta, `changes = NULL` nos registros da própria pessoa |
 | Conta excluída | anonimização imediata (e-mail `erased+<id>@invalid`, nome "Ex-sócio", papéis e sessões removidos) |
