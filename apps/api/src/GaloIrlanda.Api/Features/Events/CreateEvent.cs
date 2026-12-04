@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Text;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
@@ -42,15 +43,15 @@ public static class CreateEvent
             RuleFor(x => x.StartsAt).NotEmpty();
             RuleFor(x => x.CityCode).NotEmpty().Length(3);
             RuleFor(x => x.Opponent).NotEmpty().MaximumLength(80).When(x => x.Kind == EventKind.Match)
-                .WithMessage("Jogo precisa de adversário.");
+                .WithMessage(_ => Texts.MatchNeedsOpponent);
             RuleFor(x => x.VenueNote).NotEmpty().When(x => x.VenueId is null)
-                .WithMessage("Escolha um local cadastrado ou descreva o local.");
+                .WithMessage(_ => Texts.EventNeedsPlace);
             RuleFor(x => x.VenueNote).MaximumLength(120);
             RuleFor(x => x.HomeTrip).MaximumLength(200);
             RuleFor(x => x.Capacity).GreaterThan(0).When(x => x.Capacity is not null);
             RuleFor(x => x.SpotsTaken).GreaterThanOrEqualTo(0);
             RuleFor(x => x.SpotsTaken).LessThanOrEqualTo(x => x.Capacity ?? int.MaxValue)
-                .WithMessage("Vagas ocupadas não podem passar da capacidade.");
+                .WithMessage(_ => Texts.TakenOverCapacity);
         }
     }
 
@@ -65,23 +66,23 @@ public static class CreateEvent
     {
         var cityCode = request.CityCode.ToUpperInvariant();
         if (!await db.Cities.AnyAsync(c => c.Code == cityCode, ct))
-            return Invalid("cityCode", "Cidade não encontrada.");
+            return Invalid("cityCode", Texts.CityNotFound);
 
         if (request.VenueId is { } venueId &&
             !await db.Venues.AnyAsync(v => v.Id == venueId && v.CityCode == cityCode && v.IsActive, ct))
-            return Invalid("venueId", "Local não encontrado nesta cidade.");
+            return Invalid("venueId", Texts.VenueNotInCity);
 
         if (request.CoverPhotoId is { } photoId &&
             !await db.Photos.AnyAsync(p => p.Id == photoId && p.DeletedAt == null, ct))
-            return Invalid("coverPhotoId", "Foto não encontrada.");
+            return Invalid("coverPhotoId", Texts.PhotoNotFound);
 
         Fixture? fixture = null;
         if (request.FixtureId is { } fixtureId)
         {
             fixture = await db.Fixtures.FirstOrDefaultAsync(f => f.Id == fixtureId, ct);
-            if (fixture is null) return Invalid("fixtureId", "Jogo não encontrado no calendário.");
+            if (fixture is null) return Invalid("fixtureId", Texts.FixtureNotFound);
             if (await db.Events.AnyAsync(e => e.FixtureId == fixtureId, ct))
-                return Invalid("fixtureId", "Esse jogo já tem um evento.");
+                return Invalid("fixtureId", Texts.FixtureTaken);
         }
 
         var startsAt = fixture?.StartsAt ?? request.StartsAt.ToUniversalTime();

@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -22,8 +23,8 @@ public static class CreateVenue
         {
             RuleFor(x => x.CityCode).NotEmpty().Length(3);
             RuleFor(x => x.Name).NotEmpty().MaximumLength(120);
-            RuleFor(x => x.MapsUrl).Must(VenueRules.BeHttps).WithMessage("Use um link https://.");
-            RuleFor(x => x.WebsiteUrl).Must(VenueRules.BeHttps).WithMessage("Use um link https://.");
+            RuleFor(x => x.MapsUrl).Must(VenueRules.BeHttps).WithMessage(_ => Texts.HttpsOnly);
+            RuleFor(x => x.WebsiteUrl).Must(VenueRules.BeHttps).WithMessage(_ => Texts.HttpsOnly);
         }
     }
 
@@ -36,7 +37,7 @@ public static class CreateVenue
     {
         var cityCode = request.CityCode.ToUpperInvariant();
         if (!await db.Cities.AnyAsync(c => c.Code == cityCode, ct))
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["cityCode"] = ["Cidade não encontrada."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["cityCode"] = [Texts.CityNotFound] });
 
         var venue = new Venue
         {

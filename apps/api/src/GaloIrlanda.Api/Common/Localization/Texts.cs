@@ -78,6 +78,36 @@ public static class Texts
     public static string WalletUpToDate => Get();
     public static string WalletEnded => Get();
     public static string WalletPending => Get();
+    public static string CodeThreeLetters => Get();
+    public static string PhotoNotFound => Get();
+    public static string DocumentType => Get();
+    public static string DocumentSize => Get();
+    public static string DocumentTitle => Get();
+    public static string FixtureOnlyMatch => Get();
+    public static string FixtureNotFound => Get();
+    public static string FixtureTaken => Get();
+    public static string MatchNeedsOpponent => Get();
+    public static string EventNeedsPlace => Get();
+    public static string TakenOverCapacity => Get();
+    public static string VenueNotInCity => Get();
+    public static string FixtureReadOnly => Get();
+    public static string PublicPhotoNeedsAlt => Get();
+    public static string PublicPhotoNeedsConsent => Get();
+    public static string WallOnlyPublic => Get();
+    public static string EventNotFound => Get();
+    public static string PhotoType => Get();
+    public static string PhotoSize => Get();
+    public static string PhotoUnreadable => Get();
+    public static string PollClosesAfterOpening => Get();
+    public static string PollOptionCount => Get();
+    public static string PollHasVotes => Get();
+    public static string CategoryNotFound => Get();
+    public static string HttpsOnly => Get();
+    public static string NeedOneAdmin => Get();
+    public static string CannotDisableSelf => Get();
+    public static string InvitableRole => Get();
+    public static string AccountErased => Get();
+    public static string UnknownRole => Get();
 
     private static string Get([CallerMemberName] string key = "") =>
         Resources.GetString(key, CultureInfo.CurrentUICulture)

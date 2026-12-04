@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -37,13 +38,13 @@ public static class UpdatePhoto
             RuleFor(x => x.Caption).MaximumLength(300);
             RuleFor(x => x.ConsentNote).MaximumLength(500);
             RuleFor(x => x.AltText).NotEmpty().When(x => x.Visibility == PhotoVisibility.Public)
-                .WithMessage("Foto pública precisa de descrição (texto alternativo).");
+                .WithMessage(_ => Texts.PublicPhotoNeedsAlt);
             RuleFor(x => x.ConsentBasis)
                 .Must(c => c is ConsentBasis.ConsentRecorded or ConsentBasis.NoIdentifiablePeople)
                 .When(x => x.Visibility == PhotoVisibility.Public)
-                .WithMessage("Foto pública precisa de consentimento registrado ou não mostrar pessoas identificáveis.");
+                .WithMessage(_ => Texts.PublicPhotoNeedsConsent);
             RuleFor(x => x.WallFeatured).Equal(false).When(x => x.Visibility != PhotoVisibility.Public)
-                .WithMessage("Só fotos públicas vão para o mural.");
+                .WithMessage(_ => Texts.WallOnlyPublic);
         }
     }
 
@@ -61,7 +62,7 @@ public static class UpdatePhoto
         if (photo is null) return TypedResults.NotFound();
 
         if (request.EventId is { } eventId && !await db.Events.AnyAsync(e => e.Id == eventId, ct))
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["eventId"] = ["Evento não encontrado."] });
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["eventId"] = [Texts.EventNotFound] });
 
         db.Entry(photo).Property(p => p.Version).OriginalValue = request.Version;
 

@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -17,7 +18,7 @@ public static class CreateCity
     {
         public Validator()
         {
-            RuleFor(x => x.Code).NotEmpty().Matches("^[A-Za-z]{3}$").WithMessage("Use três letras, como DUB.");
+            RuleFor(x => x.Code).NotEmpty().Matches("^[A-Za-z]{3}$").WithMessage(_ => Texts.CodeThreeLetters);
             RuleFor(x => x.Name).NotEmpty().MaximumLength(60);
             RuleFor(x => x.Blurb).MaximumLength(400);
         }

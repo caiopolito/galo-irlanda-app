@@ -1,3 +1,4 @@
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Integrations.Storage;
@@ -29,15 +30,15 @@ public static class UploadPhoto
         logs.CreateLogger(nameof(UploadPhoto)).LogInformation(
             "Upload de foto recebido: {ContentType}, {Bytes} bytes", file.ContentType, file.Length);
         if (!AcceptedTypes.Contains(file.ContentType))
-            return Invalid("Envie uma foto em JPEG, PNG ou WebP.");
+            return Invalid(Texts.PhotoType);
         if (file.Length is 0 or > PhotoProcessor.MaxBytes)
-            return Invalid("A foto precisa ter até 20 MB.");
+            return Invalid(Texts.PhotoSize);
 
         var photo = new Photo();
         await using (var input = file.OpenReadStream())
         {
             if (await processor.ProcessAsync(photo.Id, input, ct) is not var (width, height))
-                return Invalid("Não foi possível ler a imagem.");
+                return Invalid(Texts.PhotoUnreadable);
 
             photo.Width = width;
             photo.Height = height;

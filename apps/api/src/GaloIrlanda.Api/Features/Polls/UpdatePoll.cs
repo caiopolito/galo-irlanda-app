@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -44,7 +45,7 @@ public static class UpdatePoll
         {
             return TypedResults.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["options"] = ["Já tem voto: opções e sigilo não podem mais mudar."],
+                ["options"] = [Texts.PollHasVotes],
             });
         }
 

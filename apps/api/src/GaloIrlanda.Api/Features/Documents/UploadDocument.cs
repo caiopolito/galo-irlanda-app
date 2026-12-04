@@ -1,3 +1,4 @@
+using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Text;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -31,9 +32,9 @@ public static class UploadDocument
         IFormFile file, [FromForm] string title, AppDbContext db, IObjectStorage storage, CancellationToken ct)
     {
         if (!AcceptedTypes.Contains(file.ContentType))
-            return Invalid("file", "Envie PDF, Word (.docx), JPEG ou PNG.");
-        if (file.Length is 0 or > MaxBytes) return Invalid("file", "O arquivo precisa ter até 20 MB.");
-        if (string.IsNullOrWhiteSpace(title) || title.Length > 120) return Invalid("title", "Dê um título de até 120 caracteres.");
+            return Invalid("file", Texts.DocumentType);
+        if (file.Length is 0 or > MaxBytes) return Invalid("file", Texts.DocumentSize);
+        if (string.IsNullOrWhiteSpace(title) || title.Length > 120) return Invalid("title", Texts.DocumentTitle);
 
         var id = Guid.CreateVersion7();
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
