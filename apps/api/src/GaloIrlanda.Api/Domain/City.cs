@@ -9,6 +9,7 @@ public sealed class City : AuditableEntity, IPublicContent
     public required string Code { get; init; }
     public required string Name { get; set; }
     public string? Blurb { get; set; }
+    public string? BlurbEn { get; set; }
     public Guid? PhotoId { get; set; }
     public Photo? Photo { get; set; }
     public short SortOrder { get; set; }
@@ -27,6 +28,7 @@ internal sealed class CityConfiguration : IEntityTypeConfiguration<City>
         b.Property(c => c.Code).HasColumnType("char(3)");
         b.Property(c => c.Name).HasMaxLength(60);
         b.Property(c => c.Blurb).HasMaxLength(400);
+        b.Property(c => c.BlurbEn).HasMaxLength(400);
         b.Property(c => c.Version).IsRowVersion();
         b.HasOne(c => c.Photo).WithMany().HasForeignKey(c => c.PhotoId).OnDelete(DeleteBehavior.SetNull);
         b.ToTable(t => t.HasCheckConstraint("ck_cities_code", "code ~ '^[A-Z]{3}$'"));

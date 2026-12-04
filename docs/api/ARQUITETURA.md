@@ -80,6 +80,8 @@ Toda mutação em `/api` exige o header `X-Galo-Csrf: 1` (força o preflight do 
    **Texto que a pessoa lê** (mensagem, e-mail, carteirinha) sai de `Common/Localization/Texts` (`Texts.resx` e
    `Texts.en.resx`, [ADR 0031](../adr/0031-site-em-portugues-e-ingles.md)): o idioma do pedido vem do `Accept-Language`; o que é escrito para uma
    pessoa fora de um pedido dela usa `Languages.Use(user.Locale)`. Vale também para as mensagens do admin.
+   **Conteúdo digitado no admin**: as rotas públicas e do sócio projetam `english ? x.TitleEn ?? x.Title : x.Title`;
+   as do admin devolvem os dois campos. Campo opcional em branco é gravado como `NULL` (`OptionalText.Clean`).
 5. **Datas**: `DateTimeOffset` em UTC; `TimeProvider` sempre, nunca `DateTime.UtcNow`.
 6. **Duplicar antes de abstrair**: copie na 1ª e na 2ª vez; na 3ª, extraia — para a pasta da feature se só ela usa, para `Common/` se várias usam.
 7. **Interface só em fronteira de I/O** que o teste precisa trocar (`IEmailSender`, `IDeployHook`, `IStripeGateway`, `IGoogleWalletApi`).

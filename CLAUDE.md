@@ -170,7 +170,8 @@ styles/tokens.css   tokens de design (CSS custom properties)
 ### Convenções
 
 - **Endereços em inglês** (ADR 0030): caminhos, parâmetros, âncoras e nomes de arquivo de rota. Endereço antigo que sair do ar entra em `lib/legacy-routes.ts` (o `__root.tsx` redireciona com 301). Texto que a pessoa lê e comentários continuam em português.
-- **Dois idiomas** (ADR 0031): todo texto de tela é uma mensagem do Paraglide, em `apps/web/messages/pt-BR.json` **e** `en.json` (um teste quebra se faltar chave ou variável); no código, `m.chave()` de `#/paraglide/messages.js`. Constante de módulo guarda a função (`label: m.nav_pubs`) ou usa getter, nunca o texto já traduzido. `<Link>` já cuida do `/en`; `<a href>`, `history` e `location` passam por `localePath` (`lib/locale.ts`). Datas e dinheiro pelo `intlLocale()`. Vale para todas as telas, admin incluído (mensagens dele com prefixo `adm_`); só o conteúdo digitado no admin é um idioma só.
+- **Dois idiomas** (ADR 0031): todo texto de tela é uma mensagem do Paraglide, em `apps/web/messages/pt-BR.json` **e** `en.json` (um teste quebra se faltar chave ou variável); no código, `m.chave()` de `#/paraglide/messages.js`. Constante de módulo guarda a função (`label: m.nav_pubs`) ou usa getter, nunca o texto já traduzido. `<Link>` já cuida do `/en`; `<a href>`, `history` e `location` passam por `localePath` (`lib/locale.ts`). Datas e dinheiro pelo `intlLocale()`. Vale para todas as telas, admin incluído (mensagens dele com prefixo `adm_`).
+- **Conteúdo em dois idiomas** (ADR 0032): texto curto de eventos, cidades, marcos, kit, benefícios e votações tem coluna `..En` opcional; no admin vai dentro de `EnglishFields`; a API devolve o inglês com o português de reserva. Texto novo desse tipo ganha o par. Notícias, fotos, locais e documentos têm um idioma só.
 - Imports internos com o alias `#/` (ex.: `import { api, unwrap } from "#/lib/api"`).
 - **Biome**: indentação com tab, aspas duplas, imports organizados. Rodar `npm run check -w apps/web` (ou `npx biome check --write`).
 - TypeScript estrito (`noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax` → usar `import type`).
@@ -224,7 +225,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0028 | Novidades e exclusão de conta | Consentimento separado e desmarcado; exclusão anonimiza; `newsletter_subscribers`; `/privacy` com `privacy@galoirlanda.com` |
 | 0029 | Telefone com código do país | `PhoneInput` no site e `PhoneRules` na API (libphonenumber); guardar em E.164 |
 | 0030 | Rotas e nomes em inglês | Web e API em inglês; endereços antigos redirecionam para sempre; `/api/socio` e `/api/conta` saem numa versão seguinte; o papel `socio` vira `member` por último |
-| 0031 | Português e inglês, com Paraglide | `pt-BR` sem prefixo, inglês em `/en`; mensagens nos dois JSON; `src/paraglide` é gerado (não versionar) e compilado por `npm run messages`; conteúdo do admin continua em português |
+| 0031 | Português e inglês, com Paraglide | `pt-BR` sem prefixo, inglês em `/en`; mensagens nos dois JSON; `src/paraglide` é gerado (não versionar) e compilado por `npm run messages`; conteúdo do admin em português, com inglês opcional (0032) |
 | 0032 | Verificação em inglês; votações bilíngues | O QR aponta para `/en/card/{token}` e `/card/{token}` redireciona; os campos opcionais em inglês incluem as votações |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)

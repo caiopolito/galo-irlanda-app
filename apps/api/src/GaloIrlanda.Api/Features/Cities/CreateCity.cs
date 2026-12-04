@@ -1,5 +1,6 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Localization;
+using GaloIrlanda.Api.Common.Text;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -10,7 +11,7 @@ namespace GaloIrlanda.Api.Features.Cities;
 /// <summary>Nova cidade (um novo "portão"). Código de três letras, como os de aeroporto: DUB, ORK, GWY.</summary>
 public static class CreateCity
 {
-    public sealed record Request(string Code, string Name, string? Blurb, short SortOrder);
+    public sealed record Request(string Code, string Name, string? Blurb, short SortOrder, string? BlurbEn = null);
 
     public sealed record Response(string Code, uint Version);
 
@@ -21,6 +22,7 @@ public static class CreateCity
             RuleFor(x => x.Code).NotEmpty().Matches("^[A-Za-z]{3}$").WithMessage(_ => Texts.CodeThreeLetters);
             RuleFor(x => x.Name).NotEmpty().MaximumLength(60);
             RuleFor(x => x.Blurb).MaximumLength(400);
+            RuleFor(x => x.BlurbEn).MaximumLength(400);
         }
     }
 
@@ -35,6 +37,7 @@ public static class CreateCity
             Code = request.Code.ToUpperInvariant(),
             Name = request.Name.Trim(),
             Blurb = request.Blurb,
+            BlurbEn = OptionalText.Clean(request.BlurbEn),
             SortOrder = request.SortOrder,
         };
         db.Cities.Add(city);

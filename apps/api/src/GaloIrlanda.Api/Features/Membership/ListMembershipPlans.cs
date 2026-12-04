@@ -32,9 +32,16 @@ public static class ListMembershipPlans
         var items = available
             ? catalog.Plans.Select(p => Describe(p.Plan, p.RecurringCents, p.KitCents)).ToList()
             : Enum.GetValues<MembershipPlan>().Select(p => Describe(p, null, null)).ToList();
-        var kit = await db.SiteSettings.Select(s => new { s.KitContents, s.KitDeliveryInfo }).FirstOrDefaultAsync(ct);
+        var english = Languages.Current == Languages.English;
+        var kit = await db.SiteSettings
+            .Select(s => new
+            {
+                Contents = english ? s.KitContentsEn ?? s.KitContents : s.KitContents,
+                DeliveryInfo = english ? s.KitDeliveryInfoEn ?? s.KitDeliveryInfo : s.KitDeliveryInfo,
+            })
+            .FirstOrDefaultAsync(ct);
 
-        return TypedResults.Ok(new Response(catalog.Currency, available, items, kit?.KitContents, kit?.KitDeliveryInfo));
+        return TypedResults.Ok(new Response(catalog.Currency, available, items, kit?.Contents, kit?.DeliveryInfo));
     }
 
     private static Item Describe(MembershipPlan plan, long? recurringCents, long? kitCents) =>

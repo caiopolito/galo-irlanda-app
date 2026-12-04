@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Text;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -12,7 +13,7 @@ public static class SaveBenefit
 {
     public sealed record Request(
         string Headline, string Title, string? Description, Guid? VenueId, bool Highlight, short SortOrder, bool IsActive,
-        uint? Version);
+        uint? Version, string? HeadlineEn = null, string? TitleEn = null, string? DescriptionEn = null);
 
     public sealed record Response(Guid Id, uint Version);
 
@@ -23,6 +24,9 @@ public static class SaveBenefit
             RuleFor(x => x.Headline).NotEmpty().MaximumLength(20);
             RuleFor(x => x.Title).NotEmpty().MaximumLength(80);
             RuleFor(x => x.Description).MaximumLength(200);
+            RuleFor(x => x.HeadlineEn).MaximumLength(20);
+            RuleFor(x => x.TitleEn).MaximumLength(80);
+            RuleFor(x => x.DescriptionEn).MaximumLength(200);
         }
     }
 
@@ -69,6 +73,9 @@ public static class SaveBenefit
         benefit.Headline = request.Headline.Trim();
         benefit.Title = request.Title.Trim();
         benefit.Description = request.Description;
+        benefit.HeadlineEn = OptionalText.Clean(request.HeadlineEn);
+        benefit.TitleEn = OptionalText.Clean(request.TitleEn);
+        benefit.DescriptionEn = OptionalText.Clean(request.DescriptionEn);
         benefit.VenueId = request.VenueId;
         benefit.Highlight = request.Highlight;
         benefit.SortOrder = request.SortOrder;

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
+import { EnglishFields } from "#/features/admin/ui/EnglishFields";
 import {
 	Field,
 	inputClass,
@@ -22,13 +23,16 @@ const OTHER_PLACE = "__outro__";
 export interface EventFormValues {
 	kind: Schemas["EventKind"];
 	title: string;
+	titleEn: string;
 	startsAt: string; // datetime-local em Dublin
 	cityCode: string;
 	venueId: string; // id, "" ou OTHER_PLACE
 	venueNote: string;
+	venueNoteEn: string;
 	opponent: string;
 	competition: string;
 	homeTrip: string;
+	homeTripEn: string;
 	descriptionMd: string;
 	coverPhotoId: string | null;
 	status: Schemas["EventStatus"];
@@ -42,13 +46,16 @@ export interface EventFormValues {
 export const emptyEvent: EventFormValues = {
 	kind: "match",
 	title: "Atlético x ",
+	titleEn: "",
 	startsAt: "",
 	cityCode: "DUB",
 	venueId: "",
 	venueNote: "",
+	venueNoteEn: "",
 	opponent: "",
 	competition: "",
 	homeTrip: "",
+	homeTripEn: "",
 	descriptionMd: "",
 	coverPhotoId: null,
 	status: "scheduled",
@@ -64,13 +71,16 @@ export function eventToForm(
 	return {
 		kind: event.kind,
 		title: event.title,
+		titleEn: event.titleEn ?? "",
 		startsAt: toZonedInput(event.startsAt, "dublin"),
 		cityCode: event.cityCode.trim(),
 		venueId: event.venueId ?? (event.venueNote ? OTHER_PLACE : ""),
 		venueNote: event.venueNote ?? "",
+		venueNoteEn: event.venueNoteEn ?? "",
 		opponent: event.opponent ?? "",
 		competition: event.competition ?? "",
 		homeTrip: event.homeTrip ?? "",
+		homeTripEn: event.homeTripEn ?? "",
 		descriptionMd: event.descriptionMd ?? "",
 		coverPhotoId: event.coverPhotoId,
 		status: event.status,
@@ -89,13 +99,16 @@ export function formToRequest(values: EventFormValues) {
 	return {
 		kind: values.kind,
 		title: values.title.trim(),
+		titleEn: nullable(values.titleEn),
 		startsAt: fromZonedInput(values.startsAt, "dublin"),
 		cityCode: values.cityCode,
 		venueId: isOther ? null : values.venueId,
 		venueNote: isOther ? nullable(values.venueNote) : null,
+		venueNoteEn: isOther ? nullable(values.venueNoteEn) : null,
 		opponent: values.kind === "match" ? nullable(values.opponent) : null,
 		competition: values.kind === "match" ? nullable(values.competition) : null,
 		homeTrip: nullable(values.homeTrip),
+		homeTripEn: nullable(values.homeTripEn),
 		descriptionMd: nullable(values.descriptionMd),
 		coverPhotoId: values.coverPhotoId,
 		status: values.status,
@@ -425,6 +438,50 @@ export function EventForm({
 						</label>
 					)}
 				</div>
+			</section>
+
+			<section className={styles.card}>
+				<EnglishFields
+					filled={Boolean(
+						initial.titleEn || initial.venueNoteEn || initial.homeTripEn,
+					)}
+				>
+					<Field label={m.adm_title()}>
+						{(id) => (
+							<input
+								id={id}
+								maxLength={120}
+								className={inputClass(false)}
+								value={values.titleEn}
+								onChange={(e) => set("titleEn", e.target.value)}
+							/>
+						)}
+					</Field>
+					{(values.venueId === OTHER_PLACE || values.venueId === "") && (
+						<Field label={m.adm_describe_venue()}>
+							{(id) => (
+								<input
+									id={id}
+									maxLength={120}
+									className={inputClass(false)}
+									value={values.venueNoteEn}
+									onChange={(e) => set("venueNoteEn", e.target.value)}
+								/>
+							)}
+						</Field>
+					)}
+					<Field label={m.adm_way_home()}>
+						{(id) => (
+							<input
+								id={id}
+								maxLength={200}
+								className={inputClass(false)}
+								value={values.homeTripEn}
+								onChange={(e) => set("homeTripEn", e.target.value)}
+							/>
+						)}
+					</Field>
+				</EnglishFields>
 			</section>
 
 			<div className={styles.actions}>

@@ -13,8 +13,10 @@ public sealed class SiteSettings : ITimestamped, IPublicContent
     public string MembershipCurrency { get; set; } = "EUR";
     /// <summary>O que vem no kit de boas-vindas (tela de tarifas). Vazio mostra o placeholder.</summary>
     public string? KitContents { get; set; }
+    public string? KitContentsEn { get; set; }
     /// <summary>Como e quando o kit chega.</summary>
     public string? KitDeliveryInfo { get; set; }
+    public string? KitDeliveryInfoEn { get; set; }
     public string? WhatsappUrl { get; set; }
     public string? InstagramUrl { get; set; }
     public string? ContactEmail { get; set; }
@@ -34,7 +36,9 @@ internal sealed class SiteSettingsConfiguration : IEntityTypeConfiguration<SiteS
         b.Property(s => s.MembershipCurrency).HasColumnType("char(3)");
         b.Property(s => s.ContactEmail).HasColumnType("citext");
         b.Property(s => s.KitContents).HasMaxLength(200);
+        b.Property(s => s.KitContentsEn).HasMaxLength(200);
         b.Property(s => s.KitDeliveryInfo).HasMaxLength(200);
+        b.Property(s => s.KitDeliveryInfoEn).HasMaxLength(200);
         b.Property(s => s.Version).IsRowVersion();
         b.HasOne(s => s.HeroPhoto).WithMany().HasForeignKey(s => s.HeroPhotoId).OnDelete(DeleteBehavior.SetNull);
         b.HasOne<User>().WithMany().HasForeignKey(s => s.UpdatedBy).OnDelete(DeleteBehavior.SetNull);

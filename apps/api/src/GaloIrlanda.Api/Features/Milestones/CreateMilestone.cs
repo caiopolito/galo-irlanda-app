@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Text;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -9,7 +10,7 @@ namespace GaloIrlanda.Api.Features.Milestones;
 /// <summary>Novo marco. Publique só depois de conferir o fato numa fonte oficial (DESIGN.md: "Não inventar dados").</summary>
 public static class CreateMilestone
 {
-    public sealed record Request(short Year, string Text, Guid? PhotoId, short SortOrder, bool IsPublished);
+    public sealed record Request(short Year, string Text, Guid? PhotoId, short SortOrder, bool IsPublished, string? TextEn = null);
 
     public sealed record Response(Guid Id, uint Version);
 
@@ -19,6 +20,7 @@ public static class CreateMilestone
         {
             RuleFor(x => x.Year).InclusiveBetween((short)1900, (short)2100);
             RuleFor(x => x.Text).NotEmpty().MaximumLength(200);
+            RuleFor(x => x.TextEn).MaximumLength(200);
         }
     }
 
@@ -31,6 +33,7 @@ public static class CreateMilestone
         {
             Year = request.Year,
             Text = request.Text.Trim(),
+            TextEn = OptionalText.Clean(request.TextEn),
             PhotoId = request.PhotoId,
             SortOrder = request.SortOrder,
             IsPublished = request.IsPublished,

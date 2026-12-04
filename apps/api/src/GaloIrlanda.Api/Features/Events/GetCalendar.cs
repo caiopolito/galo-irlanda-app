@@ -1,3 +1,4 @@
+using GaloIrlanda.Api.Common.Localization;
 using System.Text;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
@@ -21,19 +22,20 @@ public static class GetCalendar
         AppDbContext db, TimeProvider clock, IConfiguration configuration, CancellationToken ct, string? slug = null)
     {
         var now = clock.GetUtcNow();
+        var english = Languages.Current == Languages.English;
         var query = db.Events.Where(e => e.IsPublished && e.Status != EventStatus.Cancelled);
         query = slug is null ? query.Where(e => e.StartsAt >= now.AddDays(-1)) : query.Where(e => e.Slug == slug);
 
         var events = await query.OrderBy(e => e.StartsAt).Take(100)
             .Select(e => new
             {
-                e.Id, e.Slug, e.Title, e.StartsAt, e.UpdatedAt, CityName = e.City.Name,
-                Place = e.Venue != null ? e.Venue.Name + (e.Venue.Address != null ? ", " + e.Venue.Address : "") : e.VenueNote,
+                e.Id, e.Slug, Title = english ? e.TitleEn ?? e.Title : e.Title, e.StartsAt, e.UpdatedAt, CityName = e.City.Name,
+                Place = e.Venue != null ? e.Venue.Name + (e.Venue.Address != null ? ", " + e.Venue.Address : "") : english ? e.VenueNoteEn ?? e.VenueNote : e.VenueNote,
             })
             .ToListAsync(ct);
         if (slug is not null && events.Count == 0) return TypedResults.NotFound();
 
-        var site = configuration["Site:PublicUrl"];
+        var matches = configuration["Site:PublicUrl"] + Languages.Path(Languages.Current, "/") + "#matches";
         var ics = new StringBuilder()
             .AppendLine("BEGIN:VCALENDAR")
             .AppendLine("VERSION:2.0")
@@ -50,7 +52,7 @@ public static class GetCalendar
                 .AppendLine($"DTEND:{Utc(e.StartsAt + DefaultDuration)}")
                 .AppendLine($"SUMMARY:{Escape(e.Title)}")
                 .AppendLine($"LOCATION:{Escape(string.Join(", ", new[] { e.Place, e.CityName }.Where(p => !string.IsNullOrEmpty(p))))}")
-                .AppendLine($"URL:{site}/#matches")
+                .AppendLine($"URL:{matches}")
                 .AppendLine("END:VEVENT");
         }
         ics.AppendLine("END:VCALENDAR");

@@ -11,6 +11,8 @@ public sealed class Event : AuditableEntity, IPublicContent
     public required string Slug { get; init; }
     public EventKind Kind { get; set; }
     public required string Title { get; set; }
+    /// <summary>Os campos <c>...En</c> são opcionais: vazios, o site em inglês mostra o português (ADR 0032).</summary>
+    public string? TitleEn { get; set; }
     public string? Opponent { get; set; }
     public string? Competition { get; set; }
     public DateTimeOffset StartsAt { get; set; }
@@ -20,7 +22,9 @@ public sealed class Event : AuditableEntity, IPublicContent
     public Venue? Venue { get; set; }
     /// <summary>Local sem cadastro: "Phoenix Park", "[Local a definir]".</summary>
     public string? VenueNote { get; set; }
+    public string? VenueNoteEn { get; set; }
     public string? HomeTrip { get; set; }
+    public string? HomeTripEn { get; set; }
     public string? DescriptionMd { get; set; }
     public Guid? CoverPhotoId { get; set; }
     public Photo? CoverPhoto { get; set; }
@@ -52,10 +56,13 @@ internal sealed class EventConfiguration : IEntityTypeConfiguration<Event>
         b.Property(e => e.Kind).HasTextConversion();
         b.Property(e => e.Status).HasTextConversion();
         b.Property(e => e.Title).HasMaxLength(120);
+        b.Property(e => e.TitleEn).HasMaxLength(120);
         b.Property(e => e.Opponent).HasMaxLength(80);
         b.Property(e => e.Competition).HasMaxLength(80);
         b.Property(e => e.VenueNote).HasMaxLength(120);
+        b.Property(e => e.VenueNoteEn).HasMaxLength(120);
         b.Property(e => e.HomeTrip).HasMaxLength(200);
+        b.Property(e => e.HomeTripEn).HasMaxLength(200);
         b.Property(e => e.CityCode).HasColumnType("char(3)");
         b.Property(e => e.Version).IsRowVersion();
         b.HasOne(e => e.City).WithMany().HasForeignKey(e => e.CityCode).OnDelete(DeleteBehavior.Restrict);

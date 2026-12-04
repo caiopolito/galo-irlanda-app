@@ -1,6 +1,7 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
 using GaloIrlanda.Api.Common.Localization;
+using GaloIrlanda.Api.Common.Text;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -13,7 +14,8 @@ public static class UpdateSiteSettings
 {
     public sealed record Request(
         Guid? HeroPhotoId, int? MembershipFeeCents, string? WhatsappUrl, string? InstagramUrl, string? ContactEmail,
-        uint Version, string? KitContents = null, string? KitDeliveryInfo = null);
+        uint Version, string? KitContents = null, string? KitDeliveryInfo = null,
+        string? KitContentsEn = null, string? KitDeliveryInfoEn = null);
 
     public sealed record Response(uint Version);
 
@@ -26,6 +28,8 @@ public static class UpdateSiteSettings
             RuleFor(x => x.InstagramUrl).Must(BeHttps).WithMessage(_ => Texts.HttpsOnly);
             RuleFor(x => x.KitContents).MaximumLength(200);
             RuleFor(x => x.KitDeliveryInfo).MaximumLength(200);
+            RuleFor(x => x.KitContentsEn).MaximumLength(200);
+            RuleFor(x => x.KitDeliveryInfoEn).MaximumLength(200);
             RuleFor(x => x.ContactEmail).EmailAddress().When(x => x.ContactEmail is not null);
         }
 
@@ -50,8 +54,10 @@ public static class UpdateSiteSettings
         settings.WhatsappUrl = request.WhatsappUrl;
         settings.InstagramUrl = request.InstagramUrl;
         settings.ContactEmail = request.ContactEmail;
-        settings.KitContents = string.IsNullOrWhiteSpace(request.KitContents) ? null : request.KitContents.Trim();
-        settings.KitDeliveryInfo = string.IsNullOrWhiteSpace(request.KitDeliveryInfo) ? null : request.KitDeliveryInfo.Trim();
+        settings.KitContents = OptionalText.Clean(request.KitContents);
+        settings.KitDeliveryInfo = OptionalText.Clean(request.KitDeliveryInfo);
+        settings.KitContentsEn = OptionalText.Clean(request.KitContentsEn);
+        settings.KitDeliveryInfoEn = OptionalText.Clean(request.KitDeliveryInfoEn);
         settings.UpdatedBy = currentUser.Id;
         await db.SaveChangesAsync(ct);
 

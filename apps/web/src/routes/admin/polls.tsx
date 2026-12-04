@@ -8,6 +8,7 @@ import { StatusPill } from "#/components/ui/StatusPill";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
+import { EnglishFields } from "#/features/admin/ui/EnglishFields";
 import { Field, inputClass, textareaClass } from "#/features/admin/ui/Field";
 import { formatDateTime } from "#/features/admin/ui/labels";
 import { Notice } from "#/features/admin/ui/Notice";
@@ -19,6 +20,13 @@ import { m } from "#/paraglide/messages.js";
 export const Route = createFileRoute("/admin/polls")({ component: Polls });
 
 type Poll = Schemas["ListPollsItem"];
+
+/** Opções escritas uma por linha. */
+const lines = (text: string) =>
+	text
+		.split("\n")
+		.map((line) => line.trim())
+		.filter(Boolean);
 
 function Polls() {
 	const polls = useQuery({
@@ -117,6 +125,14 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 		),
 		options: poll?.options.map((o) => o.label).join("\n") ?? "",
 		isPublished: poll?.isPublished ?? false,
+		titleEn: poll?.titleEn ?? "",
+		descriptionEn: poll?.descriptionEn ?? "",
+		handNoteEn: poll?.handNoteEn ?? "",
+		optionsEn:
+			poll?.options
+				.map((o) => o.labelEn ?? "")
+				.join("\n")
+				.trim() ?? "",
 	});
 	const set = <K extends keyof typeof values>(
 		key: K,
@@ -133,10 +149,11 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 				isSecret: values.isSecret,
 				opensAt: fromZonedInput(values.opensAt, "dublin"),
 				closesAt: fromZonedInput(values.closesAt, "dublin"),
-				options: values.options
-					.split("\n")
-					.map((o) => o.trim())
-					.filter(Boolean),
+				options: lines(values.options),
+				titleEn: values.titleEn || null,
+				descriptionEn: values.descriptionEn || null,
+				handNoteEn: values.handNoteEn || null,
+				optionsEn: lines(values.optionsEn),
 			};
 			return poll
 				? unwrap(
@@ -192,7 +209,9 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 				</AdminButton>
 			</div>
 			{error && (
-				<Notice tone="error">{error.field("options") ?? error.summary}</Notice>
+				<Notice tone="error">
+					{error.field("options") ?? error.field("optionsEn") ?? error.summary}
+				</Notice>
 			)}
 			<Field label={m.adm_question()} error={error?.field("title")}>
 				{(id, invalid) => (
@@ -279,6 +298,60 @@ function PollForm({ poll, onDone }: { poll: Poll | null; onDone: () => void }) {
 				/>
 				{m.adm_published_members()}
 			</label>
+			<EnglishFields
+				filled={Boolean(
+					poll?.titleEn ||
+						poll?.descriptionEn ||
+						poll?.handNoteEn ||
+						poll?.options.some((o) => o.labelEn),
+				)}
+			>
+				<Field label={m.adm_question()} full>
+					{(id) => (
+						<input
+							id={id}
+							maxLength={160}
+							className={inputClass(false)}
+							value={values.titleEn}
+							onChange={(e) => set("titleEn", e.target.value)}
+						/>
+					)}
+				</Field>
+				<Field label={m.adm_description()} full>
+					{(id) => (
+						<textarea
+							id={id}
+							maxLength={1000}
+							className={textareaClass(false)}
+							style={{ minHeight: 80 }}
+							value={values.descriptionEn}
+							onChange={(e) => set("descriptionEn", e.target.value)}
+						/>
+					)}
+				</Field>
+				<Field label={m.adm_options()} hint={m.adm_options_en_hint()} full>
+					{(id) => (
+						<textarea
+							id={id}
+							className={textareaClass(false)}
+							style={{ minHeight: 80 }}
+							value={values.optionsEn}
+							onChange={(e) => set("optionsEn", e.target.value)}
+						/>
+					)}
+				</Field>
+				<Field label={m.adm_hand_note()} full>
+					{(id) => (
+						<input
+							id={id}
+							maxLength={80}
+							className={inputClass(false)}
+							value={values.handNoteEn}
+							onChange={(e) => set("handNoteEn", e.target.value)}
+						/>
+					)}
+				</Field>
+			</EnglishFields>
 			<div className={styles.actions}>
 				<AdminButton
 					type="submit"

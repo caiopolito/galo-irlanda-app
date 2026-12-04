@@ -6,6 +6,7 @@ import { LoadError } from "#/components/feedback/LoadError";
 import { Skeleton } from "#/components/feedback/Skeleton";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
+import { EnglishFields } from "#/features/admin/ui/EnglishFields";
 import { Field, inputClass } from "#/features/admin/ui/Field";
 import { Notice } from "#/features/admin/ui/Notice";
 import { PageHeader } from "#/features/admin/ui/PageHeader";
@@ -50,6 +51,9 @@ function BenefitRow({
 		highlight: benefit?.highlight ?? false,
 		sortOrder: benefit?.sortOrder.toString() ?? "0",
 		isActive: benefit?.isActive ?? true,
+		headlineEn: benefit?.headlineEn ?? "",
+		titleEn: benefit?.titleEn ?? "",
+		descriptionEn: benefit?.descriptionEn ?? "",
 	});
 	const set = <K extends keyof typeof values>(
 		key: K,
@@ -65,6 +69,9 @@ function BenefitRow({
 		highlight: values.highlight,
 		sortOrder: Number(values.sortOrder || 0),
 		isActive: values.isActive,
+		headlineEn: values.headlineEn || null,
+		titleEn: values.titleEn || null,
+		descriptionEn: values.descriptionEn || null,
 	});
 
 	const save = useMutation({
@@ -90,6 +97,9 @@ function BenefitRow({
 					highlight: false,
 					sortOrder: "0",
 					isActive: true,
+					headlineEn: "",
+					titleEn: "",
+					descriptionEn: "",
 				});
 			await refresh();
 		},
@@ -172,6 +182,45 @@ function BenefitRow({
 					)}
 				</Field>
 			</div>
+			<EnglishFields
+				filled={Boolean(
+					benefit?.headlineEn || benefit?.titleEn || benefit?.descriptionEn,
+				)}
+			>
+				<Field label={m.adm_headline()}>
+					{(id) => (
+						<input
+							id={id}
+							maxLength={20}
+							className={inputClass(false)}
+							value={values.headlineEn}
+							onChange={(e) => set("headlineEn", e.target.value)}
+						/>
+					)}
+				</Field>
+				<Field label={m.adm_title()}>
+					{(id) => (
+						<input
+							id={id}
+							maxLength={80}
+							className={inputClass(false)}
+							value={values.titleEn}
+							onChange={(e) => set("titleEn", e.target.value)}
+						/>
+					)}
+				</Field>
+				<Field label={m.adm_detail()}>
+					{(id) => (
+						<input
+							id={id}
+							maxLength={200}
+							className={inputClass(false)}
+							value={values.descriptionEn}
+							onChange={(e) => set("descriptionEn", e.target.value)}
+						/>
+					)}
+				</Field>
+			</EnglishFields>
 			<div className={styles.actions}>
 				<label className={styles.checkbox}>
 					<input

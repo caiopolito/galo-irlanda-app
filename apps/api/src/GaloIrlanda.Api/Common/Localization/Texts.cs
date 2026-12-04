@@ -100,6 +100,7 @@ public static class Texts
     public static string PhotoUnreadable => Get();
     public static string PollClosesAfterOpening => Get();
     public static string PollOptionCount => Get();
+    public static string PollEnglishOptionCount => Get();
     public static string PollHasVotes => Get();
     public static string CategoryNotFound => Get();
     public static string HttpsOnly => Get();

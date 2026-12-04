@@ -92,6 +92,7 @@
   <data name="PhotoUnreadable" xml:space="preserve"><value>We couldn't read the image.</value></data>
   <data name="PollClosesAfterOpening" xml:space="preserve"><value>The poll must close after it opens.</value></data>
   <data name="PollOptionCount" xml:space="preserve"><value>Add 2 to 10 options.</value></data>
+  <data name="PollEnglishOptionCount" xml:space="preserve"><value>In English, write one line for each option (or leave it empty).</value></data>
   <data name="PollHasVotes" xml:space="preserve"><value>There are votes already: options and secrecy can no longer change.</value></data>
   <data name="CategoryNotFound" xml:space="preserve"><value>Category not found.</value></data>
   <data name="HttpsOnly" xml:space="preserve"><value>Use an https:// link.</value></data>

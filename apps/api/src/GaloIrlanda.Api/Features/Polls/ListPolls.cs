@@ -7,11 +7,12 @@ namespace GaloIrlanda.Api.Features.Polls;
 /// <summary>Votações no admin, com participação e resultado parcial (a diretoria acompanha mesmo antes de fechar).</summary>
 public static class ListPolls
 {
-    public sealed record Option(Guid Id, string Label, int Votes);
+    public sealed record Option(Guid Id, string Label, int Votes, string? LabelEn);
 
     public sealed record Item(
         Guid Id, string Title, string? Description, string? HandNote, bool IsSecret, DateTimeOffset OpensAt,
-        DateTimeOffset ClosesAt, bool IsPublished, int Participants, IReadOnlyList<Option> Options, uint Version);
+        DateTimeOffset ClosesAt, bool IsPublished, int Participants, IReadOnlyList<Option> Options, uint Version,
+        string? TitleEn, string? DescriptionEn, string? HandNoteEn);
 
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/", Handle).WithName(nameof(ListPolls)).WithSummary("Lista as votações");
@@ -27,7 +28,7 @@ public static class ListPolls
 
         return TypedResults.Ok(polls.Select(p => new Item(p.Id, p.Title, p.Description, p.HandNote, p.IsSecret, p.OpensAt,
             p.ClosesAt, p.IsPublished, participants.GetValueOrDefault(p.Id),
-            p.Options.OrderBy(o => o.SortOrder).Select(o => new Option(o.Id, o.Label, votes.GetValueOrDefault(o.Id))).ToList(),
-            p.Version)).ToList());
+            p.Options.OrderBy(o => o.SortOrder).Select(o => new Option(o.Id, o.Label, votes.GetValueOrDefault(o.Id), o.LabelEn)).ToList(),
+            p.Version, p.TitleEn, p.DescriptionEn, p.HandNoteEn)).ToList());
     }
 }

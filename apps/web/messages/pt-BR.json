@@ -765,5 +765,8 @@
 	"adm_by": "por {name}",
 	"adm_poll_summary": "Até {date} · {count} votos",
 	"adm_you": "(você)",
-	"adm_gets_news": "recebe novidades"
+	"adm_gets_news": "recebe novidades",
+	"adm_english": "Em inglês (opcional)",
+	"adm_english_hint": "Em branco, o site em inglês mostra o português.",
+	"adm_options_en_hint": "Uma por linha, na mesma ordem das opções em português."
 }

@@ -1,4 +1,5 @@
 using FluentValidation;
+using GaloIrlanda.Api.Common.Text;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -8,7 +9,8 @@ namespace GaloIrlanda.Api.Features.Milestones;
 
 public static class UpdateMilestone
 {
-    public sealed record Request(short Year, string Text, Guid? PhotoId, short SortOrder, bool IsPublished, uint Version);
+    public sealed record Request(short Year, string Text, Guid? PhotoId, short SortOrder, bool IsPublished, uint Version,
+        string? TextEn = null);
 
     public sealed record Response(Guid Id, uint Version);
 
@@ -18,6 +20,7 @@ public static class UpdateMilestone
         {
             RuleFor(x => x.Year).InclusiveBetween((short)1900, (short)2100);
             RuleFor(x => x.Text).NotEmpty().MaximumLength(200);
+            RuleFor(x => x.TextEn).MaximumLength(200);
         }
     }
 
@@ -35,6 +38,7 @@ public static class UpdateMilestone
         db.Entry(milestone).Property(m => m.Version).OriginalValue = request.Version;
         milestone.Year = request.Year;
         milestone.Text = request.Text.Trim();
+        milestone.TextEn = OptionalText.Clean(request.TextEn);
         milestone.PhotoId = request.PhotoId;
         milestone.SortOrder = request.SortOrder;
         milestone.IsPublished = request.IsPublished;
