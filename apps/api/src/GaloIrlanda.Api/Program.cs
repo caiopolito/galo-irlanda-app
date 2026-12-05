@@ -57,6 +57,7 @@ services.AddValidatorsFromAssemblyContaining<Program>(includeInternalTypes: true
 services.AddGaloData(builder.Configuration);
 services.AddGaloAuth(builder.Environment);
 services.AddAuthFeature(builder.Configuration);
+services.AddExternalSignIn(builder.Configuration, builder.Environment);
 services.AddEmail(builder.Configuration, builder.Environment);
 services.AddGaloCors(builder.Configuration);
 services.AddPublishing();
@@ -100,6 +101,7 @@ GetReadiness.Map(app);
 
 var groups = app.MapEndpointGroups();
 groups.MapAuthEndpoints();
+StartExternalSignIn.Map(app);
 groups.MapEventsEndpoints();
 groups.MapPostsEndpoints();
 groups.MapPhotosEndpoints();

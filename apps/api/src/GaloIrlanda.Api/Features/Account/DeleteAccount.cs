@@ -51,6 +51,7 @@ public static class DeleteAccount
         // Manutenção em lote (pula o interceptor de propósito): apaga o rastro da pessoa.
         await db.Sessions.Where(s => s.UserId == userId).ExecuteDeleteAsync(ct);
         await db.LoginTokens.Where(t => t.UserId == userId).ExecuteDeleteAsync(ct);
+        await db.ExternalLogins.Where(l => l.UserId == userId).ExecuteDeleteAsync(ct);
         await db.EventRsvps.Where(r => r.UserId == userId).ExecuteDeleteAsync(ct);
         await db.PhotoTags.Where(t => t.UserId == userId).ExecuteDeleteAsync(ct);
         await db.PollBallots.Where(b => b.UserId == userId)
