@@ -13,8 +13,7 @@ const config: ExpoConfig = {
 		bundleIdentifier: "com.galoirlanda.app",
 		supportsTablet: false,
 	},
-	plugins: ["expo-router", "expo-font"],
-	experiments: { typedRoutes: true },
+	plugins: ["expo-router", "expo-font", "expo-secure-store"],
 };
 
 export default config;
