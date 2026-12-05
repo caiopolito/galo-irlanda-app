@@ -1,0 +1,223 @@
+import { errorMessage, intlLocale } from "@galo/shared";
+import { colors, radius } from "@galo/tokens";
+import { router } from "expo-router";
+import {
+	ActivityIndicator,
+	Image,
+	ScrollView,
+	StyleSheet,
+	Text,
+	View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Svg, { Line, SvgXml } from "react-native-svg";
+import { useMemberCard } from "../src/lib/card";
+import { texts } from "../src/lib/texts";
+import { Button } from "../src/ui/Button";
+
+/** Carteirinha em cartão de embarque, com o mesmo QR do site. Abre sem rede pela cópia guardada. */
+export default function Card() {
+	const card = useMemberCard();
+
+	return (
+		<SafeAreaView style={styles.screen}>
+			<ScrollView contentContainerStyle={styles.content}>
+				{card.data ? (
+					<>
+						<BoardingPass card={card.data} />
+						{card.isError && (
+							<Text style={styles.note}>
+								{texts.savedCopy(formatDate(card.dataUpdatedAt))}
+							</Text>
+						)}
+					</>
+				) : card.isPending ? (
+					<ActivityIndicator color={colors.amber} />
+				) : (
+					<>
+						<Text style={styles.note}>
+							{card.isError ? errorMessage(card.error) : texts.noCard}
+						</Text>
+						{card.isError && (
+							<Button label={texts.retry} onPress={() => card.refetch()} />
+						)}
+					</>
+				)}
+				<Button
+					variant="link"
+					label={texts.back}
+					onPress={() => router.back()}
+				/>
+			</ScrollView>
+		</SafeAreaView>
+	);
+}
+
+const formatDate = (value: string | number) =>
+	new Date(value).toLocaleDateString(intlLocale(), {
+		day: "2-digit",
+		month: "2-digit",
+		year: "numeric",
+		timeZone: "Europe/Dublin",
+	});
+
+function BoardingPass({
+	card,
+}: {
+	card: NonNullable<ReturnType<typeof useMemberCard>["data"]>;
+}) {
+	const validUntil = card.validUntil ? formatDate(card.validUntil) : "—";
+	return (
+		<View style={styles.pass}>
+			{/* Faixa tricolor: verde / papel / âmbar. */}
+			<View style={styles.band}>
+				<View style={[styles.stripe, { backgroundColor: colors.green }]} />
+				<View style={[styles.stripe, { backgroundColor: colors.paper }]} />
+				<View style={[styles.stripe, { backgroundColor: colors.amber }]} />
+			</View>
+			<View style={styles.main}>
+				<View style={styles.top}>
+					<Image source={require("../assets/logo.png")} style={styles.logo} />
+					<Text style={styles.heading}>{texts.boardingPass}</Text>
+					<Text style={card.isActive ? styles.chip : styles.season}>
+						{card.isActive
+							? texts.activeChip
+							: texts.season(new Date().getFullYear())}
+					</Text>
+				</View>
+				<View style={styles.route}>
+					<Text style={[styles.airport, styles.dub]}>DUB</Text>
+					<Text style={styles.plane}>{"✈\uFE0E"}</Text>
+					<Text style={styles.airport}>CNF</Text>
+				</View>
+				<View style={styles.fields}>
+					<Field label={texts.passenger} value={card.fullName} wide />
+					<Field
+						label={texts.number}
+						value={String(card.memberNumber).padStart(4, "0")}
+					/>
+					<Field
+						label={texts.validUntil}
+						value={card.isActive ? validUntil : texts.pending}
+					/>
+					{card.interval && (
+						<Field
+							label={texts.plan}
+							value={card.interval === "year" ? texts.yearly : texts.monthly}
+						/>
+					)}
+				</View>
+			</View>
+			{/* Picote do cartão de embarque. */}
+			<Svg width="100%" height={2}>
+				<Line
+					x1="0"
+					y1="1"
+					x2="100%"
+					y2="1"
+					stroke={colors.paperLine}
+					strokeWidth={2}
+					strokeDasharray="6 5"
+				/>
+			</Svg>
+			<View style={styles.stub}>
+				<View
+					accessible
+					accessibilityRole="image"
+					accessibilityLabel={texts.qr}
+				>
+					<SvgXml xml={card.qrSvg} width={220} height={220} />
+				</View>
+				<Text style={styles.show}>{texts.showAtPub}</Text>
+			</View>
+		</View>
+	);
+}
+
+function Field({
+	label,
+	value,
+	wide = false,
+}: {
+	label: string;
+	value: string;
+	wide?: boolean;
+}) {
+	return (
+		<View style={wide ? styles.wide : styles.field}>
+			<Text style={styles.label}>{label}</Text>
+			<Text style={styles.value}>{value}</Text>
+		</View>
+	);
+}
+
+const styles = StyleSheet.create({
+	screen: { flex: 1, backgroundColor: colors.bg },
+	content: { flexGrow: 1, justifyContent: "center", gap: 16, padding: 20 },
+	note: {
+		color: colors.textSoft,
+		fontFamily: "Figtree_400Regular",
+		textAlign: "center",
+		lineHeight: 22,
+	},
+	pass: {
+		overflow: "hidden",
+		borderRadius: radius.xl,
+		backgroundColor: colors.paper,
+	},
+	band: { flexDirection: "row", height: 6 },
+	stripe: { flex: 1 },
+	main: { gap: 16, padding: 20 },
+	top: { flexDirection: "row", alignItems: "center", gap: 10 },
+	logo: { width: 34, height: 34, borderRadius: 17 },
+	heading: {
+		flex: 1,
+		color: colors.ink,
+		fontFamily: "YoungSerif_400Regular",
+		fontSize: 16,
+	},
+	chip: {
+		overflow: "hidden",
+		paddingHorizontal: 10,
+		paddingVertical: 5,
+		borderRadius: radius.pill,
+		backgroundColor: colors.greenDeep,
+		color: colors.paper,
+		fontFamily: "Figtree_700Bold",
+		fontSize: 11,
+	},
+	season: {
+		color: colors.inkMuted,
+		fontFamily: "Figtree_700Bold",
+		fontSize: 11,
+	},
+	route: { flexDirection: "row", alignItems: "center", gap: 14 },
+	airport: {
+		color: colors.ink,
+		fontFamily: "YoungSerif_400Regular",
+		fontSize: 40,
+	},
+	dub: { color: colors.greenDeep },
+	plane: { color: colors.ink, fontSize: 22 },
+	fields: { flexDirection: "row", flexWrap: "wrap", rowGap: 14 },
+	wide: { width: "100%" },
+	field: { flexGrow: 1, minWidth: 90 },
+	label: {
+		color: colors.inkMuted,
+		fontFamily: "Figtree_400Regular",
+		fontSize: 12,
+	},
+	value: {
+		color: colors.ink,
+		fontFamily: "Figtree_700Bold",
+		fontSize: 17,
+		fontVariant: ["tabular-nums"],
+	},
+	stub: { alignItems: "center", gap: 10, padding: 20 },
+	show: {
+		color: colors.inkMuted,
+		fontFamily: "Figtree_400Regular",
+		fontSize: 13,
+		textAlign: "center",
+	},
+});

@@ -42,7 +42,8 @@ function Account() {
 	const signOut = useSignOut();
 
 	if (me.isPending) return <ActivityIndicator color={colors.amber} />;
-	if (me.isError)
+	// Com a cópia guardada, falta de rede não esconde a conta nem a carteirinha.
+	if (me.data === undefined)
 		return (
 			<View style={styles.account}>
 				<Text style={styles.status}>{errorMessage(me.error)}</Text>
@@ -64,6 +65,9 @@ function Account() {
 			<Text style={[styles.status, member && styles.online]}>
 				{member ? texts.member : texts.notMember}
 			</Text>
+			{member && (
+				<Button label={texts.myCard} onPress={() => router.push("/card")} />
+			)}
 			<Button
 				variant="link"
 				label={texts.signOut}

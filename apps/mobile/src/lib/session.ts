@@ -1,4 +1,5 @@
 import * as SecureStore from "expo-secure-store";
+import { forget } from "./offline";
 
 // O token da sessão só no Keychain, nunca em armazenamento comum (ADR 0035).
 const KEY = "galo.session";
@@ -21,4 +22,5 @@ export async function saveToken(token: string) {
 export async function clearToken() {
 	await SecureStore.deleteItemAsync(KEY);
 	cached = null;
+	forget();
 }

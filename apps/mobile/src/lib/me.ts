@@ -1,5 +1,7 @@
+import type { Schemas } from "@galo/api-client";
 import { ApiError, unwrap, useApi } from "@galo/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { save, startingFromSaved } from "./offline";
 import { clearToken, readToken } from "./session";
 
 export const meKey = ["me"] as const;
@@ -10,9 +12,13 @@ export function useMe() {
 	return useQuery({
 		queryKey: meKey,
 		queryFn: async () => {
-			if (!(await readToken())) return null;
+			const token = await readToken();
+			if (!token) return null;
 			try {
-				return await unwrap(api.GET("/api/auth/me"));
+				const me = await unwrap(api.GET("/api/auth/me"));
+				// Quem saiu no meio da busca não volta a ter cópia no aparelho.
+				if (token === (await readToken())) await save("me", me);
+				return me;
 			} catch (error) {
 				if (!(error instanceof ApiError) || error.status !== 401) throw error;
 				await clearToken();
@@ -20,6 +26,7 @@ export function useMe() {
 			}
 		},
 		retry: 1,
+		...startingFromSaved<Schemas["GetMeResponse"] | null>("me"),
 	});
 }
 
@@ -31,7 +38,8 @@ export function useSignOut() {
 		mutationFn: () => unwrap(api.POST("/api/auth/logout")).catch(() => null),
 		onSettled: async () => {
 			await clearToken();
-			queryClient.clear();
+			queryClient.removeQueries({ queryKey: ["member"] });
+			queryClient.setQueryData(meKey, null);
 		},
 	});
 }
