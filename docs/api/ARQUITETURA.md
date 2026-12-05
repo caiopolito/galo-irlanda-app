@@ -68,6 +68,7 @@ public static class CreateEvent
 | Público | `/api/public/{recurso}` | anônimo |
 | Auth | `/api/auth/*` | anônimo, com rate limit |
 | Interno | `/internal/*` | header `X-Internal-Secret`, fora do OpenAPI |
+| Entrar com Google/Apple | `/auth/{provedor}/*` | anônimo, fora do OpenAPI ([ADR 0039](../adr/0039-entrar-com-google-e-apple.md)) |
 
 Toda mutação em `/api` exige o header `X-Galo-Csrf: 1` (força o preflight do CORS; junto com `SameSite=Lax`, cobre CSRF).
 

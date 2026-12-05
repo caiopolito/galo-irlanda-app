@@ -33,6 +33,11 @@
 		var(--color-amber) 66.66%
 	);
 
+	/* Botão de entrada do Google (regras de marca dele): só nele */
+	--color-white: #ffffff;
+	--color-google-line: #747775;
+	--color-google-text: #1f1f1f;
+
 	/* Fundo claro ("papel") */
 	--color-paper: #f4f1ea;
 	--color-paper-line: #c9c3b6;

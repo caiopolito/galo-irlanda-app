@@ -1,6 +1,5 @@
 import { memberKeys } from "@galo/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { BusyLabel } from "#/components/feedback/BusyLabel";
 import { LoadError } from "#/components/feedback/LoadError";
 import { Skeleton } from "#/components/feedback/Skeleton";
 import { Logo } from "#/components/ui/Logo";
@@ -10,6 +9,7 @@ import { getLocale, intlLocale } from "#/lib/locale";
 import { useLeaving } from "#/lib/use-leaving";
 import { m } from "#/paraglide/messages.js";
 import styles from "../member.module.css";
+import { WalletBadge, walletBadge } from "./WalletBadge";
 
 /**
  * iPhone e iPad usam o Apple Wallet; os outros, o Google Wallet (ADRs 0017 e 0037). O iPad se apresenta
@@ -51,9 +51,12 @@ export function BoardingCard() {
 	const walletLabel = card.data.googleWalletSaved
 		? m.me_wallet_saved()
 		: m.me_wallet_add();
-	const walletClass = card.data.googleWalletSaved
-		? styles.btn
-		: `${styles.btn} ${styles.btnLight}`;
+	// Botões das carteiras são a arte oficial do Google e da Apple (docs/DESIGN.md).
+	const googleBadge = walletBadge(
+		card.data.googleWalletSaved ? "google-view" : "google-add",
+	);
+	const appleBadge = walletBadge("apple-add");
+	const appleUrl = `${apiBaseUrl}/api/member/card/apple-wallet?ui-culture=${getLocale()}`;
 	const valid = validUntil
 		? new Date(validUntil).toLocaleDateString(intlLocale(), {
 				timeZone: "Europe/Dublin",
@@ -143,24 +146,28 @@ export function BoardingCard() {
 			</div>
 			<div className={styles.actions}>
 				{appleReady ? (
+					// O Safari abre o .pkpass e mostra "Adicionar"; o idioma do passe vai no endereço.
 					<a
-						// O Safari abre o .pkpass e mostra "Adicionar"; o idioma do passe vai no endereço.
-						href={`${apiBaseUrl}/api/member/card/apple-wallet?ui-culture=${getLocale()}`}
-						className={`${styles.btn} ${styles.btnLight}`}
+						href={appleUrl}
+						className={
+							appleBadge ? styles.wallet : `${styles.btn} ${styles.btnLight}`
+						}
 					>
-						{m.me_apple_wallet_add()}
+						{appleBadge ? (
+							<WalletBadge badge={appleBadge} label={m.me_apple_wallet_add()} />
+						) : (
+							m.me_apple_wallet_add()
+						)}
 					</a>
-				) : walletReady ? (
+				) : walletReady && googleBadge ? (
 					<button
 						type="button"
-						className={walletClass}
+						className={styles.wallet}
 						disabled={opening}
 						aria-busy={opening || undefined}
 						onClick={() => googleWallet.mutate()}
 					>
-						<BusyLabel busy={opening} busyLabel={m.me_opening()}>
-							{walletLabel}
-						</BusyLabel>
+						<WalletBadge badge={googleBadge} label={walletLabel} />
 					</button>
 				) : (
 					<button
@@ -181,6 +188,7 @@ export function BoardingCard() {
 					{m.me_download_pdf()}
 				</a>
 			</div>
+			{opening && <output className={styles.muted}>{m.me_opening()}</output>}
 			{googleWallet.isError && (
 				<span className={styles.muted}>{m.me_wallet_failed()}</span>
 			)}

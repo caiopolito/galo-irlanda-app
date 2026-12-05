@@ -35,6 +35,7 @@ public static class AuthModule
         Logout.Map(groups.Auth);
         Signup.Map(groups.Auth);
         ConfirmSignup.Map(groups.Auth);
+        ListSignInProviders.Map(groups.Auth);
     }
 
     // No Fly.io o IP real do cliente vem no header Fly-Client-IP.

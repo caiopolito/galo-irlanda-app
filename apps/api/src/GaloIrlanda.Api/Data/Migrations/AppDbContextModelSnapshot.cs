@@ -557,6 +557,38 @@ namespace GaloIrlanda.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GaloIrlanda.Api.Domain.ExternalLogin", b =>
+                {
+                    b.Property<string>("Provider")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("subject");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Provider", "Subject")
+                        .HasName("pk_external_logins");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_external_logins_user_id");
+
+                    b.ToTable("external_logins", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_external_logins_provider", "provider IN ('google', 'apple')");
+                        });
+                });
+
             modelBuilder.Entity("GaloIrlanda.Api.Domain.Fixture", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2169,6 +2201,16 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_event_rsvps_users_user_id");
+                });
+
+            modelBuilder.Entity("GaloIrlanda.Api.Domain.ExternalLogin", b =>
+                {
+                    b.HasOne("GaloIrlanda.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_external_logins_users_user_id");
                 });
 
             modelBuilder.Entity("GaloIrlanda.Api.Domain.KitOrder", b =>

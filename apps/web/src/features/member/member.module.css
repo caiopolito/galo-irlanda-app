@@ -250,7 +250,23 @@
 .actions {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 10px;
+}
+
+/* Selo oficial de carteira: sem moldura nem efeito em volta; o espaço livre vem do gap. */
+.wallet {
+	display: inline-flex;
+	justify-content: center;
+	max-width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+.wallet:disabled {
+	cursor: progress;
 }
 
 .btn {
@@ -803,4 +819,15 @@ fieldset.tripAnswer {
 
 .dotOk {
 	background: var(--color-green);
+}
+
+/* Aviso acima da página (ex.: falta o telefone); vazio não ocupa espaço. */
+.reminder {
+	max-width: 1240px;
+	margin: 0 auto;
+	padding: 0 var(--gutter);
+}
+
+.reminder > * {
+	margin-top: 16px;
 }

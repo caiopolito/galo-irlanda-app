@@ -6,6 +6,7 @@ import { SimpleHeader } from "#/components/layout/SimpleHeader";
 import { PhoneInput } from "#/components/ui/PhoneInput";
 import { Turnstile } from "#/components/ui/Turnstile";
 import { RedirectOnce } from "#/features/account/RedirectOnce";
+import { SocialSignIn } from "#/features/account/SocialSignIn";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import admin from "#/features/admin/ui/admin.module.css";
@@ -50,7 +51,9 @@ function CreateAccount() {
 			<main className={styles.result}>
 				<h1 className={styles.title}>{m.create_account()}</h1>
 				<p className={styles.lead}>{m.signup_lead()}</p>
-				<SignupForm returnTo={returnTo} />
+				<SocialSignIn returnTo={returnTo}>
+					<SignupForm returnTo={returnTo} />
+				</SocialSignIn>
 				<p>
 					{m.have_account()}{" "}
 					<Link to="/sign-in" search={{ returnTo }}>

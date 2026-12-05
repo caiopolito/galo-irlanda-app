@@ -12,7 +12,7 @@ public interface IEmailSender
 
 public sealed class EmailOptions
 {
-    public string From { get; set; } = "Galo Irlanda <nao-responda@localhost>";
+    public string From { get; set; } = "Galo Irlanda <noreply@localhost>";
     public string? ResendApiKey { get; set; }
 }
 

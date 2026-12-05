@@ -35,6 +35,11 @@ export const colors = {
 	inkMuted: "#6b665c",
 	inkFaint: "#5c574e",
 
+	// Botão "Continuar com o Google" (regras de marca do Google, tema claro): só nele
+	white: "#ffffff",
+	googleLine: "#747775",
+	googleText: "#1f1f1f",
+
 	// Retorno de ações
 	danger: "#ff8a7a",
 	dangerText: "#ffb4a8",

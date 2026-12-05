@@ -42,6 +42,7 @@ Preencha `apps/api/.env.production` (Neon e Resend já estão lá):
 - `Stripe__SecretKey`, `Stripe__WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly`: valores **live** do passo 3.
 - `Storage__R2*`: os valores do passo 2.
 - `AppleWallet__Certificate` e `AppleWallet__CertificatePassword`: o `.p12` do Pass Type ID em base64 (`base64 -i galo-pass.p12 | tr -d '\n'`) e a senha ([`integracoes/apple-wallet.md`](integracoes/apple-wallet.md)). Sem eles, o botão do Apple Wallet fica "em breve".
+- `Auth__Google__ClientId`, `Auth__Google__ClientSecret`, `Auth__Apple__KeyId`, `Auth__Apple__PrivateKey`: entrar com Google e Apple ([`integracoes/login-social.md`](integracoes/login-social.md)). Sem eles, o botão não aparece.
 - `Sentry__Dsn`: erros da API ([`monitoring.md`](monitoring.md)). Sem ele, fica desligado.
 - `Turnstile__SecretKey`: Cloudflare → **Turnstile → Add widget** (hosts `galoirlanda.com` e `www.galoirlanda.com`, modo *Managed*) → *secret key*. A *site key* vai no GitHub (passo 7).
 

@@ -29,7 +29,7 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0023](0023-espn-buscada-pelo-workflow.md) | ESPN buscada pelo workflow do GitHub Actions, porque bloqueia o IP do Fly.io | Aceito |
 | [0024](0024-checks-obrigatorios-em-pr.md) | Testes e checagens obrigatórios em PR para a `main` (`ci.yml` reaproveitado pelo deploy) | Aceito |
 | [0025](0025-planos-de-socio-e-kit.md) | Planos de sócio (mensal e anual, com ou sem kit) e entrega do kit | Aceito |
-| [0026](0026-contas-sem-pagamento.md) | Contas sem pagamento: cadastro por link, perfil no usuário, Turnstile | Aceito |
+| [0026](0026-contas-sem-pagamento.md) | Contas sem pagamento: cadastro por link, perfil no usuário, Turnstile | Aceito (telefone obrigatório revisto em 0039) |
 | [0027](0027-whatsapp-so-para-contas.md) | Grupo do WhatsApp só para quem tem conta | Aceito |
 | [0028](0028-newsletter-e-exclusao-de-conta.md) | Consentimento para novidades e exclusão de conta | Aceito |
 | [0029](0029-telefone-com-codigo-do-pais.md) | Telefone com código do país, conferido por país e guardado em E.164 | Aceito |
@@ -42,6 +42,7 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0036](0036-sem-compra-dentro-do-app.md) | Sem compra dentro do app na primeira versão | Proposto |
 | [0037](0037-apple-wallet-pelo-site.md) | Carteirinha no Apple Wallet pelo site: `.pkpass` assinado pela API (estático; depois PassKit + APNs) | Aceito |
 | [0038](0038-cron-pela-cloudflare.md) | Tarefas periódicas por um Worker com Cron Trigger de hora em hora (o agendamento do GitHub atrasava) | Aceito |
+| [0039](0039-entrar-com-google-e-apple.md) | Entrar com Google e Apple; conta criada na hora, sem telefone; link por e-mail continua | Aceito |
 
 ## Modelo
 
