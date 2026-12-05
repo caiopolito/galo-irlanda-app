@@ -1387,6 +1387,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/account/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baixa os dados da própria conta (JSON) */
+        get: operations["ExportMyData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1538,6 +1555,104 @@ export interface components {
         EventKind: "match" | "meetup";
         /** @enum {unknown} */
         EventStatus: "scheduled" | "voting" | "confirmed" | "postponed" | "cancelled";
+        ExportMyDataKit: {
+            /** Format: date-time */
+            purchasedAt: string;
+            /** Format: date-time */
+            deliveredAt: null | string;
+        };
+        ExportMyDataMembership: {
+            /** Format: int32 */
+            number: number;
+            fullName: string;
+            phone: null | string;
+            cityCode: null | string;
+            /** Format: date-time */
+            joinedAt: string;
+            referralCode: string;
+            joinedByReferral: boolean;
+            photoTagOptIn: boolean;
+            /** Format: date-time */
+            savedToGoogleWalletAt: null | string;
+            /** Format: int32 */
+            appleWalletDevices: number;
+        };
+        ExportMyDataPayment: {
+            status: string;
+            interval: string;
+            /** Format: date-time */
+            currentPeriodEnd: null | string;
+            cancelsAtPeriodEnd: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            stripeCustomerId: string;
+            stripeSubscriptionId: string;
+        };
+        ExportMyDataProfile: {
+            email: string;
+            displayName: string;
+            fullName: null | string;
+            phone: null | string;
+            cityCode: null | string;
+            language: null | string;
+            /** Format: date-time */
+            newsletterConsentedAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastLoginAt: null | string;
+            roles: string[];
+        };
+        ExportMyDataResponse: {
+            /** Format: date-time */
+            exportedAt: string;
+            note: string;
+            profile: components["schemas"]["ExportMyDataProfile"];
+            signInAccounts: components["schemas"]["ExportMyDataSignInAccount"][];
+            membership: null | components["schemas"]["ExportMyDataMembership"];
+            subscriptions: components["schemas"]["ExportMyDataPayment"][];
+            welcomeKits: components["schemas"]["ExportMyDataKit"][];
+            rsvps: components["schemas"]["ExportMyDataRsvp"][];
+            votes: components["schemas"]["ExportMyDataVote"][];
+            photos: components["schemas"]["ExportMyDataTaggedPhoto"][];
+            sessions: components["schemas"]["ExportMyDataSignedInDevice"][];
+        };
+        ExportMyDataRsvp: {
+            event: string;
+            /** Format: date-time */
+            startsAt: string;
+            answer: string;
+            /** Format: date-time */
+            answeredAt: string;
+        };
+        ExportMyDataSignedInDevice: {
+            browser: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        ExportMyDataSignInAccount: {
+            provider: string;
+            providerId: string;
+            /** Format: date-time */
+            linkedAt: string;
+        };
+        ExportMyDataTaggedPhoto: {
+            title: null | string;
+            url: null | string;
+            /** Format: date-time */
+            taggedAt: string;
+        };
+        ExportMyDataVote: {
+            poll: string;
+            secret: boolean;
+            /** Format: date-time */
+            votedAt: string;
+            choice: null | string;
+        };
         /** @enum {unknown} */
         FixtureStatus: "scheduled" | "postponed" | "cancelled" | "finished";
         GetAccountDeletionResponse: {
@@ -5760,6 +5875,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GetWhatsappGroupResponse"];
+                };
+            };
+        };
+    };
+    ExportMyData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportMyDataResponse"];
                 };
             };
         };
