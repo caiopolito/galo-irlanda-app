@@ -148,6 +148,7 @@ Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrin
 
 - **Auth**: link mágico + cookie de sessão com tabelas próprias (sem ASP.NET Identity — ADR 0014). Papéis: `admin`, `editor`, `member`.
 - **Google e Apple** (ADR 0039, `docs/integracoes/login-social.md`): `ExternalProviders` registra só o que está configurado (`Auth__Google__ClientId|ClientSecret`, `Auth__Apple__KeyId|PrivateKey`, `Auth__PublicApiUrl`). Conta criada assim não tem telefone (`PhoneReminder` no site).
+- **Dados da pessoa** (GDPR): `GET /api/account/export` (`ExportMyData`) baixa tudo que guardamos sobre quem está logado, sem segredos; dado pessoal novo entra lá e na exclusão (`DeleteAccount`).
 - **E-mail**: link de acesso e confirmação de cadastro têm limite por endereço (`EmailAllowance`: 1/min, 3/15 min, 6/dia). Envio que pode falhar usa `email.TrySendAsync` (vira `LogError`, sem o endereço); a resposta não pode revelar se a conta existe.
 - **Sócio**: "pagou, virou sócio" — `/join` (tarifa) → `/join/details` → Stripe Checkout → webhook `POST /stripe/webhook` cria o sócio (Stripe é a fonte da verdade da mensalidade).
 - **Planos e kit** (ADR 0025): quatro tarifas (`MembershipPlan`); os valores são lidos do Stripe por `PlanCatalog`, nunca fixos no código. A assinatura guarda `BillingInterval`; o kit pago vira `kit_orders` (independente da assinatura), entregue pelo `/admin/kits`.
