@@ -21,6 +21,11 @@ Certificates, Identifiers & Profiles:
 3. **Key** com *Sign in with Apple*; baixar o `.p8` (só dá uma vez) e anotar o **Key ID**.
 4. **Sign in with Apple for Email Communication**: registrar `galoirlanda.com` e `send.galoirlanda.com` (o envelope do Resend), senão e-mail para endereço escondido volta.
 
+## App nativo (ADR 0040)
+- **Google**: no mesmo projeto, um cliente **iOS** com o bundle id `com.galoirlanda.app` e o Team ID. Não tem segredo; o identificador está no `apps/mobile/app.config.ts`, que registra também o esquema de volta (o identificador ao contrário). O app usa o fluxo do navegador do sistema (`expo-auth-session`, PKCE e nonce).
+- **Apple**: o App ID `com.galoirlanda.app`, com *Sign in with Apple* agrupado no primário `com.galoirlanda.web`; o app usa o `expo-apple-authentication`.
+- A API que valida o `id_token` do app ainda não existe.
+
 ## Segredos
 
 | Nome | Valor |
