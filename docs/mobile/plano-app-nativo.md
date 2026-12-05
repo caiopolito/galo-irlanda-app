@@ -25,7 +25,7 @@
 | D5 | Link mágico abre o app por Universal Links; **código de 6 dígitos no e-mail** como alternativa | ADRs 0035 e 0040 |
 | D6 | Cadastro no app: só por Apple ou Google; por e-mail continua no site (Turnstile). App Attest só se o cadastro por e-mail for para o app | ADR 0040 |
 | D7 | Compatibilidade da API: só mudanças aditivas; `app-config` com versão mínima | ADR 0034. Os prefixos `/api/socio`/`/api/conta` e o papel `socio` já saíram (PR #23), então o app nasce só com os nomes novos |
-| D8 | Conta da Apple | **Aprovada.** Team ID `7R26LNGG2A`; Pass Type ID `pass.com.galoirlanda.card` criado; bundle id do app: `com.galoirlanda.app`, **a criar** como App ID no grupo do *Sign in with Apple* de `com.galoirlanda.web` (ADR 0040), com *Associated Domains*. Titular e validade do certificado no `docs/deploy.md` |
+| D8 | Conta da Apple | **Aprovada.** Team ID `7R26LNGG2A`; Pass Type ID `pass.com.galoirlanda.card` criado; bundle id do app: `com.galoirlanda.app`, App ID **criado** no grupo do *Sign in with Apple* de `com.galoirlanda.web` (ADR 0040), com *Associated Domains*. Titular e validade do certificado no `docs/deploy.md` |
 | D9 | Marca: ícone e loja com a logo do Galo Irlanda, não o escudo | ADR 0033 |
 | D10 | Idioma: o app também é pt-BR + EN. O site usa Paraglide (ADR 0031), com textos em `apps/web/messages/*.json` | Os catálogos ficam no site por enquanto. No início do app (PR 4), mover os que ele usar para os pacotes, depois de conferir se o Paraglide roda no Metro/Hermes (idioma pela conta/aparelho, sem URL); senão, o app lê os mesmos JSON com outra biblioteca. O `@galo/shared` já recebe o idioma de fora (`setIntlLocale`, `setApiErrorTexts`) e devolve códigos em vez de texto |
 
