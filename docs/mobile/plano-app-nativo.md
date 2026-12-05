@@ -1,6 +1,6 @@
 # Plano: app nativo (React Native)
 
-- Status: **Em andamento**. Conta do Apple Developer Program aprovada; ADRs 0033 a 0036 e 0040 aceitos; estrutura (PR 1) e Apple Wallet (PRs 2 e 3) entregues. Falta a API para o app e o `apps/mobile` (PR 4).
+- Status: **Em andamento**. Conta do Apple Developer Program aprovada; ADRs 0033 a 0036 e 0040 aceitos; estrutura (PR 1) e Apple Wallet (PRs 2 e 3) entregues. Do PR 4 já saíram a sessão por Bearer, o código por e-mail e o esqueleto do app; a Fase 1 começou com a entrada por código. Faltam Apple e Google nativos, `app-config`, AASA e a área do sócio.
 - Data: 2026-12-04 (atualizado em 2026-12-05)
 - Alvo inicial: **iOS**; Android depois, com o mesmo código.
 
@@ -168,7 +168,7 @@ Regras para uma trilha não travar a outra (ADR 0034):
 
 ## 6. Fases do app (depois da fundação)
 
-**Fase 1 — login**: componentes base (botão pílula, `FlapTile`, `StatusPill`, card); Apple e Google nativos; e-mail → link mágico (universal link) ou código → Keychain → `useMe()`; TestFlight interno.
+**Fase 1 — login**: componentes base (botão pílula ✅, `FlapTile`, `StatusPill`, card); Apple e Google nativos; e-mail → código ✅ ou link mágico (universal link) → Keychain ✅ → `useMe()` ✅; sair ✅; TestFlight interno.
 
 **Fase 2 — paridade da área do sócio (MVP)**: saudação, carteirinha em cartão de embarque com QR (**cache offline**), próximo embarque com RSVP (Vou / Talvez / Não vou), horário sempre Dublin + Brasília; meus embarques, votações, benefícios, fotos em que apareço, documentos, perfil, exclusão de conta, "Adicionar à Wallet"; estado "ainda não é sócio" sem botão de compra; barra inferior Carteirinha · Jogos · Votações · Perfil; Dynamic Type, VoiceOver, alvos ≥ 44 pt.
 
