@@ -29,7 +29,7 @@ public sealed class MagicLinks(
                 .Where(t => t.UserId == user.Id && t.CreatedAt > now - EmailAllowance.Day)
                 .Select(t => t.CreatedAt)
                 .ToListAsync(ct);
-            if (!EmailAllowance.Allows(sentToday, now)) return true;
+            if (email.SpendsQuota && !EmailAllowance.Allows(sentToday, now)) return true;
 
             db.LoginTokens.Add(row);
             await db.SaveChangesAsync(ct);

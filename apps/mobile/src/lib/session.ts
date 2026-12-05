@@ -1,8 +1,9 @@
 import * as SecureStore from "expo-secure-store";
+import { storageScope } from "./config";
 import { forget } from "./offline";
 
 // O token da sessão só no Keychain, nunca em armazenamento comum (ADR 0035).
-const KEY = "galo.session";
+const KEY = `galo.session${storageScope}`;
 
 let cached: string | null | undefined;
 

@@ -121,6 +121,17 @@ public sealed class MagicLinkTests(ApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task No_address_limit_when_nothing_is_really_sent()
+    {
+        api.Email.SpendsQuota = false;
+        var browser = api.CreateBrowserClient();
+
+        for (var i = 0; i <= EmailAllowance.MaxPerDay; i++) await RequestLink(browser, EditorEmail);
+
+        Assert.Equal(EmailAllowance.MaxPerDay + 1, api.Email.Sent.Count);
+    }
+
+    [Fact]
     public async Task Simultaneous_requests_send_one_email()
     {
         await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => RequestLink(api.CreateBrowserClient(), EditorEmail)));

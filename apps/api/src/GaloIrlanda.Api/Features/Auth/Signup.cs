@@ -77,7 +77,7 @@ public static class Signup
             .Where(r => r.Email == address && r.CreatedAt > now - EmailAllowance.Day)
             .Select(r => r.CreatedAt)
             .ToListAsync(ct);
-        if (!EmailAllowance.Allows(sentToday, now)) return response;
+        if (email.SpendsQuota && !EmailAllowance.Allows(sentToday, now)) return response;
 
         var (token, hash) = LoginTokenCodec.Create();
         var pending = new SignupRequest

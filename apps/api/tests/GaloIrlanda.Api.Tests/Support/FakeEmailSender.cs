@@ -10,6 +10,9 @@ public sealed partial class FakeEmailSender : IEmailSender
     /// <summary>Simula o provedor recusando o envio (cota esgotada, fora do ar).</summary>
     public bool Fail { get; set; }
 
+    /// <summary><c>false</c> imita o envio de desenvolvimento, que só escreve no log.</summary>
+    public bool SpendsQuota { get; set; } = true;
+
     public Task SendAsync(EmailMessage message, CancellationToken ct)
     {
         if (Fail) throw new HttpRequestException("429 daily_quota_exceeded");

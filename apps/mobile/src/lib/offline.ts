@@ -1,10 +1,12 @@
 import { File, Paths } from "expo-file-system";
+import { storageScope } from "./config";
 
 // Cópias que abrem sem rede (a carteirinha no porão do pub). Somem junto com a sessão.
 const NAMES = ["me", "card"] as const;
 type Name = (typeof NAMES)[number];
 
-const fileFor = (name: Name) => new File(Paths.document, `galo-${name}.json`);
+const fileFor = (name: Name) =>
+	new File(Paths.document, `galo${storageScope}-${name}.json`);
 
 function read<T>(name: Name): { data: T; savedAt: number } | undefined {
 	try {

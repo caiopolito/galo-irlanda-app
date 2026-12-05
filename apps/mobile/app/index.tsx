@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { API_URL, isProductionApi } from "../src/lib/config";
 import { useMe, useSignOut } from "../src/lib/me";
 import { texts } from "../src/lib/texts";
 import { Button } from "../src/ui/Button";
@@ -32,6 +33,8 @@ export default function Home() {
 				</View>
 				<Account />
 			</View>
+			{/* Para não confundir qual banco está respondendo. */}
+			{!isProductionApi && <Text style={styles.legal}>API: {API_URL}</Text>}
 			<Text style={styles.legal}>{texts.legal}</Text>
 		</SafeAreaView>
 	);

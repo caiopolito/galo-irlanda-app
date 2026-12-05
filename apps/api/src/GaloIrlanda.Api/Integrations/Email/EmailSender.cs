@@ -8,6 +8,9 @@ public sealed record EmailMessage(string To, string Subject, string Html, string
 public interface IEmailSender
 {
     Task SendAsync(EmailMessage message, CancellationToken ct);
+
+    /// <summary><c>false</c> quando nada sai de verdade: sem cota para proteger, o limite por endereço não vale.</summary>
+    bool SpendsQuota => true;
 }
 
 public sealed class EmailOptions
@@ -64,6 +67,8 @@ public static class EmailDelivery
 /// <summary>Só em desenvolvimento: escreve o e-mail no log (inclusive o link de acesso).</summary>
 public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> log) : IEmailSender
 {
+    public bool SpendsQuota => false;
+
     public Task SendAsync(EmailMessage message, CancellationToken ct)
     {
         log.LogWarning("E-mail de desenvolvimento para {To} — {Subject}\n{Text}", message.To, message.Subject, message.Text);
