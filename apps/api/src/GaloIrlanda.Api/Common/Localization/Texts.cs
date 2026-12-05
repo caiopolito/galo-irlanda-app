@@ -21,6 +21,7 @@ public static class Texts
     public static string CityNotFound => Get();
     public static string HumanCheckFailed => Get();
     public static string SignupUnavailable => Get();
+    public static string EmailUnavailable => Get();
     public static string SignupSent => Get();
     public static string SignupLinkInvalid => Get();
     public static string MagicLinkSent => Get();

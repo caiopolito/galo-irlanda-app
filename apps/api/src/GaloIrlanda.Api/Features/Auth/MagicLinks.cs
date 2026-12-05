@@ -7,33 +7,40 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GaloIrlanda.Api.Features.Auth;
 
-/// <summary>Cria o link de acesso e manda por e-mail, no máximo 3 por endereço a cada 15 minutos.</summary>
-public sealed class MagicLinks(AppDbContext db, IEmailSender email, IConfiguration configuration, TimeProvider clock)
+/// <summary>Cria o link de acesso e manda por e-mail, dentro do limite por endereço (<see cref="EmailAllowance"/>).</summary>
+public sealed class MagicLinks(
+    AppDbContext db, IEmailSender email, IConfiguration configuration, TimeProvider clock, ILogger<MagicLinks> log)
 {
     public static readonly TimeSpan TokenLifetime = TimeSpan.FromMinutes(15);
-    public const int MaxPerWindow = 3;
 
-    public async Task SendAsync(User user, string? returnTo, CancellationToken ct)
+    /// <summary><c>false</c> só quando o envio falhou; pedido acima do limite não manda nada e devolve <c>true</c>.</summary>
+    public async Task<bool> SendAsync(User user, string? returnTo, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        var recent = await db.LoginTokens.CountAsync(
-            t => t.UserId == user.Id && t.CreatedAt > now - TokenLifetime, ct);
-        if (recent >= MaxPerWindow) return;
-
         var (token, hash) = LoginTokenCodec.Create();
-        db.LoginTokens.Add(new LoginToken
+        var row = new LoginToken { UserId = user.Id, TokenHash = hash, CreatedAt = now, ExpiresAt = now + TokenLifetime };
+        await using (var transaction = await db.Database.BeginTransactionAsync(ct))
         {
-            UserId = user.Id,
-            TokenHash = hash,
-            CreatedAt = now,
-            ExpiresAt = now + TokenLifetime,
-        });
-        await db.SaveChangesAsync(ct);
+            await EmailAllowance.LockAsync(db, user.Email, ct);
+            var sentToday = await db.LoginTokens
+                .Where(t => t.UserId == user.Id && t.CreatedAt > now - EmailAllowance.Day)
+                .Select(t => t.CreatedAt)
+                .ToListAsync(ct);
+            if (!EmailAllowance.Allows(sentToday, now)) return true;
+
+            db.LoginTokens.Add(row);
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
 
         // No idioma de quem está pedindo: é a tela que a pessoa está lendo.
         var page = Languages.Path(Languages.Current, "/sign-in");
         var link = $"{configuration["Site:PublicUrl"]}{page}?token={token}{ReturnPath.Query(returnTo)}";
-        await email.SendAsync(Message(user, link), ct);
+        if (await email.TrySendAsync(Message(user, link), log, "acesso", ct)) return true;
+
+        // E-mail que não saiu não gasta o limite de quem pediu.
+        await db.LoginTokens.Where(t => t.Id == row.Id).ExecuteDeleteAsync(ct);
+        return false;
     }
 
     private static EmailMessage Message(User user, string link)

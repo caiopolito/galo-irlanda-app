@@ -15,7 +15,8 @@ namespace GaloIrlanda.Api.Features.Membership;
 /// o papel <c>member</c> e o espelho da assinatura. Idempotente: rodar de novo não duplica nada.
 /// Para exigir aprovação no futuro, é aqui que a regra muda.
 /// </summary>
-public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfiguration configuration, TimeProvider clock)
+public sealed class ProvisionMember(
+    AppDbContext db, IEmailSender email, IConfiguration configuration, TimeProvider clock, ILogger<ProvisionMember> log)
 {
     private const string ReferralAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -104,8 +105,9 @@ public sealed class ProvisionMember(AppDbContext db, IEmailSender email, IConfig
         return member;
     }
 
+    /// <summary>A adesão já está gravada: boas-vindas que não saem não podem derrubar o webhook do Stripe.</summary>
     private Task SendWelcomeAsync(User user, Member member, CancellationToken ct) =>
-        email.SendAsync(Welcome(user, member.MemberNumber.ToString("0000")), ct);
+        email.TrySendAsync(Welcome(user, member.MemberNumber.ToString("0000")), log, "boas-vindas", ct);
 
     /// <summary>No idioma da pessoa: quem chama é o webhook do Stripe, que não tem um.</summary>
     private EmailMessage Welcome(User user, string number)

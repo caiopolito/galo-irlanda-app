@@ -85,6 +85,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await _respawner.ResetAsync(connection);
         DeployHook.Calls = 0;
         Email.Sent.Clear();
+        Email.Fail = false;
         Storage.Objects.Clear();
         Stripe.Reset();
         Turnstile.Result = TurnstileResult.Passed;

@@ -18,7 +18,6 @@ namespace GaloIrlanda.Api.Features.Auth;
 public static class Signup
 {
     public static readonly TimeSpan Lifetime = TimeSpan.FromHours(24);
-    private static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
 
     public sealed record Request(
         string FullName, string Email, string Phone, string? CityCode, bool Newsletter, string? TurnstileToken,
@@ -47,7 +46,7 @@ public static class Signup
 
     private static async Task<Results<Ok<Response>, ValidationProblem, ProblemHttpResult>> Handle(
         Request request, AppDbContext db, ITurnstileVerifier turnstile, MagicLinks links, IEmailSender email,
-        IConfiguration configuration, HttpContext http, TimeProvider clock, CancellationToken ct)
+        IConfiguration configuration, HttpContext http, TimeProvider clock, ILogger<Program> log, CancellationToken ct)
     {
         switch (await turnstile.CheckAsync(request.TurnstileToken, AuthModule.ClientIp(http), ct))
         {
@@ -65,16 +64,23 @@ public static class Signup
         var address = request.Email.Trim();
         if (await db.Users.FirstOrDefaultAsync(u => u.Email == address, ct) is { } existing)
         {
-            if (existing.Status == UserStatus.Active) await links.SendAsync(existing, request.ReturnTo, ct);
+            // Falha de envio responde igual para quem já tem conta e para quem não tem.
+            if (existing.Status == UserStatus.Active && !await links.SendAsync(existing, request.ReturnTo, ct))
+                return EmailDown();
             return response;
         }
 
         var now = clock.GetUtcNow();
-        if (await db.SignupRequests.CountAsync(r => r.Email == address && r.CreatedAt > now - Window, ct) >= MagicLinks.MaxPerWindow)
-            return response;
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await EmailAllowance.LockAsync(db, address, ct);
+        var sentToday = await db.SignupRequests
+            .Where(r => r.Email == address && r.CreatedAt > now - EmailAllowance.Day)
+            .Select(r => r.CreatedAt)
+            .ToListAsync(ct);
+        if (!EmailAllowance.Allows(sentToday, now)) return response;
 
         var (token, hash) = LoginTokenCodec.Create();
-        db.SignupRequests.Add(new SignupRequest
+        var pending = new SignupRequest
         {
             Email = address,
             FullName = request.FullName.Trim(),
@@ -85,14 +91,21 @@ public static class Signup
             TokenHash = hash,
             CreatedAt = now,
             ExpiresAt = now + Lifetime,
-        });
+        };
+        db.SignupRequests.Add(pending);
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         var page = Languages.Path(Languages.Current, "/sign-up/confirm");
         var link = $"{configuration["Site:PublicUrl"]}{page}?token={token}{ReturnPath.Query(request.ReturnTo)}";
-        await email.SendAsync(Message(address, request.FullName.Trim(), link), ct);
-        return response;
+        if (await email.TrySendAsync(Message(address, request.FullName.Trim(), link), log, "cadastro", ct))
+            return response;
+
+        await db.SignupRequests.Where(r => r.Id == pending.Id).ExecuteDeleteAsync(ct);
+        return EmailDown();
     }
+
+    private static ProblemHttpResult EmailDown() => TypedResults.Problem(statusCode: 503, title: Texts.EmailUnavailable);
 
     private static ValidationProblem Invalid(string field, string message) =>
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });

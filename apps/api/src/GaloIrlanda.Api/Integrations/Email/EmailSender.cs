@@ -39,6 +39,28 @@ public sealed class ResendEmailSender(HttpClient http, IOptions<EmailOptions> op
     }
 }
 
+public static class EmailDelivery
+{
+    /// <summary>
+    /// Envia sem derrubar quem chamou: falha do provedor (cota esgotada, fora do ar) vira <c>LogError</c>, que
+    /// chega ao Sentry, e <c>false</c>. O endereço não vai para o log.
+    /// </summary>
+    public static async Task<bool> TrySendAsync(
+        this IEmailSender sender, EmailMessage message, ILogger log, string kind, CancellationToken ct)
+    {
+        try
+        {
+            await sender.SendAsync(message, ct);
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            log.LogError(ex, "Não foi possível enviar o e-mail de {Kind}", kind);
+            return false;
+        }
+    }
+}
+
 /// <summary>Só em desenvolvimento: escreve o e-mail no log (inclusive o link de acesso).</summary>
 public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> log) : IEmailSender
 {
