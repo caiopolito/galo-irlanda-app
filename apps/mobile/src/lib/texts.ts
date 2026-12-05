@@ -32,6 +32,22 @@ export const texts = english
 			confirm: "Sign in",
 			again: "Use another e-mail or ask again",
 			back: "Back",
+			myCard: "My membership card",
+			boardingPass: "Boarding pass",
+			activeChip: "ACTIVE MEMBER",
+			season: (year: number) => `SEASON ${year}`,
+			passenger: "Passenger",
+			number: "No.",
+			validUntil: "Valid until",
+			pending: "Pending",
+			plan: "Plan",
+			monthly: "Monthly",
+			yearly: "Yearly",
+			qr: "Membership card QR code",
+			showAtPub: "Show it at the partner pub to get your member discount.",
+			noCard: "This account has no membership card.",
+			savedCopy: (date: string) =>
+				`No connection: this is the copy saved on ${date}. Scanning the QR checks it live.`,
 		}
 	: {
 			tagline: "O Galo nunca joga sozinho.",
@@ -56,6 +72,22 @@ export const texts = english
 			confirm: "Entrar",
 			again: "Usar outro e-mail ou pedir de novo",
 			back: "Voltar",
+			myCard: "Minha carteirinha",
+			boardingPass: "Cartão de embarque",
+			activeChip: "SÓCIO ATIVO",
+			season: (year: number) => `TEMPORADA ${year}`,
+			passenger: "Passageiro",
+			number: "Nº",
+			validUntil: "Válido até",
+			pending: "Pendente",
+			plan: "Tarifa",
+			monthly: "Mensal",
+			yearly: "Anual",
+			qr: "QR code da carteirinha",
+			showAtPub: "Mostre no pub parceiro pra ganhar o desconto de sócio.",
+			noCard: "Esta conta não tem carteirinha.",
+			savedCopy: (date: string) =>
+				`Sem conexão: esta é a cópia guardada em ${date}. Quem lê o QR confere na hora.`,
 		};
 
 setApiErrorTexts(
