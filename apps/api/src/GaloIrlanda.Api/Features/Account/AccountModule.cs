@@ -16,6 +16,7 @@ public static class AccountModule
         GetAccountDeletion.Map(groups.Account);
         DeleteAccount.Map(groups.Account);
         GetWhatsappGroup.Map(groups.Account);
+        ExportMyData.Map(groups.Account);
 
         Unsubscribe.Map(groups.Public.MapGroup("/newsletter").WithTags("Público"));
         ExportNewsletter.Map(groups.Admin.MapGroup("/newsletter").WithTags("Admin · Usuários")

@@ -330,6 +330,8 @@ photo_tags(photo_id, user_id, status IN ('approved','removed'), tagged_by, creat
 
 ## Retenção (GDPR)
 
+A cópia dos dados da própria pessoa sai em `GET /api/account/export` (`ExportMyData`): tabela ou coluna nova sobre alguém precisa entrar lá.
+
 | Dado | Regra |
 |---|---|
 | `login_tokens` | apagados 24 h após expirar |
