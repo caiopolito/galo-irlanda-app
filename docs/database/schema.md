@@ -7,7 +7,8 @@ Referência de desenho do banco (PostgreSQL no Neon). A **fonte da verdade** sã
 ```
 users 1─N user_roles            (admin | editor | member)
 users 1─N login_tokens          (hash, uso único, 15 min; limite por endereço: 1 por minuto,
-                                 3 a cada 15 min, 6 por dia, como em signup_requests)
+                                 3 a cada 15 min, 6 por dia, como em signup_requests; pedido do app
+                                 leva code_hash do código de 6 dígitos e code_attempts, ADR 0040)
 users 1─N external_logins       (PK provider 'google'|'apple' + subject; ADR 0039; apagado com a conta)
 users 1─N sessions              (cookie opaco ou token do app, ADR 0035; só o hash no banco)
 users 1─N audit_log.actor       (ON DELETE SET NULL)
@@ -57,7 +58,9 @@ CREATE TABLE login_tokens (
   token_hash   bytea NOT NULL UNIQUE,              -- SHA-256 (32 bytes)
   created_at   timestamptz NOT NULL,
   expires_at   timestamptz NOT NULL,
-  consumed_at  timestamptz
+  consumed_at  timestamptz,
+  code_hash    bytea,                             -- SHA-256 de "id:código"; só em pedido do app
+  code_attempts smallint NOT NULL DEFAULT 0       -- até 5
 );
 CREATE INDEX ix_login_tokens_user_created ON login_tokens (user_id, created_at DESC);
 

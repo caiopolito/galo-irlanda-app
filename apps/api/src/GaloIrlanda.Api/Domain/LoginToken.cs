@@ -12,6 +12,9 @@ public sealed class LoginToken
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset ExpiresAt { get; init; }
     public DateTimeOffset? ConsumedAt { get; set; }
+    /// <summary>Hash do código de 6 dígitos que vai no mesmo e-mail quando o pedido é do app (ADR 0040).</summary>
+    public byte[]? CodeHash { get; set; }
+    public short CodeAttempts { get; set; }
 }
 
 internal sealed class LoginTokenConfiguration : IEntityTypeConfiguration<LoginToken>

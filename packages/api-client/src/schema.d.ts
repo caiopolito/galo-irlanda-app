@@ -926,6 +926,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/magic-link/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** O app entra com o código do e-mail */
+        post: operations["ConsumeSignInCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/me": {
         parameters: {
             query?: never;
@@ -1433,6 +1450,18 @@ export interface components {
             displayName: string;
             roles: string[];
             sessionToken?: null | string;
+        };
+        ConsumeSignInCodeRequest: {
+            email: string;
+            code: string;
+        };
+        ConsumeSignInCodeResponse: {
+            sessionToken: string;
+            /** Format: uuid */
+            id: string;
+            email: string;
+            displayName: string;
+            roles: string[];
         };
         CreateCityRequest: {
             code: string;
@@ -2440,6 +2469,7 @@ export interface components {
         RequestMagicLinkRequest: {
             email: string;
             returnTo?: null | string;
+            client?: null | string;
         };
         RequestMagicLinkResponse: {
             message: string;
@@ -5083,6 +5113,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConsumeMagicLinkResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+        };
+    };
+    ConsumeSignInCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsumeSignInCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsumeSignInCodeResponse"];
                 };
             };
             /** @description Bad Request */
