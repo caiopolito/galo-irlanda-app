@@ -4,6 +4,7 @@ import { LoadError } from "#/components/feedback/LoadError";
 import { PageLoader } from "#/components/feedback/PageLoader";
 import { SimpleHeader } from "#/components/layout/SimpleHeader";
 import { DeleteAccount } from "#/features/account/DeleteAccount";
+import { PhoneReminder } from "#/features/account/PhoneReminder";
 import { ProfileForm } from "#/features/account/ProfileForm";
 import { Sessions } from "#/features/account/Sessions";
 import { SignInRedirect } from "#/features/account/SignInRedirect";
@@ -65,6 +66,7 @@ function Account() {
 							</p>
 						)}
 					</section>
+					<PhoneReminder link={false} />
 					<ProfileForm key={account.data.version} account={account.data} />
 					<Sessions />
 					<DeleteAccount email={account.data.email} />

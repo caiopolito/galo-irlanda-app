@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LoadError } from "#/components/feedback/LoadError";
 import { PageLoader } from "#/components/feedback/PageLoader";
 import { SimpleHeader } from "#/components/layout/SimpleHeader";
+import { PhoneReminder } from "#/features/account/PhoneReminder";
 import { RedirectOnce } from "#/features/account/RedirectOnce";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { Notice } from "#/features/admin/ui/Notice";
@@ -38,6 +39,7 @@ function Group() {
 			<main className={styles.result}>
 				<h1 className={styles.title}>{m.group_title()}</h1>
 				<Invite />
+				<PhoneReminder />
 			</main>
 		</>
 	);

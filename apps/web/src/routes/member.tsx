@@ -10,6 +10,7 @@ import { Brand } from "#/components/layout/Brand";
 import { SectionLink } from "#/components/layout/SectionLink";
 import { SimpleHeader } from "#/components/layout/SimpleHeader";
 import { AccountMenu } from "#/features/account/AccountMenu";
+import { PhoneReminder } from "#/features/account/PhoneReminder";
 import { SignInRedirect } from "#/features/account/SignInRedirect";
 import { useMe } from "#/features/admin/hooks/useMe";
 import { Notice } from "#/features/admin/ui/Notice";
@@ -146,6 +147,9 @@ function MemberShell() {
 					<AccountMenu />
 				</div>
 			</header>
+			<div className={styles.reminder}>
+				<PhoneReminder />
+			</div>
 			<Outlet />
 			<nav aria-label={m.member_area()} className={styles.bottomNav}>
 				{BOTTOM_NAV.map((item) =>

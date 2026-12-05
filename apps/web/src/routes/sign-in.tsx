@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { PageLoader } from "#/components/feedback/PageLoader";
 import { Logo } from "#/components/ui/Logo";
 import { RedirectOnce } from "#/features/account/RedirectOnce";
+import { SocialSignIn } from "#/features/account/SocialSignIn";
 import { meQueryKey, useMe } from "#/features/admin/hooks/useMe";
 import { AdminButton } from "#/features/admin/ui/AdminButton";
 import styles from "#/features/admin/ui/admin.module.css";
@@ -18,9 +19,11 @@ export const Route = createFileRoute("/sign-in")({
 	ssr: false,
 	validateSearch: (
 		search: Record<string, unknown>,
-	): { token?: string; returnTo?: string } => ({
+	): { token?: string; returnTo?: string; error?: string } => ({
 		token: typeof search.token === "string" ? search.token : undefined,
 		returnTo: safeReturnPath(search.returnTo),
+		// Volta do Google/Apple que não deu certo (ADR 0039).
+		error: typeof search.error === "string" ? search.error : undefined,
 	}),
 	head: () => ({
 		meta: [{ title: m.signin_title() }, { name: "robots", content: "noindex" }],
@@ -29,7 +32,7 @@ export const Route = createFileRoute("/sign-in")({
 });
 
 function Login() {
-	const { token, returnTo } = Route.useSearch();
+	const { token, returnTo, error } = Route.useSearch();
 	const me = useMe();
 	// Já logado e sem link para consumir: segue para onde ia.
 	const [arrived] = useState(() => !token);
@@ -51,7 +54,10 @@ function Login() {
 					<ConsumeToken token={token} returnTo={returnTo} />
 				) : (
 					<>
-						<RequestLink returnTo={returnTo} />
+						{error && <Notice tone="error">{externalError(error)}</Notice>}
+						<SocialSignIn returnTo={returnTo} startOpen={Boolean(error)}>
+							<RequestLink returnTo={returnTo} />
+						</SocialSignIn>
 						<p className={styles.muted}>
 							{m.no_account()}{" "}
 							<Link to="/sign-up" search={{ returnTo }}>
@@ -63,6 +69,13 @@ function Login() {
 			</div>
 		</main>
 	);
+}
+
+function externalError(code: string) {
+	if (code === "link") return m.signin_external_link();
+	if (code === "email") return m.signin_external_email();
+	if (code === "account") return m.signin_external_account();
+	return m.signin_external_failed();
 }
 
 function RequestLink({ returnTo }: { returnTo: string | undefined }) {

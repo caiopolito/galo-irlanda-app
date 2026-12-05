@@ -50,6 +50,10 @@ const sections: readonly Section[] = [
 		],
 	],
 	[
+		"Botão de entrada do Google (regras de marca dele): só nele",
+		[color("white"), color("googleLine"), color("googleText")],
+	],
+	[
 		'Fundo claro ("papel")',
 		[
 			color("paper"),
