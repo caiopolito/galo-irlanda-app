@@ -111,6 +111,7 @@
 	"create_free": "Criar conta grátis",
 	"signin_sent": "Se o e-mail estiver cadastrado, enviamos um link de acesso. Ele vale por 15 minutos.",
 	"check_inbox": "Confira a caixa de entrada (e o spam) de",
+	"signin_missing": "Não chegou? Dá para pedir outro depois de um minuto, algumas vezes por dia.",
 	"signin_lead": "Mandamos um link de acesso para o seu e-mail. Sem senha.",
 	"sending_link": "Enviando o link…",
 	"send_link": "Enviar link de acesso",

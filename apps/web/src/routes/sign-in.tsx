@@ -86,7 +86,8 @@ function RequestLink({ returnTo }: { returnTo: string | undefined }) {
 	if (request.isSuccess) {
 		return (
 			<Notice tone="success">
-				{m.signin_sent()} {m.check_inbox()} <strong>{email}</strong>.
+				{m.signin_sent()} {m.check_inbox()} <strong>{email}</strong>.{" "}
+				{m.signin_missing()}
 			</Notice>
 		);
 	}
