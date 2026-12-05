@@ -1,10 +1,7 @@
 import { createApiClient } from "@galo/api-client";
 import { intlLocale } from "@galo/shared";
+import { API_URL } from "./config";
 import { readToken } from "./session";
-
-/** Produção por padrão; para apontar a uma API local, `EXPO_PUBLIC_API_URL=http://<ip-do-pc>:5137`. */
-export const API_URL =
-	process.env.EXPO_PUBLIC_API_URL ?? "https://api.galoirlanda.com";
 
 // Sem cookies: o app se identifica pelo token da sessão (ADR 0035).
 export const api = createApiClient(API_URL, { withCredentials: false });

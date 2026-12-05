@@ -14,6 +14,7 @@
     "dev:mobile": "npm run start -w galo-irlanda-mobile",
     "check:mobile": "npm run check -w galo-irlanda-mobile && npm run typecheck -w galo-irlanda-mobile",
     "dev:api": "dotnet run --project apps/api/src/GaloIrlanda.Api",
+    "dev:api:app": "dotnet run --project apps/api/src/GaloIrlanda.Api -- --urls http://0.0.0.0:5137 --Email:ResendApiKey=",
     "test:api": "dotnet test apps/api/GaloIrlanda.slnx",
     "test:web": "npm run test -w apps/web",
     "db:up": "docker compose up -d db",
