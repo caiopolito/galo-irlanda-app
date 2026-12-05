@@ -52,6 +52,8 @@ public static class Texts
     public static string MagicLinkEmailAction => Get();
     public static string MagicLinkEmailTextAction(object value) => Format(value);
     public static string MagicLinkEmailNote => Get();
+    public static string MagicLinkEmailCode(object value) => Format(value);
+    public static string SignInCodeInvalid => Get();
     public static string SignupEmailSubject => Get();
     public static string SignupEmailAction => Get();
     public static string SignupEmailTextAction(object value) => Format(value);

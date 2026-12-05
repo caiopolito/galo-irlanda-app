@@ -43,6 +43,8 @@
   <data name="EmailGreeting" xml:space="preserve"><value>Fala, {0}!</value></data>
   <data name="MagicLinkEmailAction" xml:space="preserve"><value>Clique aqui para entrar no Galo Irlanda</value></data>
   <data name="MagicLinkEmailTextAction" xml:space="preserve"><value>Entre no Galo Irlanda por este link: {0}</value></data>
+  <data name="MagicLinkEmailCode" xml:space="preserve"><value>Ou digite este código no app: {0}</value></data>
+  <data name="SignInCodeInvalid" xml:space="preserve"><value>Código inválido ou expirado. Peça um novo.</value></data>
   <data name="MagicLinkEmailNote" xml:space="preserve"><value>O link vale por 15 minutos e só funciona uma vez. Se não foi você que pediu, é só ignorar.</value></data>
   <data name="SignupEmailSubject" xml:space="preserve"><value>Confirme sua conta no Galo Irlanda</value></data>
   <data name="SignupEmailAction" xml:space="preserve"><value>Clique aqui para confirmar sua conta no Galo Irlanda</value></data>

@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace GaloIrlanda.Api.Features.Auth;
@@ -13,6 +15,14 @@ public static class LoginTokenCodec
         var bytes = RandomNumberGenerator.GetBytes(TokenBytes);
         return (WebEncoders.Base64UrlEncode(bytes), SHA256.HashData(bytes));
     }
+
+    /// <summary>
+    /// Código de 6 dígitos para digitar. O hash leva o id do pedido: o mesmo código em dois pedidos não se parece.
+    /// </summary>
+    public static string CreateCode() => RandomNumberGenerator.GetInt32(1_000_000).ToString("000000", CultureInfo.InvariantCulture);
+
+    public static byte[] HashCode(Guid requestId, string code) =>
+        SHA256.HashData(Encoding.UTF8.GetBytes($"{requestId:N}:{code}"));
 
     public static bool TryHash(string token, out byte[] hash)
     {

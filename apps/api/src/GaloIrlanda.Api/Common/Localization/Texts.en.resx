@@ -43,6 +43,8 @@
   <data name="EmailGreeting" xml:space="preserve"><value>Alright, {0}!</value></data>
   <data name="MagicLinkEmailAction" xml:space="preserve"><value>Click here to sign in to Galo Irlanda</value></data>
   <data name="MagicLinkEmailTextAction" xml:space="preserve"><value>Sign in to Galo Irlanda with this link: {0}</value></data>
+  <data name="MagicLinkEmailCode" xml:space="preserve"><value>Or type this code in the app: {0}</value></data>
+  <data name="SignInCodeInvalid" xml:space="preserve"><value>This code is invalid or has expired. Ask for a new one.</value></data>
   <data name="MagicLinkEmailNote" xml:space="preserve"><value>The link is valid for 15 minutes and works only once. If you didn't ask for it, just ignore this.</value></data>
   <data name="SignupEmailSubject" xml:space="preserve"><value>Confirm your Galo Irlanda account</value></data>
   <data name="SignupEmailAction" xml:space="preserve"><value>Click here to confirm your Galo Irlanda account</value></data>

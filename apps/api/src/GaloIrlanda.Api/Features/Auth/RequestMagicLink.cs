@@ -16,14 +16,21 @@ public static class RequestMagicLink
 {
     public static readonly TimeSpan TokenLifetime = MagicLinks.TokenLifetime;
 
-    /// <summary><c>ReturnTo</c>: caminho do site para voltar depois de entrar.</summary>
-    public sealed record Request(string Email, string? ReturnTo = null);
+    /// <summary>
+    /// <c>ReturnTo</c>: caminho do site para voltar depois de entrar. <c>Client</c>: <c>native</c> (o app) pede
+    /// também o código de 6 dígitos no e-mail.
+    /// </summary>
+    public sealed record Request(string Email, string? ReturnTo = null, string? Client = null);
 
     public sealed record Response(string Message);
 
     public sealed class Validator : AbstractValidator<Request>
     {
-        public Validator() => RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(254);
+        public Validator()
+        {
+            RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(254);
+            RuleFor(x => x.Client).Must(c => c is null or NativeSession.Client).WithMessage(_ => Texts.RequestInvalid);
+        }
     }
 
     public static void Map(RouteGroupBuilder group) =>
@@ -37,7 +44,8 @@ public static class RequestMagicLink
     {
         var user = await db.Users.FirstOrDefaultAsync(
             u => u.Email == request.Email.Trim() && u.Status == UserStatus.Active, ct);
-        if (user is not null) await links.SendAsync(user, request.ReturnTo, ct);
+        if (user is not null)
+            await links.SendAsync(user, request.ReturnTo, ct, withCode: request.Client == NativeSession.Client);
 
         return TypedResults.Ok(new Response(Texts.MagicLinkSent));
     }
