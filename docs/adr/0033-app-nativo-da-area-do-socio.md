@@ -1,6 +1,6 @@
 # 0033. App nativo para a área do sócio
 
-- Status: Proposto
+- Status: Aceito
 - Data: 2026-12-04
 
 ## Contexto

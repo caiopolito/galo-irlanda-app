@@ -1,6 +1,6 @@
 # 0035. Sessão no app nativo
 
-- Status: Proposto
+- Status: Aceito
 - Data: 2026-12-04
 
 ## Contexto
