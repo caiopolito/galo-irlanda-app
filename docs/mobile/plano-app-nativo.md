@@ -117,7 +117,9 @@ O iPhone adiciona um `.pkpass` baixado do Safari, sem app. Ao lado do Google Wal
 | `feat(api): sign in with apple and google from the app` | ADR 0040: `POST` com o `id_token` do aparelho (assinatura, emissor, audiência do app, nonce), reaproveitando o `ExternalSignIn`; devolve `sessionToken`. Testes com o provedor de mentira |
 | `feat(api): app config with minimum supported version` | `GET /api/public/app-config` → `{ minSupportedVersion }` (config `App__MinSupportedVersion`) |
 | `feat(web): serve apple app site association` | `apps/web/public/.well-known/apple-app-site-association` com Team ID + bundle id, cobrindo `/sign-in`, `/sign-up/confirm` e as versões com `/en`. A verificação da carteirinha (`/en/card/*`, ADR 0032) continua no site: quem lê o QR é o pub |
-| `feat(mobile): scaffold expo app` | `apps/mobile` nos `workspaces`; Expo (SDK estável com o mesmo React 19.x do web), Expo Router, fontes, `@galo/tokens`, `metro.config.js` enxergando a raiz; uma tela que chama `GET /api/health` pelo client compartilhado; `app.config.ts` com o bundle id; `eas.json` (development/preview/production); job `mobile-checks` no CI |
+| `feat(mobile): scaffold expo app` ✅ | `apps/mobile` nos `workspaces`; Expo (SDK estável com o mesmo React 19.x do web), Expo Router, fontes, `@galo/tokens`, `metro.config.js` enxergando a raiz; uma tela que chama `GET /api/health` pelo client compartilhado; `app.config.ts` com o bundle id; `eas.json` (development/preview/production); job `mobile-checks` no CI |
+
+Esqueleto entregue: Expo SDK 58 (React 19.3.0, fixado no repositório todo por `overrides`), uma tela com a marca, os relógios de Dublin e Brasília e a checagem de `/health`; job "App · Biome, tipos e bundle" no CI. Como abrir no iPhone: [`rodar-no-iphone.md`](rodar-no-iphone.md).
 | `chore: regenerate api client` | `npm run api:types` |
 
 Critério de pronto: o web continua usando cookie sem perceber nada; um `curl` com Bearer acessa `/api/member/me`; o app abre no simulador e mostra a resposta do `/api/health`.

@@ -13,6 +13,7 @@ Antes de mexer em algo grande, leia a fonte da verdade:
 
 ```
 apps/web             TanStack Start (React 19 + Vite 8) — SSR na Cloudflare Workers
+apps/mobile          app nativo (Expo + Expo Router, iOS primeiro; ADRs 0033–0036, 0040). `npm run dev:mobile`; `docs/mobile/rodar-no-iphone.md`
 apps/cron            Worker da Cloudflare que chama o tick da API de hora em hora (ADR 0038)
 apps/api             .NET 10, Minimal APIs, Vertical Slice — Fly.io, Postgres (Neon) via EF Core
 packages/api-client  client TypeScript (openapi-fetch) gerado do OpenAPI da API
@@ -44,6 +45,8 @@ npm run test:packages  # Vitest dos pacotes
 npm run tokens -w @galo/tokens  # regenera packages/tokens/tokens.css depois de mudar src/tokens.ts
 npm run test:api       # xUnit v3 + Testcontainers (precisa de Docker)
 npm run build:web
+npm run dev:mobile     # app no Expo (rodar no PowerShell ou no Mac, não no WSL)
+npm run check:mobile   # Biome + tsc do app
 ```
 
 Nova migration:

@@ -4,12 +4,15 @@
   "workspaces": [
     "apps/web",
     "apps/cron",
+    "apps/mobile",
     "packages/*"
   ],
   "scripts": {
     "dev:web": "npm run dev -w apps/web",
     "build:web": "npm run build -w apps/web",
     "check:web": "npm run check -w apps/web && npm run typecheck -w apps/web",
+    "dev:mobile": "npm run start -w galo-irlanda-mobile",
+    "check:mobile": "npm run check -w galo-irlanda-mobile && npm run typecheck -w galo-irlanda-mobile",
     "dev:api": "dotnet run --project apps/api/src/GaloIrlanda.Api",
     "test:api": "dotnet test apps/api/GaloIrlanda.slnx",
     "test:web": "npm run test -w apps/web",
@@ -22,5 +25,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.5"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   }
 }
