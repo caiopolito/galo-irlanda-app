@@ -113,7 +113,7 @@ O iPhone adiciona um `.pkpass` baixado do Safari, sem app. Ao lado do Google Wal
 | Commit | O que faz |
 |---|---|
 | `feat(api): bearer sessions for native clients` ✅ | ADR 0035: `ConsumeMagicLink` (e `ConfirmSignup`) aceitam `client: "native"` e devolvem `sessionToken`; esquema de auth que escolhe Bearer quando há `Authorization` e cookie nos demais; só o SHA-256 do token no banco; sair e "sair de todos" revogam; sessões listadas em `/account` mostram o aparelho. Testes de integração (caminho feliz, token inválido/revogado, cookie continua igual) |
-| `feat(api): sign in with an emailed code` | Código de 6 dígitos no mesmo e-mail do link (D5): validade curta, poucas tentativas, consumo atômico, rate limit por e-mail e IP |
+| `feat(api): sign in with an emailed code` ✅ | Código de 6 dígitos no mesmo e-mail do link (D5): validade curta, poucas tentativas, consumo atômico, rate limit por e-mail e IP |
 | `feat(api): sign in with apple and google from the app` | ADR 0040: `POST` com o `id_token` do aparelho (assinatura, emissor, audiência do app, nonce), reaproveitando o `ExternalSignIn`; devolve `sessionToken`. Testes com o provedor de mentira |
 | `feat(api): app config with minimum supported version` | `GET /api/public/app-config` → `{ minSupportedVersion }` (config `App__MinSupportedVersion`) |
 | `feat(web): serve apple app site association` | `apps/web/public/.well-known/apple-app-site-association` com Team ID + bundle id, cobrindo `/sign-in`, `/sign-up/confirm` e as versões com `/en`. A verificação da carteirinha (`/en/card/*`, ADR 0032) continua no site: quem lê o QR é o pub |
