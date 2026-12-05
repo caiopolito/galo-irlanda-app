@@ -12,7 +12,7 @@ public static class Logout
 {
     public static void Map(RouteGroupBuilder group)
     {
-        group.MapPost("/logout", (Delegate)Handle)
+        group.MapPost("/logout", Handle)
             .WithName(nameof(Logout))
             .WithSummary("Sai neste dispositivo");
 
@@ -22,8 +22,10 @@ public static class Logout
             .RequireAuthorization();
     }
 
-    private static async Task<NoContent> Handle(HttpContext http)
+    private static async Task<NoContent> Handle(HttpContext http, SessionTicketStore sessions)
     {
+        // O app não tem cookie para apagar: revoga a sessão do token que mandou.
+        if (NativeSession.Token(http.Request) is { } token) await sessions.RemoveAsync(token);
         await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return TypedResults.NoContent();
     }

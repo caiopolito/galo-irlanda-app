@@ -1,5 +1,7 @@
 using System.Threading.RateLimiting;
+using GaloIrlanda.Api.Common.Auth;
 using GaloIrlanda.Api.Common.Http;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace GaloIrlanda.Api.Features.Auth;
@@ -12,6 +14,8 @@ public static class AuthModule
     {
         services.AddSingleton<SessionTicketStore>();
         services.AddScoped<MagicLinks>();
+        new AuthenticationBuilder(services)
+            .AddScheme<AuthenticationSchemeOptions, BearerSessionHandler>(AuthSchemes.Bearer, null);
         services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
             .Configure<SessionTicketStore>((options, store) => options.SessionStore = store);
 
