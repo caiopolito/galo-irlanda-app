@@ -1,7 +1,7 @@
 # Plano: app nativo (React Native)
 
-- Status: **Em andamento**. Conta do Apple Developer Program aprovada; ADR 0034 aceito (PR 1, estrutura); 0033, 0035 e 0036 propostos.
-- Data: 2026-12-04
+- Status: **Em andamento**. Conta do Apple Developer Program aprovada; ADRs 0033 a 0036 e 0040 aceitos; estrutura (PR 1) e Apple Wallet (PRs 2 e 3) entregues. Falta a API para o app e o `apps/mobile` (PR 4).
+- Data: 2026-12-04 (atualizado em 2026-12-05)
 - Alvo inicial: **iOS**; Android depois, com o mesmo código.
 
 | ADR | Assunto |
@@ -10,6 +10,7 @@
 | [0034](../adr/0034-estrutura-do-app-e-pacotes-compartilhados.md) | Estrutura: `apps/mobile` + pacotes compartilhados, e regras para web e app andarem em paralelo (**aceito**) |
 | [0035](../adr/0035-sessao-no-app-nativo.md) | Sessão no app: token no Keychain, universal links |
 | [0036](../adr/0036-sem-compra-dentro-do-app.md) | Sem compra dentro do app na primeira versão |
+| [0040](../adr/0040-entrada-e-contas-no-app.md) | Entrar com Apple, Google ou e-mail (com código); conta nova no app só por Apple ou Google |
 
 ---
 
@@ -17,14 +18,14 @@
 
 | # | Decisão | Situação |
 |---|---|---|
-| D1 | App nativo contraria a regra "site primeiro, como PWA" do DESIGN.md | ADR 0033 (proposto). Ao aceitar, atualizar o DESIGN.md |
+| D1 | App nativo contraria a regra "site primeiro, como PWA" do DESIGN.md | ADR 0033 aceito; `docs/DESIGN.md` atualizado |
 | D2 | Escopo: só área do sócio + conta; admin fica no web; landing no máximo como tela fina | ADR 0033 |
 | D3 | Pagamento: v1 sem compra e sem link "seja sócio" (diretriz 3.1.1 da Apple) | ADR 0036 |
-| D4 | Auth: token opaco no Keychain, `Authorization: Bearer`, mesmas sessões do servidor | ADR 0035 |
-| D5 | Link mágico abre o app por Universal Links; **código de 6 dígitos no e-mail** como alternativa (decidido) | ADR 0035 |
-| D6 | Cadastro: v1 pelo site (Turnstile é só web); App Attest depois | Em aberto |
+| D4 | Auth: token opaco no Keychain, `Authorization: Bearer`, mesmas sessões do servidor; Apple e Google nativos | ADRs 0035 e 0040 |
+| D5 | Link mágico abre o app por Universal Links; **código de 6 dígitos no e-mail** como alternativa | ADRs 0035 e 0040 |
+| D6 | Cadastro no app: só por Apple ou Google; por e-mail continua no site (Turnstile). App Attest só se o cadastro por e-mail for para o app | ADR 0040 |
 | D7 | Compatibilidade da API: só mudanças aditivas; `app-config` com versão mínima | ADR 0034. Os prefixos `/api/socio`/`/api/conta` e o papel `socio` já saíram (PR #23), então o app nasce só com os nomes novos |
-| D8 | Conta da Apple | **Aprovada.** Team ID `7R26LNGG2A`; Pass Type ID `pass.com.galoirlanda.card` criado; bundle id do app ainda a criar. Titular e validade do certificado no `docs/deploy.md` |
+| D8 | Conta da Apple | **Aprovada.** Team ID `7R26LNGG2A`; Pass Type ID `pass.com.galoirlanda.card` criado; bundle id do app: `com.galoirlanda.app`, **a criar** como App ID no grupo do *Sign in with Apple* de `com.galoirlanda.web` (ADR 0040), com *Associated Domains*. Titular e validade do certificado no `docs/deploy.md` |
 | D9 | Marca: ícone e loja com a logo do Galo Irlanda, não o escudo | ADR 0033 |
 | D10 | Idioma: o app também é pt-BR + EN. O site usa Paraglide (ADR 0031), com textos em `apps/web/messages/*.json` | Os catálogos ficam no site por enquanto. No início do app (PR 4), mover os que ele usar para os pacotes, depois de conferir se o Paraglide roda no Metro/Hermes (idioma pela conta/aparelho, sem URL); senão, o app lê os mesmos JSON com outra biblioteca. O `@galo/shared` já recebe o idioma de fora (`setIntlLocale`, `setApiErrorTexts`) e devolve códigos em vez de texto |
 
@@ -113,6 +114,7 @@ O iPhone adiciona um `.pkpass` baixado do Safari, sem app. Ao lado do Google Wal
 |---|---|
 | `feat(api): bearer sessions for native clients` | ADR 0035: `ConsumeMagicLink` (e `ConfirmSignup`) aceitam `client: "native"` e devolvem `sessionToken`; esquema de auth que escolhe Bearer quando há `Authorization` e cookie nos demais; só o SHA-256 do token no banco; sair e "sair de todos" revogam; sessões listadas em `/account` mostram o aparelho. Testes de integração (caminho feliz, token inválido/revogado, cookie continua igual) |
 | `feat(api): sign in with an emailed code` | Código de 6 dígitos no mesmo e-mail do link (D5): validade curta, poucas tentativas, consumo atômico, rate limit por e-mail e IP |
+| `feat(api): sign in with apple and google from the app` | ADR 0040: `POST` com o `id_token` do aparelho (assinatura, emissor, audiência do app, nonce), reaproveitando o `ExternalSignIn`; devolve `sessionToken`. Testes com o provedor de mentira |
 | `feat(api): app config with minimum supported version` | `GET /api/public/app-config` → `{ minSupportedVersion }` (config `App__MinSupportedVersion`) |
 | `feat(web): serve apple app site association` | `apps/web/public/.well-known/apple-app-site-association` com Team ID + bundle id, cobrindo `/sign-in`, `/sign-up/confirm` e as versões com `/en`. A verificação da carteirinha (`/en/card/*`, ADR 0032) continua no site: quem lê o QR é o pub |
 | `feat(mobile): scaffold expo app` | `apps/mobile` nos `workspaces`; Expo (SDK estável com o mesmo React 19.x do web), Expo Router, fontes, `@galo/tokens`, `metro.config.js` enxergando a raiz; uma tela que chama `GET /api/health` pelo client compartilhado; `app.config.ts` com o bundle id; `eas.json` (development/preview/production); job `mobile-checks` no CI |
@@ -164,13 +166,13 @@ Regras para uma trilha não travar a outra (ADR 0034):
 
 ## 6. Fases do app (depois da fundação)
 
-**Fase 1 — login**: componentes base (botão pílula, `FlapTile`, `StatusPill`, card); e-mail → link mágico → universal link → Keychain → `useMe()`; TestFlight interno.
+**Fase 1 — login**: componentes base (botão pílula, `FlapTile`, `StatusPill`, card); Apple e Google nativos; e-mail → link mágico (universal link) ou código → Keychain → `useMe()`; TestFlight interno.
 
 **Fase 2 — paridade da área do sócio (MVP)**: saudação, carteirinha em cartão de embarque com QR (**cache offline**), próximo embarque com RSVP (Vou / Talvez / Não vou), horário sempre Dublin + Brasília; meus embarques, votações, benefícios, fotos em que apareço, documentos, perfil, exclusão de conta, "Adicionar à Wallet"; estado "ainda não é sócio" sem botão de compra; barra inferior Carteirinha · Jogos · Votações · Perfil; Dynamic Type, VoiceOver, alvos ≥ 44 pt.
 
 **Fase 3 — o que só o nativo dá**: push (permissão pedida em momento oportuno), "Adicionar à Apple Wallet" direto no app (PassKit, com o mesmo `.pkpass` dos PRs 2–3), "Pôr na agenda" com `expo-calendar`, widget do próximo jogo (opcional).
 
-**Fase 4 — App Store**: rótulos de privacidade + privacy manifest; notas de revisão com conta de sócio de demonstração; TestFlight externo com sócios; política de versões (runtime version ligada a mudanças nativas).
+**Fase 4 — App Store**: rótulos de privacidade + privacy manifest; notas de revisão com conta de sócio de demonstração; TestFlight externo com sócios; política de versões (runtime version ligada a mudanças nativas). **Antes da revisão**: revogar o *Sign in with Apple* na Apple quando a conta for excluída (ADR 0040).
 
 **Fase 5 — Android**: App Links (`assetlinks.json`), FCM, Play Integrity (se D6); regras de cobrança do Google Play parecidas — D3 vale igual.
 

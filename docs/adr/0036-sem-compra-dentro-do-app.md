@@ -1,6 +1,6 @@
 # 0036. Sem compra dentro do app
 
-- Status: Proposto
+- Status: Aceito
 - Data: 2026-12-04
 
 ## Contexto
