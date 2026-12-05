@@ -14,7 +14,23 @@
    ```
 5. Ler o QR code com a **Câmera** do iPhone.
 
-O app usa a API de produção. Para uma API local: `EXPO_PUBLIC_API_URL=http://<ip-do-pc>:5137` (e a API ouvindo na rede).
+## API: local no desenvolvimento
+No Expo Go o app usa a **API local** do mesmo computador (porta 5137) e mostra o endereço no rodapé do início. Só o app publicado usa a de produção.
+
+1. No Windows, uma vez, em PowerShell como administrador:
+   ```powershell
+   New-NetFirewallRule -DisplayName "Galo dev API (5137)" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 5137 -Profile Private -RemoteAddress LocalSubnet
+   ```
+2. Em outro terminal, na raiz:
+   ```
+   npm run db:up
+   npm run db:migrate
+   npm run dev:api:app
+   ```
+
+O `dev:api:app` ouve na rede e **não envia e-mail**, mesmo com a chave do Resend nos segredos locais: o código aparece no log da API, sem limite por endereço. As contas são as do banco local.
+
+Para apontar a produção (gasta a cota de e-mail e os limites valem), no PowerShell: `$env:EXPO_PUBLIC_API_URL="https://api.galoirlanda.com"` e `npm run dev:mobile -- --clear`.
 
 ## Entrar
 O app pede o e-mail e depois o código de 6 dígitos que vem nele. Valem os limites do site (1 pedido por minuto, 3 a cada 15 minutos, 6 por dia por endereço), e a resposta é a mesma quando o limite estoura ou a conta não existe.

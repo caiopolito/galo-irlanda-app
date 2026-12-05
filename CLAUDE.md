@@ -35,6 +35,7 @@ npm install
 npm run db:up          # Postgres local
 npm run db:migrate     # aplica migrations
 npm run dev:api        # API em http://localhost:5137 (OpenAPI em /openapi/v1.json, só em Development)
+npm run dev:api:app    # API para o app no iPhone: ouve na rede e só escreve os e-mails no log
 npm run dev:web        # front em http://localhost:3000 (Vite faz proxy de /api → 5137)
 npm run db:seed-layout # conteúdo inicial do layout (só roda se o banco estiver vazio)
 npm run api:types      # regenera packages/api-client/src/schema.d.ts (API precisa estar rodando)
@@ -152,7 +153,7 @@ Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrin
 - **Auth**: link mágico + cookie de sessão com tabelas próprias (sem ASP.NET Identity — ADR 0014). Papéis: `admin`, `editor`, `member`. O app nativo usa a mesma sessão por `Authorization: Bearer` (ADR 0035): `consume` e `signup/confirm` com `client: "native"` devolvem o token em vez do cookie (`NativeSession`); pedido de link com `client: "native"` manda também um código de 6 dígitos, trocado em `POST /api/auth/magic-link/code` (5 tentativas, só o mais recente).
 - **Google e Apple** (ADR 0039, `docs/integracoes/login-social.md`): `ExternalProviders` registra só o que está configurado (`Auth__Google__ClientId|ClientSecret`, `Auth__Apple__KeyId|PrivateKey`, `Auth__PublicApiUrl`). Conta criada assim não tem telefone (`PhoneReminder` no site).
 - **Dados da pessoa** (GDPR): `GET /api/account/export` (`ExportMyData`) baixa tudo que guardamos sobre quem está logado, sem segredos; dado pessoal novo entra lá e na exclusão (`DeleteAccount`).
-- **E-mail**: link de acesso e confirmação de cadastro têm limite por endereço (`EmailAllowance`: 1/min, 3/15 min, 6/dia). Envio que pode falhar usa `email.TrySendAsync` (vira `LogError`, sem o endereço); a resposta não pode revelar se a conta existe.
+- **E-mail**: link de acesso e confirmação de cadastro têm limite por endereço (`EmailAllowance`: 1/min, 3/15 min, 6/dia), que não vale quando o envio só escreve no log (`IEmailSender.SpendsQuota`). Envio que pode falhar usa `email.TrySendAsync` (vira `LogError`, sem o endereço); a resposta não pode revelar se a conta existe.
 - **Sócio**: "pagou, virou sócio" — `/join` (tarifa) → `/join/details` → Stripe Checkout → webhook `POST /stripe/webhook` cria o sócio (Stripe é a fonte da verdade da mensalidade).
 - **Planos e kit** (ADR 0025): quatro tarifas (`MembershipPlan`); os valores são lidos do Stripe por `PlanCatalog`, nunca fixos no código. A assinatura guarda `BillingInterval`; o kit pago vira `kit_orders` (independente da assinatura), entregue pelo `/admin/kits`.
 - **Fotos**: upload pela API, processadas com SkiaSharp em variantes 480/1024/2048 `.webp`; consentimento obrigatório, sem biometria (ADR 0010/0016).
