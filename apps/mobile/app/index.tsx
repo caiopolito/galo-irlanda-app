@@ -1,30 +1,20 @@
-import { formatTime, unwrap, useApi } from "@galo/shared";
+import { errorMessage, formatTime } from "@galo/shared";
 import { colors } from "@galo/tokens";
-import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useMe, useSignOut } from "../src/lib/me";
 import { texts } from "../src/lib/texts";
+import { Button } from "../src/ui/Button";
 
-/** Primeira tela do esqueleto: prova que marca, pacotes compartilhados e API funcionam no aparelho. */
+/** Início: a marca, os dois relógios e a conta de quem está no aparelho. */
 export default function Home() {
-	const api = useApi();
-	const health = useQuery({
-		queryKey: ["health"],
-		queryFn: () => unwrap(api.GET("/health")),
-		retry: 1,
-	});
 	const [now, setNow] = useState(() => new Date());
 	useEffect(() => {
 		const timer = setInterval(() => setNow(new Date()), 10_000);
 		return () => clearInterval(timer);
 	}, []);
-
-	const status = health.isPending
-		? texts.checking
-		: health.isError
-			? texts.offline
-			: texts.online;
 
 	return (
 		<SafeAreaView style={styles.screen}>
@@ -40,21 +30,47 @@ export default function Home() {
 					<Clock label={texts.dublin} time={formatTime(now, "dublin")} />
 					<Clock label={texts.bh} time={formatTime(now, "bh")} />
 				</View>
-				<Text style={[styles.status, health.isSuccess && styles.online]}>
-					{status}
-				</Text>
-				{health.isError && (
-					<Pressable
-						accessibilityRole="button"
-						style={styles.button}
-						onPress={() => health.refetch()}
-					>
-						<Text style={styles.buttonText}>{texts.retry}</Text>
-					</Pressable>
-				)}
+				<Account />
 			</View>
 			<Text style={styles.legal}>{texts.legal}</Text>
 		</SafeAreaView>
+	);
+}
+
+function Account() {
+	const me = useMe();
+	const signOut = useSignOut();
+
+	if (me.isPending) return <ActivityIndicator color={colors.amber} />;
+	if (me.isError)
+		return (
+			<View style={styles.account}>
+				<Text style={styles.status}>{errorMessage(me.error)}</Text>
+				<Button label={texts.retry} onPress={() => me.refetch()} />
+			</View>
+		);
+	if (!me.data)
+		return (
+			<View style={styles.account}>
+				<Button label={texts.signIn} onPress={() => router.push("/sign-in")} />
+			</View>
+		);
+
+	// Sem chamada para pagar (ADR 0036): quem não é sócio vê só o estado da conta.
+	const member = me.data.roles.includes("member");
+	return (
+		<View style={styles.account}>
+			<Text style={styles.hello}>{texts.hello(me.data.displayName)}</Text>
+			<Text style={[styles.status, member && styles.online]}>
+				{member ? texts.member : texts.notMember}
+			</Text>
+			<Button
+				variant="link"
+				label={texts.signOut}
+				busy={signOut.isPending}
+				onPress={() => signOut.mutate()}
+			/>
+		</View>
 	);
 }
 
@@ -99,14 +115,12 @@ const styles = StyleSheet.create({
 	zone: { color: colors.muted, fontFamily: "Figtree_400Regular" },
 	status: { color: colors.muted, fontFamily: "Figtree_400Regular" },
 	online: { color: colors.green },
-	button: {
-		justifyContent: "center",
-		minHeight: 48,
-		paddingHorizontal: 24,
-		borderRadius: 999,
-		backgroundColor: colors.amber,
+	account: { alignSelf: "stretch", alignItems: "center", gap: 12 },
+	hello: {
+		color: colors.text,
+		fontFamily: "YoungSerif_400Regular",
+		fontSize: 24,
 	},
-	buttonText: { color: colors.ink, fontFamily: "Figtree_700Bold" },
 	legal: {
 		color: colors.muted,
 		fontFamily: "Figtree_400Regular",

@@ -1,0 +1,171 @@
+import { errorMessage, unwrap, useApi } from "@galo/shared";
+import { colors } from "@galo/tokens";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { router } from "expo-router";
+import { useState } from "react";
+import {
+	KeyboardAvoidingView,
+	Platform,
+	StyleSheet,
+	Text,
+	TextInput,
+	View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { meKey } from "../src/lib/me";
+import { saveToken } from "../src/lib/session";
+import { texts } from "../src/lib/texts";
+import { Button } from "../src/ui/Button";
+
+/** Entrar com o código do e-mail (ADR 0040): pede, digita, e o token vai para o Keychain. */
+export default function SignIn() {
+	const api = useApi();
+	const queryClient = useQueryClient();
+	const [email, setEmail] = useState("");
+	const [code, setCode] = useState("");
+
+	const request = useMutation({
+		mutationFn: () =>
+			unwrap(
+				api.POST("/api/auth/magic-link", {
+					body: { email: email.trim(), client: "native" },
+				}),
+			),
+	});
+	const confirm = useMutation({
+		mutationFn: async (typed: string) => {
+			const session = await unwrap(
+				api.POST("/api/auth/magic-link/code", {
+					body: { email: email.trim(), code: typed },
+				}),
+			);
+			await saveToken(session.sessionToken);
+		},
+		onSuccess: async () => {
+			await queryClient.invalidateQueries({ queryKey: meKey });
+			router.back();
+		},
+	});
+
+	const waitingCode = request.isSuccess;
+	const error = confirm.error ?? request.error;
+
+	const typeCode = (value: string) => {
+		const digits = value.replace(/\D/g, "").slice(0, 6);
+		setCode(digits);
+		if (digits.length === 6 && !confirm.isPending) confirm.mutate(digits);
+	};
+
+	const startOver = () => {
+		setCode("");
+		confirm.reset();
+		request.reset();
+	};
+
+	return (
+		<SafeAreaView style={styles.screen}>
+			<KeyboardAvoidingView
+				behavior={Platform.OS === "ios" ? "padding" : undefined}
+				style={styles.content}
+			>
+				<Text style={styles.title}>{texts.signIn}</Text>
+				<Text style={styles.lead}>
+					{waitingCode ? texts.codeLead(email.trim()) : texts.emailLead}
+				</Text>
+				{waitingCode ? (
+					<View style={styles.form}>
+						<Text style={styles.label}>{texts.code}</Text>
+						<TextInput
+							key="code"
+							accessibilityLabel={texts.code}
+							autoFocus
+							keyboardType="number-pad"
+							textContentType="oneTimeCode"
+							autoComplete="one-time-code"
+							value={code}
+							onChangeText={typeCode}
+							style={[styles.input, styles.codeInput]}
+						/>
+						<Button
+							label={texts.confirm}
+							busy={confirm.isPending}
+							disabled={code.length !== 6}
+							onPress={() => confirm.mutate(code)}
+						/>
+						<Button variant="link" label={texts.again} onPress={startOver} />
+					</View>
+				) : (
+					<View style={styles.form}>
+						<Text style={styles.label}>{texts.email}</Text>
+						<TextInput
+							key="email"
+							accessibilityLabel={texts.email}
+							autoFocus
+							autoCapitalize="none"
+							autoCorrect={false}
+							keyboardType="email-address"
+							textContentType="emailAddress"
+							autoComplete="email"
+							value={email}
+							onChangeText={setEmail}
+							onSubmitEditing={() => email.includes("@") && request.mutate()}
+							style={styles.input}
+						/>
+						<Button
+							label={texts.sendCode}
+							busy={request.isPending}
+							disabled={!email.includes("@")}
+							onPress={() => request.mutate()}
+						/>
+					</View>
+				)}
+				{error && (
+					<Text accessibilityRole="alert" style={styles.error}>
+						{errorMessage(error)}
+					</Text>
+				)}
+				<Button
+					variant="link"
+					label={texts.back}
+					onPress={() => router.back()}
+				/>
+			</KeyboardAvoidingView>
+		</SafeAreaView>
+	);
+}
+
+const styles = StyleSheet.create({
+	screen: { flex: 1, backgroundColor: colors.bg },
+	content: { flex: 1, justifyContent: "center", gap: 20, padding: 24 },
+	title: {
+		color: colors.text,
+		fontFamily: "YoungSerif_400Regular",
+		fontSize: 34,
+	},
+	lead: {
+		color: colors.textSoft,
+		fontFamily: "Figtree_400Regular",
+		fontSize: 16,
+		lineHeight: 24,
+	},
+	form: { gap: 12 },
+	label: { color: colors.muted, fontFamily: "Figtree_700Bold", fontSize: 13 },
+	input: {
+		minHeight: 52,
+		paddingHorizontal: 16,
+		borderWidth: 1,
+		borderColor: colors.lineStrong,
+		borderRadius: 14,
+		backgroundColor: colors.surface,
+		color: colors.text,
+		fontFamily: "Figtree_400Regular",
+		fontSize: 17,
+	},
+	codeInput: {
+		textAlign: "center",
+		fontFamily: "Figtree_700Bold",
+		fontSize: 28,
+		letterSpacing: 8,
+	},
+	error: { color: colors.dangerText, fontFamily: "Figtree_400Regular" },
+});
