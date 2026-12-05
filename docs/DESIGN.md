@@ -166,7 +166,7 @@ Saudação ("Bom dia, [Nome]." / "ou boa madrugada, né") · carteirinha em form
 - **Não inventar dados**: usar placeholders `[Adversário]`, `[Pub parceiro]`, `€[valor]`, `[X]%`, `[dd/mm]` até ter informação real. Confirmar fatos históricos (ex.: "1950 – Campeões do Gelo") em fonte oficial antes de publicar.
 - **Aviso legal no rodapé**: "Torcida independente de atleticanos na Irlanda. Sem vínculo oficial com o Clube Atlético Mineiro."
 - **Tom**: mineiro, bem-humorado, de gente — não corporativo.
-- **Site primeiro, como PWA**: a área do sócio mobile funciona como "app instalável"; evitar manter um app nativo separado.
+- **Site primeiro; app nativo para a área do sócio** ([ADR 0033](adr/0033-app-nativo-da-area-do-socio.md)): tudo que o app faz também existe no site, exceto o que só o nativo permite (push, Wallet nativo, carteirinha offline). A área do sócio no celular continua funcionando no navegador. Feature nova do sócio responde "vai pro app também?". O app não vende nada na primeira versão ([ADR 0036](adr/0036-sem-compra-dentro-do-app.md)) e usa a logo do Galo Irlanda, não o escudo.
 - **Fotos reais > ilustração**: o layout precisa funcionar com fotos de celular imperfeitas.
 - **Acessibilidade**: alvos de toque ≥ 44 px, contraste alto, funcionar em 360 px de largura.
 - **Editável por voluntários**: conteúdo (jogos, notícias, fotos, benefícios) gerenciado pelo painel admin em `/admin` ([ADR 0004](adr/0004-conteudo-no-backend-admin-react.md)).

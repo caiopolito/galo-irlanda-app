@@ -36,13 +36,14 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0030](0030-rotas-e-nomes-em-ingles.md) | Rotas e nomes em inglês, com redirecionamento dos endereços antigos | Aceito |
 | [0031](0031-site-em-portugues-e-ingles.md) | Site em português (padrão) e inglês (`/en`), com Paraglide | Aceito |
 | [0032](0032-verificacao-em-ingles-e-votacoes-bilingues.md) | Verificação da carteirinha sempre em inglês; votações com texto em inglês opcional | Aceito |
-| [0033](0033-app-nativo-da-area-do-socio.md) | App nativo (React Native + Expo) para a área do sócio, iOS primeiro | Proposto |
+| [0033](0033-app-nativo-da-area-do-socio.md) | App nativo (React Native + Expo) para a área do sócio, iOS primeiro | Aceito |
 | [0034](0034-estrutura-do-app-e-pacotes-compartilhados.md) | Estrutura do app: `apps/mobile` com UIs separadas e pacotes compartilhados | Aceito |
-| [0035](0035-sessao-no-app-nativo.md) | Sessão no app nativo: token no Keychain, Bearer e Universal Links | Proposto |
-| [0036](0036-sem-compra-dentro-do-app.md) | Sem compra dentro do app na primeira versão | Proposto |
+| [0035](0035-sessao-no-app-nativo.md) | Sessão no app nativo: token no Keychain, Bearer e Universal Links | Aceito |
+| [0036](0036-sem-compra-dentro-do-app.md) | Sem compra dentro do app na primeira versão | Aceito |
 | [0037](0037-apple-wallet-pelo-site.md) | Carteirinha no Apple Wallet pelo site: `.pkpass` assinado pela API (estático; depois PassKit + APNs) | Aceito |
 | [0038](0038-cron-pela-cloudflare.md) | Tarefas periódicas por um Worker com Cron Trigger de hora em hora (o agendamento do GitHub atrasava) | Aceito |
 | [0039](0039-entrar-com-google-e-apple.md) | Entrar com Google e Apple; conta criada na hora, sem telefone; link por e-mail continua | Aceito |
+| [0040](0040-entrada-e-contas-no-app.md) | No app: entrar com Apple, Google ou e-mail (link e código de 6 dígitos); conta nova só por Apple ou Google | Aceito |
 
 ## Modelo
 
