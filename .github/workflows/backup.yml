@@ -1,0 +1,68 @@
+# Cópia diária do banco para um bucket privado do R2 (ADR 0005). Cifrada com age antes de sair do runner:
+# a chave privada não fica no GitHub. Cada cópia é restaurada num Postgres descartável antes de subir.
+# Configuração e como restaurar: docs/backup.md
+name: Backup
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  database:
+    name: Banco → R2
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir a configuração
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          R2_ENDPOINT: ${{ secrets.BACKUP_R2_ENDPOINT }}
+          R2_KEY: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+          R2_SECRET: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+          AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          missing=0
+          for name in DATABASE_URL R2_ENDPOINT R2_KEY R2_SECRET AGE_RECIPIENT; do
+            if [ -z "${!name}" ]; then echo "Falta configurar: $name (docs/backup.md)"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Instalar o age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Copiar o banco e conferir a restauração
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: bash .github/scripts/backup-db.sh "$RUNNER_TEMP/db.dump"
+
+      - name: Cifrar
+        env:
+          AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          age --recipient "$AGE_RECIPIENT" --output "$RUNNER_TEMP/db.dump.age" "$RUNNER_TEMP/db.dump"
+          rm "$RUNNER_TEMP/db.dump"
+
+      - name: Enviar ao R2
+        env:
+          R2_ENDPOINT: ${{ secrets.BACKUP_R2_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          # O R2 não aceita os checksums que o AWS CLI novo manda por padrão.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          name="db/galo-$(date -u +%Y-%m-%dT%H%MZ).dump.age"
+          aws s3 cp "$RUNNER_TEMP/db.dump.age" "s3://galo-irlanda-backups/$name" \
+            --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          echo "Enviado: $name"
