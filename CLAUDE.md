@@ -20,7 +20,7 @@ packages/tokens      @galo/tokens: tokens de design (src/tokens.ts) → gera tok
 biome.json, tsconfig.base.json  configuração comum a todos os workspaces
 docs/                design, ADRs, arquitetura, schema, layouts
 compose.yaml         Postgres 17 local (galo/galo/galo, porta 5432)
-.github/workflows/   ci.yml (testes e checagens: PR para a main e reaproveitado pelo deploy), deploy.yml (push na main: ci → Fly → Cloudflare), cron.yml (tick a cada 15 min) e fixtures.yml (sync diário dos jogos)
+.github/workflows/   ci.yml (testes e checagens: PR para a main e reaproveitado pelo deploy), deploy.yml (push na main: ci → Fly → Cloudflare), cron.yml (tick a cada 15 min), fixtures.yml (sync diário dos jogos) e backup.yml (cópia diária do banco, `docs/backup.md`)
 apps/api/Dockerfile, fly.toml, .env.production (gitignorado) — produção: ver docs/deploy.md
 ```
 
