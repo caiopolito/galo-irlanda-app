@@ -270,6 +270,7 @@
 	"p_hosting": "Hosting, database, storage and e-mail providers that keep the site running.",
 	"p_google": "Google: only if you save your card to Google Wallet.",
 	"p_apple": "Apple: only if you save your card to Apple Wallet. To keep the pass up to date, Wallet sends us a device identifier and a notification token, which we delete when you remove the pass.",
+	"p_sentry": "Sentry (EU servers): error reports from the site, without your name, e-mail, IP address or the content of what you sent.",
 	"p_how_long": "For how long",
 	"p_how_long_text": "For as long as the account exists. Expired sign-in links and sessions are deleted automatically. Stripe keeps payment records for as long as the law requires of it.",
 	"p_rights": "Your rights",
