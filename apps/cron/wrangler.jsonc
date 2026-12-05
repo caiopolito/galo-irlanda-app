@@ -1,0 +1,13 @@
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "galo-irlanda-cron",
+	"compatibility_date": "2025-09-02",
+	"main": "./src/index.ts",
+	// Só o agendamento chama este Worker: nenhum endereço público.
+	"workers_dev": false,
+	"preview_urls": false,
+	// De hora em hora (ADR 0038). O INTERNAL_SECRET é gravado pelo deploy.yml.
+	"triggers": { "crons": ["7 * * * *"] },
+	"vars": { "API_URL": "https://api.galoirlanda.com" },
+	"observability": { "enabled": true }
+}

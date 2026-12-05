@@ -1,0 +1,16 @@
+{
+	"name": "galo-irlanda-cron",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "biome check",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run",
+		"deploy": "wrangler deploy"
+	},
+	"devDependencies": {
+		"typescript": "^6.0.2",
+		"vitest": "^5.0.5",
+		"wrangler": "^4.70.0"
+	}
+}

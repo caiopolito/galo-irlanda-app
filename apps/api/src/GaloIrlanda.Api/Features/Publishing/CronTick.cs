@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GaloIrlanda.Api.Features.Publishing;
 
 /// <summary>
-/// Chamado a cada 15 min por um Cron Trigger da Cloudflare: publica posts agendados que venceram,
+/// Chamado de hora em hora por um Cron Trigger da Cloudflare (<c>apps/cron</c>, ADR 0038): publica posts agendados que venceram,
 /// limpa dados expirados e dispara a regeração pendente.
 /// </summary>
 public static class CronTick
