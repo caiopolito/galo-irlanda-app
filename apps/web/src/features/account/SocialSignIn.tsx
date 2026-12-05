@@ -51,10 +51,12 @@ export function SocialSignIn({
 					disabled={leaving}
 					onClick={() => go("google")}
 				>
-					<span className={styles.icon}>
-						<img className={styles.googleLogo} src={googleLogo} alt="" />
+					<span className={styles.content}>
+						<span className={styles.icon}>
+							<img className={styles.googleLogo} src={googleLogo} alt="" />
+						</span>
+						{m.signin_google()}
 					</span>
-					{m.signin_google()}
 				</button>
 			)}
 			{apple && (
@@ -64,10 +66,12 @@ export function SocialSignIn({
 					disabled={leaving}
 					onClick={() => go("apple")}
 				>
-					<span className={styles.icon}>
-						<img className={styles.appleLogo} src={appleLogo} alt="" />
+					<span className={styles.content}>
+						<span className={styles.icon}>
+							<img className={styles.appleLogo} src={appleLogo} alt="" />
+						</span>
+						{m.signin_apple()}
 					</span>
-					{m.signin_apple()}
 				</button>
 			)}
 			{open ? (

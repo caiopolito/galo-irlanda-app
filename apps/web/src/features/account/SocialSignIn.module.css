@@ -32,7 +32,16 @@
 	cursor: progress;
 }
 
-/* A mesma caixa para os dois logos, para os textos começarem alinhados. */
+/* Bloco de largura fixa no meio do botão: os logos ficam em coluna e os textos começam no mesmo ponto. */
+.content {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 232px;
+	white-space: nowrap;
+}
+
+/* A mesma caixa para os dois logos. */
 .icon {
 	display: flex;
 	flex: none;
@@ -53,6 +62,8 @@
 	flex: none;
 	width: 42px;
 	height: 42px;
+	/* A maçã da arte fica um pouco alta ao lado do texto. */
+	transform: translateY(1px);
 }
 
 .other {

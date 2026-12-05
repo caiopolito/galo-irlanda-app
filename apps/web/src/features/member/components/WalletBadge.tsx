@@ -1,7 +1,7 @@
+import { cx } from "#/lib/cx";
 import { getLocale } from "#/lib/locale";
 import styles from "./WalletBadge.module.css";
 
-// Os selos que existirem na pasta; o da Apple só entra depois de baixado (ver o README de lá).
 const FILES = import.meta.glob<string>("../../../assets/wallet/*.svg", {
 	eager: true,
 	query: "?url",
@@ -10,29 +10,30 @@ const FILES = import.meta.glob<string>("../../../assets/wallet/*.svg", {
 
 export type WalletArt = "google-add" | "google-view" | "apple-add";
 
-const file = (name: string) => FILES[`../../../assets/wallet/${name}.svg`];
-
-/** O selo oficial no idioma da página, ou `undefined` se o arquivo não está no projeto. */
+/**
+ * O selo oficial no idioma da página, ou `undefined` se o arquivo não está no projeto. O do Google é sempre o
+ * condensado (duas linhas): é o que fica do tamanho do selo da Apple.
+ */
 export function walletBadge(art: WalletArt) {
-	const name = `${art}-${getLocale() === "en" ? "en" : "pt-BR"}`;
-	const src = file(name);
-	return src ? { src, narrow: file(`${name}-condensed`) } : undefined;
+	const apple = art === "apple-add";
+	const name = `${art}-${getLocale() === "en" ? "en" : "pt-BR"}${apple ? "" : "-condensed"}`;
+	const src = FILES[`../../../assets/wallet/${name}.svg`];
+	return src ? { src, apple } : undefined;
 }
 
-/** A arte oficial, sem retoque. Em tela estreita, a versão condensada, para não encolher o selo. */
+/** A arte oficial, sem retoque: só a altura é escolhida, a proporção é a dela. */
 export function WalletBadge({
 	badge,
 	label,
 }: {
-	badge: { src: string; narrow: string | undefined };
+	badge: { src: string; apple: boolean };
 	label: string;
 }) {
 	return (
-		<picture>
-			{badge.narrow && (
-				<source media="(max-width: 420px)" srcSet={badge.narrow} />
-			)}
-			<img className={styles.badge} src={badge.src} alt={label} />
-		</picture>
+		<img
+			className={cx(styles.badge, badge.apple && styles.apple)}
+			src={badge.src}
+			alt={label}
+		/>
 	);
 }

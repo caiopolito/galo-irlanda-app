@@ -4,6 +4,7 @@ import { LoadError } from "#/components/feedback/LoadError";
 import { Skeleton } from "#/components/feedback/Skeleton";
 import { Logo } from "#/components/ui/Logo";
 import { api, apiBaseUrl, unwrap } from "#/lib/api";
+import { cx } from "#/lib/cx";
 import { showToast } from "#/lib/feedback/toast-store";
 import { getLocale, intlLocale } from "#/lib/locale";
 import { useLeaving } from "#/lib/use-leaving";
@@ -144,7 +145,14 @@ export function BoardingCard() {
 					<span>{m.me_show_at_pub()}</span>
 				</div>
 			</div>
-			<div className={styles.actions}>
+			{/* O PDF acompanha o selo mostrado: mesma largura, altura e formato. */}
+			<div
+				className={cx(
+					styles.actions,
+					appleReady && appleBadge && styles.withAppleBadge,
+					!appleReady && walletReady && googleBadge && styles.withGoogleBadge,
+				)}
+			>
 				{appleReady ? (
 					// O Safari abre o .pkpass e mostra "Adicionar"; o idioma do passe vai no endereço.
 					<a
@@ -182,7 +190,7 @@ export function BoardingCard() {
 				<a
 					// Download não leva o Accept-Language do site: o idioma vai no endereço.
 					href={`${apiBaseUrl}/api/member/card.pdf?ui-culture=${getLocale()}`}
-					className={styles.btn}
+					className={cx(styles.btn, styles.pdf)}
 					onClick={() => showToast("info", m.me_pdf_toast())}
 				>
 					{m.me_download_pdf()}
