@@ -23,4 +23,7 @@ Conta gratuita em [uptimerobot.com](https://uptimerobot.com), dois monitores **H
 | Site | `https://galoirlanda.com/` | Cloudflare Workers |
 | API e banco | `https://api.galoirlanda.com/health/ready` | Fly.io e Neon (`GetReadiness`: 503 sem banco) |
 
-O intervalo é longo de propósito: a máquina do Fly e o Neon continuam dormindo, e uma torcida não precisa de aviso em minutos. A API e o banco também são exercitados pelo workflow **Cron** a cada 15 min, que avisa por e-mail quando falha.
+O intervalo é longo de propósito: a máquina do Fly e o Neon continuam dormindo, e uma torcida não precisa de aviso em minutos.
+
+## Tarefas periódicas
+O Worker `galo-irlanda-cron` ([ADR 0038](adr/0038-cron-pela-cloudflare.md)) chama a API de hora em hora. Falha dele **não manda e-mail**: confira em Cloudflare → Workers → `galo-irlanda-cron` → Logs.

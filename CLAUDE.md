@@ -6,13 +6,14 @@ Código e comentários em **português**; textos de interface em português (tom
 Antes de mexer em algo grande, leia a fonte da verdade:
 - `docs/DESIGN.md` — identidade visual, estrutura das páginas e **regras do produto** (obrigatórias).
 - `docs/api/ARQUITETURA.md` — como a API é organizada e as regras do time.
-- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0037; 0033, 0035 e 0036 ainda propostos). App nativo: `docs/mobile/plano-app-nativo.md`.
+- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0038; 0033, 0035 e 0036 ainda propostos). App nativo: `docs/mobile/plano-app-nativo.md`.
 - `docs/layout/*.dc.html` — telas de referência (HTML do canvas de design; estilos inline podem ser portados).
 
 ## Estrutura
 
 ```
 apps/web             TanStack Start (React 19 + Vite 8) — SSR na Cloudflare Workers
+apps/cron            Worker da Cloudflare que chama o tick da API de hora em hora (ADR 0038)
 apps/api             .NET 10, Minimal APIs, Vertical Slice — Fly.io, Postgres (Neon) via EF Core
 packages/api-client  client TypeScript (openapi-fetch) gerado do OpenAPI da API
 packages/shared      @galo/shared: código sem DOM comum ao site e ao futuro app (ADR 0034) — erros da API, hooks de dados, horário, dinheiro, telefone
@@ -20,7 +21,7 @@ packages/tokens      @galo/tokens: tokens de design (src/tokens.ts) → gera tok
 biome.json, tsconfig.base.json  configuração comum a todos os workspaces
 docs/                design, ADRs, arquitetura, schema, layouts
 compose.yaml         Postgres 17 local (galo/galo/galo, porta 5432)
-.github/workflows/   ci.yml (testes e checagens: PR para a main e reaproveitado pelo deploy), deploy.yml (push na main: ci → Fly → Cloudflare), cron.yml (tick a cada 15 min), fixtures.yml (sync diário dos jogos) e backup.yml (cópia diária do banco, `docs/backup.md`)
+.github/workflows/   ci.yml (testes e checagens: PR para a main e reaproveitado pelo deploy), deploy.yml (push na main: ci → Fly → Cloudflare), cron.yml (tick à mão; o agendado é o Worker de `apps/cron`), fixtures.yml (sync diário dos jogos) e backup.yml (cópia diária do banco, `docs/backup.md`)
 apps/api/Dockerfile, fly.toml, .env.production (gitignorado) — produção: ver docs/deploy.md
 ```
 
@@ -240,6 +241,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0035 | Sessão no app nativo (proposto) | Token opaco no Keychain, `Authorization: Bearer`, Universal Links, código de 6 dígitos no e-mail |
 | 0036 | Sem compra no app (proposto) | v1 do app não vende nem aponta para a adesão |
 | 0037 | Apple Wallet pelo site | `.pkpass` assinado pela API, mesmo QR e dados do Google; botão no iPhone/iPad; segredos `AppleWallet__Certificate|CertificatePassword`; passe atualizado pelo web service do PassKit + APNs |
+| 0038 | Cron pela Cloudflare | Worker `apps/cron` de hora em hora chama `/internal/cron/tick`; `cron.yml` só à mão; testes em `check:packages`/`test:packages` |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 
