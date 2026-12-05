@@ -159,7 +159,7 @@ Saudação ("Bom dia, [Nome]." / "ou boa madrugada, né") · carteirinha em form
 
 ## Premissas (regras do projeto)
 
-- **Nunca usar azul** — remete ao Cruzeiro. Preto, off-white e âmbar.
+- **Nunca usar azul** — remete ao Cruzeiro. Preto, off-white e âmbar. Única exceção: a arte oficial do Google e da Apple, usada sem editar, nos botões das carteiras (`apps/web/src/assets/wallet`) e no "G" do botão de entrada (`apps/web/src/assets/sign-in`).
 - **Escudo oficial**: pode ser usado no layout ([ADR 0012](adr/0012-uso-escudo-oficial.md)), sempre num único componente. A marca da torcida é a logo oficial do Galo Irlanda (substituiu o monograma "GI"); o escudo do Atlético aparece no próximo jogo e na carteirinha.
 - **Verde-trevo é a cor da Irlanda e de quem é da casa** (trevo de 3 folhas, DUB, confirmado, sócio). O âmbar continua mandando em tudo que é hora e ação. Nada de verde em botão, em horário, em bloco grande saturado ou em tom de fintech. Trevo desenhado à mão (`components/ui/Clover.tsx`), de 3 folhas; o de 4 folhas só como piada pontual.
 - **Horário sempre duplo**: Dublin + Brasília, guardado em UTC e convertido por fuso, nunca por diferença fixa ([ADR 0009](adr/0009-fuso-horario-utc.md)).

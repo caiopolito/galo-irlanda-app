@@ -6,7 +6,7 @@ Código e comentários em **português**; textos de interface em português (tom
 Antes de mexer em algo grande, leia a fonte da verdade:
 - `docs/DESIGN.md` — identidade visual, estrutura das páginas e **regras do produto** (obrigatórias).
 - `docs/api/ARQUITETURA.md` — como a API é organizada e as regras do time.
-- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0038; 0033, 0035 e 0036 ainda propostos). App nativo: `docs/mobile/plano-app-nativo.md`.
+- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0039; 0033, 0035 e 0036 ainda propostos). App nativo: `docs/mobile/plano-app-nativo.md`.
 - `docs/layout/*.dc.html` — telas de referência (HTML do canvas de design; estilos inline podem ser portados).
 
 ## Estrutura
@@ -107,6 +107,7 @@ public static class CreateThing            // verbo + substantivo; nada de "Thin
 | `Member` | `/api/member/...` | policy `member` |
 | `Account` | `/api/account/...` | qualquer usuário logado (ADR 0026) |
 | `Auth` | `/api/auth/*` | anônimo, rate limit |
+| (fora de `/api`) | `/auth/{provedor}/start` e `/callback` | anônimo: ida e volta do Google/Apple |
 | `Internal` | `/internal/*` | header `X-Internal-Secret`, fora do OpenAPI |
 
 Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda mutação em `/api` exige o header `X-Galo-Csrf: 1`.
@@ -146,6 +147,7 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 Config por `appsettings*.json` / variáveis (`Seção__Chave`): `ConnectionStrings__Db`, `Site__PublicUrl`, `Site__Origins__0`, `Email__*`, `Storage__*` (em dev `Provider=Local`, arquivos em `.data/media` servidos em `/media/`), `Stripe__SecretKey|WebhookSecret` e `Stripe__Prices__Monthly|Yearly|KitMonthly|KitYearly` (sem chave, webhook e mensal o checkout responde 503; `docs/integracoes/stripe.md`), `Cloudflare__DeployHookUrl`, `Turnstile__SecretKey` (sem ela, em produção cadastro e adesão respondem 503; a chave pública é o segredo `TURNSTILE_SITE_KEY` do GitHub, lido no build do site), `Internal__Secret`, `Sentry__Dsn` (erros da API, sem dados pessoais; vazio desliga; `docs/monitoring.md`), `Admin__BootstrapEmail`, `Internal__Secret` (usado também pelo workflow de jogos; a ESPN não usa chave), `GoogleWallet__IssuerId|ServiceAccountEmail|PrivateKey|LogoUrl` (sem eles o botão do Wallet fica "em breve" e o endpoint responde 503), `AppleWallet__Certificate|CertificatePassword` (`.p12` em base64 e senha; `PassTypeId` e `TeamId` já no `appsettings.json`; sem certificado, o botão do Apple Wallet fica "em breve" e o endpoint responde 503). Nunca commitar segredos: **local** → `dotnet user-secrets set "Stripe:SecretKey" "..." --project apps/api/src/GaloIrlanda.Api` (só em Development; `UserSecretsId` já está no csproj); **produção** → `apps/api/.env.production` (gitignorado) importado com `fly secrets set` (só linhas `NOME=valor` preenchidas, como argumentos; ver `docs/deploy.md`). Config não secreta de produção fica no `apps/api/fly.toml` (`[env]`). Nunca colocar segredo em `appsettings*.json`.
 
 - **Auth**: link mágico + cookie de sessão com tabelas próprias (sem ASP.NET Identity — ADR 0014). Papéis: `admin`, `editor`, `member`.
+- **Google e Apple** (ADR 0039, `docs/integracoes/login-social.md`): `ExternalProviders` registra só o que está configurado (`Auth__Google__ClientId|ClientSecret`, `Auth__Apple__KeyId|PrivateKey`, `Auth__PublicApiUrl`). Conta criada assim não tem telefone (`PhoneReminder` no site).
 - **E-mail**: link de acesso e confirmação de cadastro têm limite por endereço (`EmailAllowance`: 1/min, 3/15 min, 6/dia). Envio que pode falhar usa `email.TrySendAsync` (vira `LogError`, sem o endereço); a resposta não pode revelar se a conta existe.
 - **Sócio**: "pagou, virou sócio" — `/join` (tarifa) → `/join/details` → Stripe Checkout → webhook `POST /stripe/webhook` cria o sócio (Stripe é a fonte da verdade da mensalidade).
 - **Planos e kit** (ADR 0025): quatro tarifas (`MembershipPlan`); os valores são lidos do Stripe por `PlanCatalog`, nunca fixos no código. A assinatura guarda `BillingInterval`; o kit pago vira `kit_orders` (independente da assinatura), entregue pelo `/admin/kits`.
@@ -243,6 +245,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0036 | Sem compra no app (proposto) | v1 do app não vende nem aponta para a adesão |
 | 0037 | Apple Wallet pelo site | `.pkpass` assinado pela API, mesmo QR e dados do Google; botão no iPhone/iPad; segredos `AppleWallet__Certificate|CertificatePassword`; passe atualizado pelo web service do PassKit + APNs |
 | 0038 | Cron pela Cloudflare | Worker `apps/cron` de hora em hora chama `/internal/cron/tick`; `cron.yml` só à mão; testes em `check:packages`/`test:packages` |
+| 0039 | Entrar com Google e Apple | OpenID Connect em `/auth/{provedor}/...` (fora de `/api`); conta por `external_logins` ou e-mail verificado; sem conta, cria sem telefone; sem credenciais o botão some |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 
@@ -266,7 +269,7 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | tricolor | verde / papel / âmbar | Faixa fina no topo da carteirinha e no rodapé |
 | ink-muted | `#6B665C` | Labels sobre fundo claro |
 
-- **Nunca usar azul** (remete ao Cruzeiro).
+- **Nunca usar azul** (remete ao Cruzeiro). Única exceção: a arte oficial do Google e da Apple (`apps/web/src/assets/wallet` e `sign-in`, sem editar).
 - Verde **nunca** em botão, horário, bloco grande saturado ou com cara de fintech. O âmbar manda em tudo que é hora e ação.
 
 ### Tipografia
