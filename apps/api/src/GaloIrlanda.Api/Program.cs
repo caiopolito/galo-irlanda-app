@@ -4,6 +4,7 @@ using FluentValidation;
 using GaloIrlanda.Api.Common.Auth;
 using GaloIrlanda.Api.Common.Http;
 using GaloIrlanda.Api.Common.Localization;
+using GaloIrlanda.Api.Common.Observability;
 using GaloIrlanda.Api.Common.OpenApi;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Features.Account;
@@ -38,6 +39,8 @@ using GaloIrlanda.Api.Integrations.Turnstile;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
+
+builder.AddErrorTracking();
 
 services.AddProblemDetails();
 services.AddExceptionHandler<BadRequestExceptionHandler>();
@@ -93,6 +96,7 @@ if (app.Environment.IsDevelopment())
 }
 
 GetHealth.Map(app);
+GetReadiness.Map(app);
 
 var groups = app.MapEndpointGroups();
 groups.MapAuthEndpoints();

@@ -54,6 +54,7 @@ function Privacy() {
 					<li>{m.p_hosting()}</li>
 					<li>{m.p_google()}</li>
 					<li>{m.p_apple()}</li>
+					<li>{m.p_sentry()}</li>
 				</ul>
 
 				<h2>{m.p_how_long()}</h2>

@@ -270,6 +270,7 @@
 	"p_hosting": "Provedores de hospedagem, banco de dados, armazenamento e envio de e-mails, que fazem o site funcionar.",
 	"p_google": "Google: só se você salvar a carteirinha no Google Wallet.",
 	"p_apple": "Apple: só se você salvar a carteirinha na Apple Wallet. Para o passe se atualizar, o Wallet nos manda um identificador do aparelho e um código para avisos, que apagamos quando você remove o passe.",
+	"p_sentry": "Sentry (servidores na UE): registro de erros do site, sem nome, e-mail, endereço IP nem o conteúdo do que você enviou.",
 	"p_how_long": "Por quanto tempo",
 	"p_how_long_text": "Enquanto a conta existir. Links de acesso e sessões vencidos são apagados automaticamente. O Stripe mantém os registros de pagamento pelo prazo que a lei exige dele.",
 	"p_rights": "Seus direitos",
