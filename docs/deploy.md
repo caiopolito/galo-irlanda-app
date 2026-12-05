@@ -8,6 +8,7 @@ Decisão: [ADR 0018](adr/0018-deploy-producao.md). Um ambiente só (produção),
 | API | Fly.io, app `galo-irlanda-api`, região `lhr` (`apps/api`) | https://api.galoirlanda.com |
 | Banco | Neon (UE) | — |
 | Fotos e documentos | Cloudflare R2, bucket `galo-irlanda-fotos` | https://fotos.galoirlanda.com |
+| Backup do banco | GitHub Actions (`backup.yml`, todo dia) → R2, bucket privado `galo-irlanda-backups` | [`backup.md`](backup.md) |
 | E-mail | Resend, domínio `galoirlanda.com` | — |
 | Mensalidade | Stripe (**live**) | webhook em https://api.galoirlanda.com/stripe/webhook |
 | Tarefas periódicas | GitHub Actions (`cron.yml`, a cada 15 min) | `POST /internal/cron/tick` |
@@ -95,4 +96,4 @@ Faça o merge da branch de trabalho na `main` (PR). O workflow **Deploy** roda o
 - **Apple Wallet** ([ADR 0037](adr/0037-apple-wallet-pelo-site.md)): conta do Apple Developer Program com Team ID `7R26LNGG2A`; Pass Type ID `pass.com.galoirlanda.card`. Segredos `AppleWallet__Certificate` e `AppleWallet__CertificatePassword` no Fly. **O certificado do Pass Type ID vence em 03/01/2028** (renovar antes; quem renova: o titular da conta da Apple). Vencido, os passes deixam de se atualizar também. O endereço do web service (`AppleWallet__WebServiceUrl`) fica no `fly.toml` (passos em [`integracoes/apple-wallet.md`](integracoes/apple-wallet.md#renovação)).
 - **Google Wallet**: ativo desde 2026-12-02 (`GoogleWallet__IssuerId`, `GoogleWallet__ServiceAccountEmail`, `GoogleWallet__PrivateKey` no Fly; `GoogleWallet__CallbackUrl` no `fly.toml`). Avisos de salvar/remover: depois do deploy, rodar uma vez `POST /internal/google-wallet/setup` (passo 6 de [`integracoes/google-wallet.md`](integracoes/google-wallet.md)).
 - **Calendário de jogos**: o workflow **Fixtures** usa o mesmo `INTERNAL_SECRET` do cron; não há segredo novo (a API da ESPN não usa chave). Depois do primeiro deploy, rode o workflow à mão para carregar a temporada (busca na ESPN pelo próprio workflow, uns 20 segundos). Detalhes: [`integracoes/espn.md`](integracoes/espn.md).
-- **Backup** do banco (ADR 0005: `pg_dump` diário para o R2) e **observabilidade** (ADR 0007: Sentry, uptime) ainda não estão configurados.
+- **Observabilidade** (ADR 0007: Sentry, uptime) ainda não está configurada.
