@@ -1415,11 +1415,16 @@ export interface components {
         };
         ConfirmSignupRequest: {
             token: string;
+            client?: null | string;
+        };
+        ConfirmSignupResponse: {
+            sessionToken: string;
         };
         /** @enum {unknown} */
         ConsentBasis: "pending" | "no_identifiable_people" | "consent_recorded" | "withdrawn";
         ConsumeMagicLinkRequest: {
             token: string;
+            client?: null | string;
         };
         ConsumeMagicLinkResponse: {
             /** Format: uuid */
@@ -1427,6 +1432,7 @@ export interface components {
             email: string;
             displayName: string;
             roles: string[];
+            sessionToken?: null | string;
         };
         CreateCityRequest: {
             code: string;
@@ -5201,6 +5207,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmSignupResponse"];
+                };
+            };
             /** @description No Content */
             204: {
                 headers: {

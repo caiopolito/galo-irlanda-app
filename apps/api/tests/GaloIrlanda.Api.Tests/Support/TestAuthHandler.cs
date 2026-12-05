@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using GaloIrlanda.Api.Common.Auth;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -22,7 +22,8 @@ public sealed class TestAuthHandler(
     {
         if (!Request.Headers.TryGetValue(HeaderName, out var value))
         {
-            return await Context.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            // O esquema de produção: cookie ou Bearer, conforme o pedido.
+            return await Context.AuthenticateAsync(AuthSchemes.Session);
         }
 
         var (userId, role) = value.ToString().Split(':') switch

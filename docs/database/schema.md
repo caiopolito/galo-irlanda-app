@@ -9,7 +9,7 @@ users 1─N user_roles            (admin | editor | member)
 users 1─N login_tokens          (hash, uso único, 15 min; limite por endereço: 1 por minuto,
                                  3 a cada 15 min, 6 por dia, como em signup_requests)
 users 1─N external_logins       (PK provider 'google'|'apple' + subject; ADR 0039; apagado com a conta)
-users 1─N sessions              (cookie opaco, hash no banco)
+users 1─N sessions              (cookie opaco ou token do app, ADR 0035; só o hash no banco)
 users 1─N audit_log.actor       (ON DELETE SET NULL)
 
 cities (PK code 'DUB') 1─N venues

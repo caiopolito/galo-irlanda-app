@@ -14,11 +14,18 @@ namespace GaloIrlanda.Api.Features.Auth;
 /// <summary>O link do cadastro foi aberto: cria a conta (sem papel nenhum) e já entra. Por POST, como o link mágico.</summary>
 public static class ConfirmSignup
 {
-    public sealed record Request(string Token);
+    /// <summary><c>Client</c>: <c>native</c> (o app) recebe um token de sessão em vez do cookie (ADR 0035).</summary>
+    public sealed record Request(string Token, string? Client = null);
+
+    public sealed record Response(string SessionToken);
 
     public sealed class Validator : AbstractValidator<Request>
     {
-        public Validator() => RuleFor(x => x.Token).NotEmpty().MaximumLength(100);
+        public Validator()
+        {
+            RuleFor(x => x.Token).NotEmpty().MaximumLength(100);
+            RuleFor(x => x.Client).Must(c => c is null or NativeSession.Client).WithMessage(_ => Texts.RequestInvalid);
+        }
     }
 
     public static void Map(RouteGroupBuilder group) =>
@@ -28,8 +35,9 @@ public static class ConfirmSignup
             .WithValidation<Request>()
             .RequireRateLimiting(AuthModule.RateLimitPolicy);
 
-    private static async Task<Results<NoContent, ValidationProblem>> Handle(
-        Request request, AppDbContext db, HttpContext http, TimeProvider clock, CancellationToken ct)
+    private static async Task<Results<NoContent, Ok<Response>, ValidationProblem>> Handle(
+        Request request, AppDbContext db, HttpContext http, SessionTicketStore sessions, TimeProvider clock,
+        CancellationToken ct)
     {
         if (!LoginTokenCodec.TryHash(request.Token, out var hash)) return Invalid();
 
@@ -63,6 +71,9 @@ public static class ConfirmSignup
         await db.SignupRequests.Where(r => r.Email == pending.Email).ExecuteDeleteAsync(ct);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
+
+        if (request.Client == NativeSession.Client)
+            return TypedResults.Ok(new Response(await NativeSession.StartAsync(sessions, http, user, ct)));
 
         await http.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,

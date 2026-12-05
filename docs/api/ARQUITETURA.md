@@ -70,6 +70,8 @@ public static class CreateEvent
 | Interno | `/internal/*` | header `X-Internal-Secret`, fora do OpenAPI |
 | Entrar com Google/Apple | `/auth/{provedor}/*` | anônimo, fora do OpenAPI ([ADR 0039](../adr/0039-entrar-com-google-e-apple.md)) |
 
+O site se identifica pelo cookie; o app nativo por `Authorization: Bearer` (esquema escolhido pela requisição, [ADR 0035](../adr/0035-sessao-no-app-nativo.md)), com as mesmas políticas.
+
 Toda mutação em `/api` exige o header `X-Galo-Csrf: 1` (força o preflight do CORS; junto com `SameSite=Lax`, cobre CSRF).
 
 ## Regras do time

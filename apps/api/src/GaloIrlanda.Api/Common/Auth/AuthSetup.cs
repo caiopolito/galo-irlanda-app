@@ -13,7 +13,12 @@ public static class AuthSetup
         services.AddDataProtection().SetApplicationName("galo-irlanda").PersistKeysToDbContext<AppDbContext>();
 
         // Cookie de sessão (ADR 0006/0014). A sessão fica no banco: ver Features/Auth/SessionTicketStore.
-        services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+        services.AddAuthentication(AuthSchemes.Session)
+            // Com "Authorization: Bearer" é o app; sem, o cookie do site (ADR 0035).
+            .AddPolicyScheme(AuthSchemes.Session, null, options => options.ForwardDefaultSelector = context =>
+                context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                    ? AuthSchemes.Bearer
+                    : CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
             {
                 options.Cookie.Name = "galo_session";

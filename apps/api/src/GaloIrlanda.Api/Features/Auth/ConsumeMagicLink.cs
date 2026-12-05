@@ -16,13 +16,19 @@ namespace GaloIrlanda.Api.Features.Auth;
 /// </summary>
 public static class ConsumeMagicLink
 {
-    public sealed record Request(string Token);
+    /// <summary><c>Client</c>: <c>native</c> (o app) recebe um token de sessão em vez do cookie (ADR 0035).</summary>
+    public sealed record Request(string Token, string? Client = null);
 
-    public sealed record Response(Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles);
+    public sealed record Response(
+        Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles, string? SessionToken = null);
 
     public sealed class Validator : AbstractValidator<Request>
     {
-        public Validator() => RuleFor(x => x.Token).NotEmpty().MaximumLength(100);
+        public Validator()
+        {
+            RuleFor(x => x.Token).NotEmpty().MaximumLength(100);
+            RuleFor(x => x.Client).Must(c => c is null or NativeSession.Client).WithMessage(_ => Texts.RequestInvalid);
+        }
     }
 
     public static void Map(RouteGroupBuilder group) =>
@@ -33,7 +39,8 @@ public static class ConsumeMagicLink
             .RequireRateLimiting(AuthModule.RateLimitPolicy);
 
     private static async Task<Results<Ok<Response>, ValidationProblem>> Handle(
-        Request request, AppDbContext db, HttpContext http, TimeProvider clock, CancellationToken ct)
+        Request request, AppDbContext db, HttpContext http, SessionTicketStore sessions, TimeProvider clock,
+        CancellationToken ct)
     {
         if (!LoginTokenCodec.TryHash(request.Token, out var hash)) return Invalid();
 
@@ -55,6 +62,12 @@ public static class ConsumeMagicLink
         await db.SaveChangesAsync(ct);
 
         var roles = user.Roles.Select(r => r.Role).ToList();
+        if (request.Client == NativeSession.Client)
+        {
+            var token = await NativeSession.StartAsync(sessions, http, user, ct);
+            return TypedResults.Ok(new Response(user.Id, user.Email, user.DisplayName, roles, token));
+        }
+
         await http.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             UserPrincipal.Create(user.Id, user.DisplayName, roles),
