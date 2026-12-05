@@ -1,10 +1,8 @@
-# Tarefas periódicas da API (ADR 0003, 0018): publica posts agendados, limpa tokens/sessões vencidos
-# e apaga do R2 as fotos excluídas. O GitHub pode atrasar alguns minutos em horário de pico.
+# Disparo à mão das tarefas periódicas da API. Quem agenda, de hora em hora, é o Worker de apps/cron
+# (ADR 0038): o agendamento do GitHub atrasava horas.
 name: Cron
 
 on:
-  schedule:
-    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 jobs:

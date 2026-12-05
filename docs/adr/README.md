@@ -21,7 +21,7 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0015](0015-convencoes-modelo-de-dados.md) | Convenções do modelo de dados | Aceito |
 | [0016](0016-upload-de-fotos-pela-api.md) | Upload de fotos pela API, processadas com SkiaSharp | Aceito |
 | [0017](0017-google-wallet-passe-sincronizado.md) | Carteirinha no Google Wallet: passe genérico sincronizado com a mensalidade | Aceito |
-| [0018](0018-deploy-producao.md) | Primeiro deploy: produção única em galoirlanda.com, GitHub Actions e Stripe live | Aceito |
+| [0018](0018-deploy-producao.md) | Primeiro deploy: produção única em galoirlanda.com, GitHub Actions e Stripe live | Aceito (cron substituído por 0038) |
 | [0019](0019-google-wallet-avisos-de-salvar-e-remover.md) | Google Wallet: avisos de salvar e remover o passe | Aceito |
 | [0020](0020-jogos-sincronizados-thesportsdb.md) | Jogos do Atlético sincronizados do TheSportsDB | Aceito (fonte substituída por 0022) |
 | [0021](0021-sync-de-jogos-em-lotes.md) | Sync de jogos em lotes (a Cloudflare corta respostas acima de ~100 s) | Substituído por 0022 |
@@ -41,6 +41,7 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0035](0035-sessao-no-app-nativo.md) | Sessão no app nativo: token no Keychain, Bearer e Universal Links | Proposto |
 | [0036](0036-sem-compra-dentro-do-app.md) | Sem compra dentro do app na primeira versão | Proposto |
 | [0037](0037-apple-wallet-pelo-site.md) | Carteirinha no Apple Wallet pelo site: `.pkpass` assinado pela API (estático; depois PassKit + APNs) | Aceito |
+| [0038](0038-cron-pela-cloudflare.md) | Tarefas periódicas por um Worker com Cron Trigger de hora em hora (o agendamento do GitHub atrasava) | Aceito |
 
 ## Modelo
 

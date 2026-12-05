@@ -30,6 +30,28 @@ jobs:
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
+  deploy-cron:
+    name: Cron · Cloudflare
+    needs: deploy-api
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run deploy -w galo-irlanda-cron
+      # O mesmo segredo que a API confere (docs/deploy.md); vai pela entrada padrão, fora do log.
+      - run: |
+          test -n "$INTERNAL_SECRET" || { echo "Falta o segredo INTERNAL_SECRET no GitHub"; exit 1; }
+          printf '%s' "$INTERNAL_SECRET" | npx wrangler secret put INTERNAL_SECRET --config apps/cron/wrangler.jsonc
+        env:
+          INTERNAL_SECRET: ${{ secrets.INTERNAL_SECRET }}
+
   deploy-web:
     name: Web · Cloudflare
     # Depois da API: o site novo pode depender de um endpoint novo.

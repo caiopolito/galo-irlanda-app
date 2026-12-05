@@ -3,6 +3,7 @@
   "private": true,
   "workspaces": [
     "apps/web",
+    "apps/cron",
     "packages/*"
   ],
   "scripts": {
@@ -16,8 +17,8 @@
     "db:migrate": "cd apps/api && dotnet tool restore && dotnet ef database update --project src/GaloIrlanda.Api",
     "db:seed-layout": "dotnet run --project apps/api/src/GaloIrlanda.Api -- seed-layout",
     "api:types": "npm run generate -w @galo/api-client",
-    "check:packages": "npm run check -w @galo/shared -w @galo/tokens && npm run typecheck -w @galo/shared -w @galo/tokens",
-    "test:packages": "npm run test -w @galo/shared -w @galo/tokens"
+    "check:packages": "npm run check -w @galo/shared -w @galo/tokens -w galo-irlanda-cron && npm run typecheck -w @galo/shared -w @galo/tokens -w galo-irlanda-cron",
+    "test:packages": "npm run test -w @galo/shared -w @galo/tokens -w galo-irlanda-cron"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.5"

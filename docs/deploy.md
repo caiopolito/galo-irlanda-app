@@ -11,7 +11,7 @@ Decisão: [ADR 0018](adr/0018-deploy-producao.md). Um ambiente só (produção),
 | Backup do banco | GitHub Actions (`backup.yml`, todo dia) → R2, bucket privado `galo-irlanda-backups` | [`backup.md`](backup.md) |
 | E-mail | Resend, domínio `galoirlanda.com` | — |
 | Mensalidade | Stripe (**live**) | webhook em https://api.galoirlanda.com/stripe/webhook |
-| Tarefas periódicas | GitHub Actions (`cron.yml`, a cada 15 min) | `POST /internal/cron/tick` |
+| Tarefas periódicas | Cloudflare Worker `galo-irlanda-cron` (`apps/cron`, de hora em hora, [ADR 0038](adr/0038-cron-pela-cloudflare.md)) | `POST /internal/cron/tick` |
 | Calendário de jogos | GitHub Actions (`fixtures.yml`, todo dia 07:30 UTC) | `GET /internal/fixtures/sources` e `POST /internal/fixtures/sync` (a ESPN é buscada pelo workflow) |
 
 Configuração que não é segredo fica no [`apps/api/fly.toml`](../apps/api/fly.toml) (`[env]`). Segredos ficam em `apps/api/.env.production` (gitignorado), enviados ao Fly com `fly secrets set` (só as linhas `NOME=valor` preenchidas; ver passo 5).
@@ -77,14 +77,14 @@ Repositório → **Settings → Secrets and variables → Actions → New reposi
 | `TURNSTILE_SITE_KEY` | *site key* do widget do Turnstile (pública; o deploy do site falha sem ela) |
 
 ### 8. Primeiro deploy completo
-Faça o merge da branch de trabalho na `main` (PR). O workflow **Deploy** roda os testes, publica a API e depois o site. O **Cron** passa a rodar a cada 15 min (só a partir da `main`).
+Faça o merge da branch de trabalho na `main` (PR). O workflow **Deploy** roda os testes, publica a API e depois o site. O Worker de **cron** é publicado junto e passa a rodar de hora em hora.
 
 ### 9. Conferência
 - https://galoirlanda.com abre a landing (vazia até cadastrar conteúdo no admin).
 - https://galoirlanda.com/sign-in com o `ADMIN_BOOTSTRAP_EMAIL`: o link chega por e-mail (Resend) e o `/admin` abre.
 - `/admin/settings`: conteúdo e entrega do kit; cidades, eventos e fotos (upload vai para o R2 e aparece em `fotos.galoirlanda.com`).
 - `/join` com um cartão real (dá para reembolsar no Stripe depois): o webhook cria o sócio e a carteirinha aparece em `/member`.
-- GitHub → Actions → **Cron** → *Run workflow*: termina verde.
+- GitHub → Actions → **Cron** → *Run workflow*: termina verde. Na Cloudflare → Workers → `galo-irlanda-cron`, as execuções agendadas aparecem sem erro.
 
 ## Dia a dia
 - A `main` só aceita PR com os checks verdes (ruleset, [ADR 0024](adr/0024-checks-obrigatorios-em-pr.md)): `CI` roda na PR e de novo antes do deploy.
