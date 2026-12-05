@@ -1,13 +1,11 @@
+/* Os dois selos com a mesma altura desenhada (50px). A largura é a proporção de cada arte, que não muda. */
 .badge {
 	display: block;
 	width: auto;
-	max-width: 100%;
 	height: 50px;
-	object-fit: contain;
 }
 
-@media (max-width: 420px) {
-	.badge {
-		height: 55px;
-	}
+/* A arte da Apple traz uma folga em volta do contorno: a imagem é um pouco mais alta para o selo dar 50px. */
+.apple {
+	height: 53px;
 }

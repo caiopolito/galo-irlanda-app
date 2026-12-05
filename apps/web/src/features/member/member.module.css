@@ -269,6 +269,31 @@
 	cursor: progress;
 }
 
+/*
+ * Com um selo oficial (que não pode ser mudado), os botões viram uma coluna centrada da largura dele, e o
+ * PDF copia altura, contorno e formato.
+ */
+.withAppleBadge,
+.withGoogleBadge {
+	display: grid;
+	grid-template-columns: max-content;
+	justify-content: center;
+	gap: 12px;
+}
+
+.withAppleBadge .pdf,
+.withGoogleBadge .pdf {
+	box-sizing: border-box;
+	height: 50px;
+	border: 1px solid var(--color-google-line);
+}
+
+/* A arte da Apple tem uma folga em volta do contorno: o PDF desconta a mesma. */
+.withAppleBadge .pdf {
+	margin: 0 1px;
+	border-radius: 9px;
+}
+
 .btn {
 	display: inline-flex;
 	flex: 1;
