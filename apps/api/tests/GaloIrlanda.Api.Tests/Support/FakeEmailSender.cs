@@ -7,8 +7,12 @@ public sealed partial class FakeEmailSender : IEmailSender
 {
     public List<EmailMessage> Sent { get; } = [];
 
+    /// <summary>Simula o provedor recusando o envio (cota esgotada, fora do ar).</summary>
+    public bool Fail { get; set; }
+
     public Task SendAsync(EmailMessage message, CancellationToken ct)
     {
+        if (Fail) throw new HttpRequestException("429 daily_quota_exceeded");
         Sent.Add(message);
         return Task.CompletedTask;
     }

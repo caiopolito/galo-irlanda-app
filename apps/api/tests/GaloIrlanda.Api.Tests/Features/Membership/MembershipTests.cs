@@ -65,6 +65,19 @@ public sealed class MembershipTests(ApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_welcome_email_that_fails_does_not_undo_or_fail_the_membership()
+    {
+        api.Email.Fail = true;
+
+        var response = await Send(StripeWebhooks.CheckoutCompleted("evt_w", "w@teste.local", "Wanda", "sub_w"));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await using var db = api.CreateDbContext();
+        Assert.True(await db.Members.AnyAsync(Ct));
+        Assert.NotNull((await db.StripeEvents.SingleAsync(Ct)).ProcessedAt);
+    }
+
+    [Fact]
     public async Task Member_numbers_are_sequential_and_referrals_are_linked()
     {
         await Send(StripeWebhooks.CheckoutCompleted("evt_a", "a@teste.local", "Ana", "sub_a"));

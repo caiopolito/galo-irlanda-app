@@ -13,6 +13,7 @@
   <data name="CityNotFound" xml:space="preserve"><value>Cidade não encontrada.</value></data>
   <data name="HumanCheckFailed" xml:space="preserve"><value>Não deu para confirmar que você é gente. Tente de novo.</value></data>
   <data name="SignupUnavailable" xml:space="preserve"><value>O cadastro está indisponível agora. Tente mais tarde.</value></data>
+  <data name="EmailUnavailable" xml:space="preserve"><value>Não conseguimos mandar o e-mail agora. Tente de novo mais tarde.</value></data>
   <data name="SignupSent" xml:space="preserve"><value>Mandamos um e-mail para confirmar. Abra o link para entrar; ele vale por um dia.</value></data>
   <data name="SignupLinkInvalid" xml:space="preserve"><value>Link inválido ou expirado. Faça o cadastro de novo.</value></data>
   <data name="MagicLinkSent" xml:space="preserve"><value>Se o e-mail estiver cadastrado, enviamos um link de acesso. Ele vale por 15 minutos.</value></data>

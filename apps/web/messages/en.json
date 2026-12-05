@@ -111,6 +111,7 @@
 	"create_free": "Create a free account",
 	"signin_sent": "If that e-mail is registered, we've sent a sign-in link. It lasts 15 minutes.",
 	"check_inbox": "Check the inbox (and spam) of",
+	"signin_missing": "Nothing arrived? You can ask for another after a minute, a few times a day.",
 	"signin_lead": "We e-mail you a sign-in link. No password.",
 	"sending_link": "Sending the link…",
 	"send_link": "Send sign-in link",

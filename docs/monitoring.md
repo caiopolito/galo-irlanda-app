@@ -4,7 +4,7 @@ Decisão: [ADR 0007](adr/0007-hospedagem-cloudflare-fly.md). Feito: erros da API
 
 ## Erros da API (Sentry)
 
-Vai para o Sentry toda exceção não tratada e todo `LogError` (webhook do Stripe, preços, Turnstile). Avisos (`LogWarning`), como falha do Google ou do Apple Wallet, ficam só no `fly logs`. Código: `Common/Observability/ErrorTracking.cs`.
+Vai para o Sentry toda exceção não tratada e todo `LogError` (webhook do Stripe, preços, Turnstile, e-mail que não saiu: cota do Resend esgotada aparece aqui como "Não foi possível enviar o e-mail"). Avisos (`LogWarning`), como falha do Google ou do Apple Wallet, ficam só no `fly logs`. Código: `Common/Observability/ErrorTracking.cs`.
 
 **O que não sai da API:** pessoa, IP, endereço, cabeçalhos, cookies e corpo do pedido, logs anteriores ao erro; e-mails e tokens longos são apagados das mensagens. Os testes (`ErrorTrackingTests`) conferem o que seria enviado. Mensagem de erro nova não deve levar nome nem telefone: isso o filtro não reconhece.
 

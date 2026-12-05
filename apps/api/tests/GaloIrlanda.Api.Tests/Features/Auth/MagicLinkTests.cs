@@ -105,10 +105,71 @@ public sealed class MagicLinkTests(ApiFactory api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Asking_again_within_a_minute_sends_nothing()
+    {
+        var browser = api.CreateBrowserClient();
+        await RequestLink(browser, EditorEmail);
+        var repeated = await RequestLink(browser, EditorEmail);
+
+        // Mesma resposta: quem pede não descobre o limite nem quem está cadastrado.
+        Assert.Equal(HttpStatusCode.OK, repeated.StatusCode);
+        Assert.Single(api.Email.Sent);
+
+        api.Clock.Advance(TimeSpan.FromSeconds(61));
+        await RequestLink(browser, EditorEmail);
+        Assert.Equal(2, api.Email.Sent.Count);
+    }
+
+    [Fact]
+    public async Task Simultaneous_requests_send_one_email()
+    {
+        await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => RequestLink(api.CreateBrowserClient(), EditorEmail)));
+
+        Assert.Single(api.Email.Sent);
+    }
+
+    [Fact]
+    public async Task At_most_six_links_a_day()
+    {
+        var browser = api.CreateBrowserClient();
+        for (var i = 0; i < 9; i++)
+        {
+            await RequestLink(browser, EditorEmail);
+            api.Clock.Advance(TimeSpan.FromMinutes(16));
+        }
+
+        Assert.Equal(EmailAllowance.MaxPerDay, api.Email.Sent.Count);
+
+        api.Clock.Advance(TimeSpan.FromHours(24));
+        await RequestLink(browser, EditorEmail);
+        Assert.Equal(EmailAllowance.MaxPerDay + 1, api.Email.Sent.Count);
+    }
+
+    [Fact]
+    public async Task A_failed_send_answers_the_same_and_costs_no_allowance()
+    {
+        var browser = api.CreateBrowserClient();
+        var unknown = await (await RequestLink(browser, "ninguem@teste.local")).Content.ReadAsStringAsync(Ct);
+        api.Email.Fail = true;
+
+        var failed = await RequestLink(browser, EditorEmail);
+
+        Assert.Equal(HttpStatusCode.OK, failed.StatusCode);
+        Assert.Equal(unknown, await failed.Content.ReadAsStringAsync(Ct));
+        api.Email.Fail = false;
+        await RequestLink(browser, EditorEmail);
+        Assert.Single(api.Email.Sent);
+    }
+
+    [Fact]
     public async Task At_most_three_links_per_15_minutes()
     {
         var browser = api.CreateBrowserClient();
-        for (var i = 0; i < 5; i++) await RequestLink(browser, EditorEmail);
+        for (var i = 0; i < 5; i++)
+        {
+            await RequestLink(browser, EditorEmail);
+            api.Clock.Advance(TimeSpan.FromSeconds(61));
+        }
 
         Assert.Equal(3, api.Email.Sent.Count);
         await using var db = api.CreateDbContext();
@@ -150,6 +211,7 @@ public sealed class MagicLinkTests(ApiFactory api) : IAsyncLifetime
     {
         var phone = await LoggedInBrowser();
         api.Clock.Advance(TimeSpan.FromSeconds(1));
+        api.Clock.Advance(EmailAllowance.Cooldown + TimeSpan.FromSeconds(1)); // um link por minuto
         var laptop = await LoggedInBrowser();
 
         var response = await laptop.PostAsync("/api/auth/logout-everywhere", null, Ct);

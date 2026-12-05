@@ -121,9 +121,35 @@ public sealed partial class SignupTests(ApiFactory api) : IAsyncLifetime
     public async Task Only_three_emails_go_to_the_same_address_in_a_row()
     {
         var browser = api.CreateBrowserClient();
-        for (var i = 0; i < 5; i++) Assert.Equal(HttpStatusCode.OK, (await Ask(browser)).StatusCode);
+        for (var i = 0; i < 5; i++)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await Ask(browser)).StatusCode);
+            api.Clock.Advance(TimeSpan.FromSeconds(61));
+        }
 
         Assert.Equal(3, api.Email.Sent.Count);
+    }
+
+    [Fact]
+    public async Task When_email_is_down_signup_says_so_for_new_and_existing_accounts_alike()
+    {
+        await api.SeedAsync(new User { Email = "antiga@teste.local", DisplayName = "Antiga" });
+        api.Email.Fail = true;
+
+        var fresh = await Ask(api.CreateBrowserClient(), "nova@teste.local");
+        var existing = await Ask(api.CreateBrowserClient(), "antiga@teste.local");
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, fresh.StatusCode);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, existing.StatusCode);
+        await using (var db = api.CreateDbContext())
+        {
+            Assert.False(await db.SignupRequests.AnyAsync(Ct));
+            Assert.False(await db.LoginTokens.AnyAsync(Ct));
+        }
+
+        api.Email.Fail = false;
+        Assert.Equal(HttpStatusCode.OK, (await Ask(api.CreateBrowserClient(), "nova@teste.local")).StatusCode);
+        Assert.Single(api.Email.Sent);
     }
 
     [Theory]
