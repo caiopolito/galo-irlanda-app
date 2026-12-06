@@ -1,8 +1,8 @@
 import { errorMessage, unwrap, useApi } from "@galo/shared";
 import { colors } from "@galo/tokens";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useRef, useState } from "react";
 import {
 	KeyboardAvoidingView,
 	Platform,
@@ -37,6 +37,26 @@ export default function SignIn() {
 		router.back();
 	};
 
+	// Link do e-mail aberto pelo link universal (`/sign-in?token=...`): entra sozinho, uma vez só.
+	const { token } = useLocalSearchParams<{ token?: string }>();
+	const link = useMutation({
+		mutationFn: async (linkToken: string) => {
+			const session = await unwrap(
+				api.POST("/api/auth/magic-link/consume", {
+					body: { token: linkToken, client: "native" },
+				}),
+			);
+			if (!session.sessionToken) throw new Error(texts.linkInvalid);
+			await enter(session.sessionToken);
+		},
+	});
+	const consumed = useRef(false);
+	useEffect(() => {
+		if (!token || consumed.current) return;
+		consumed.current = true;
+		link.mutate(token);
+	}, [token, link]);
+
 	const request = useMutation({
 		mutationFn: () =>
 			unwrap(
@@ -57,7 +77,7 @@ export default function SignIn() {
 	});
 
 	const waitingCode = request.isSuccess;
-	const error = confirm.error ?? request.error;
+	const error = confirm.error ?? request.error ?? link.error;
 
 	const typeCode = (value: string) => {
 		const digits = value.replace(/\D/g, "").slice(0, 6);
@@ -81,6 +101,7 @@ export default function SignIn() {
 				style={styles.content}
 			>
 				<Text style={styles.title}>{texts.signIn}</Text>
+				{link.isPending && <Text style={styles.lead}>{texts.signingIn}</Text>}
 				{(waitingCode || byEmail) && (
 					<Text style={styles.lead}>
 						{waitingCode ? texts.codeLead(email.trim()) : texts.emailLead}

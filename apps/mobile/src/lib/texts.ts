@@ -32,6 +32,12 @@ export const texts = english
 			confirm: "Sign in",
 			again: "Use another e-mail or ask again",
 			back: "Back",
+			updateTitle: "Time to update",
+			updateBody:
+				"This version of the app is too old to talk to the server. Update it on the App Store and come back.",
+			signingIn: "Signing you in…",
+			linkInvalid:
+				"That link has expired or was already used. Ask for a new code.",
 			continueGoogle: "Continue with Google",
 			otherOptions: "Other options",
 			externalFailed:
@@ -163,6 +169,11 @@ export const texts = english
 			confirm: "Entrar",
 			again: "Usar outro e-mail ou pedir de novo",
 			back: "Voltar",
+			updateTitle: "Hora de atualizar",
+			updateBody:
+				"Esta versão do app está velha demais para falar com o servidor. Atualize na App Store e volte.",
+			signingIn: "Entrando…",
+			linkInvalid: "Esse link venceu ou já foi usado. Peça um código novo.",
 			continueGoogle: "Continuar com o Google",
 			otherOptions: "Outras opções",
 			externalFailed:

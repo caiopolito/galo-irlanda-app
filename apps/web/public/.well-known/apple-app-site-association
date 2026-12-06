@@ -5,9 +5,7 @@
 				"appIDs": ["7R26LNGG2A.com.galoirlanda.app"],
 				"components": [
 					{ "/": "/sign-in", "?": { "token": "?*" } },
-					{ "/": "/en/sign-in", "?": { "token": "?*" } },
-					{ "/": "/sign-up/confirm", "?": { "token": "?*" } },
-					{ "/": "/en/sign-up/confirm", "?": { "token": "?*" } }
+					{ "/": "/en/sign-in", "?": { "token": "?*" } }
 				]
 			}
 		]
