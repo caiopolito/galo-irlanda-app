@@ -824,6 +824,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/apple-wallet/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Passe do Apple Wallet pelo link de uso curto do app */
+        get: operations["DownloadAppleWalletPass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/posts": {
         parameters: {
             query?: never;
@@ -1157,6 +1174,23 @@ export interface paths {
         };
         /** Carteirinha para o Apple Wallet (.pkpass) */
         get: operations["GetAppleWalletPass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/member/card/apple-wallet/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Link de uso curto para adicionar a carteirinha ao Apple Wallet */
+        get: operations["GetAppleWalletLink"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1744,6 +1778,9 @@ export interface components {
         };
         GetAppConfigResponse: {
             minSupportedVersion: string;
+        };
+        GetAppleWalletLinkResponse: {
+            url: string;
         };
         GetBillingInvoice: {
             /** Format: date-time */
@@ -4968,6 +5005,42 @@ export interface operations {
             };
         };
     };
+    DownloadAppleWalletPass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListPublishedPosts: {
         parameters: {
             query?: {
@@ -5609,6 +5682,42 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAppleWalletLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetAppleWalletLinkResponse"];
+                };
             };
             /** @description Not Found */
             404: {
