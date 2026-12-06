@@ -25,15 +25,3 @@ export async function openDocument(doc: Schemas["MemberDocumentsItem"]) {
 	);
 	await Sharing.shareAsync(file.uri);
 }
-
-/** Passe da Apple Wallet (ADR 0037): o iOS abre o `.pkpass` com o botão "Adicionar". */
-export async function openApplePass(locale: string) {
-	const file = await download(
-		`/api/member/card/apple-wallet?ui-culture=${locale}`,
-		"galo-irlanda.pkpass",
-	);
-	await Sharing.shareAsync(file.uri, {
-		mimeType: "application/vnd.apple.pkpass",
-		UTI: "com.apple.pkpass",
-	});
-}

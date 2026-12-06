@@ -1,9 +1,16 @@
-import { errorMessage, intlLocale, useMemberProfile } from "@galo/shared";
+import {
+	errorMessage,
+	intlLocale,
+	unwrap,
+	useApi,
+	useMemberProfile,
+} from "@galo/shared";
 import { colors, radius } from "@galo/tokens";
 import { useState } from "react";
 import {
 	ActivityIndicator,
 	Image,
+	Linking,
 	ScrollView,
 	StyleSheet,
 	Text,
@@ -12,7 +19,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Line, SvgXml } from "react-native-svg";
 import { useMemberCard } from "../../src/lib/card";
-import { openApplePass } from "../../src/lib/documents";
+import { API_URL } from "../../src/lib/config";
 import { useMe } from "../../src/lib/me";
 import { texts } from "../../src/lib/texts";
 import { Button } from "../../src/ui/Button";
@@ -53,15 +60,24 @@ export default function Card() {
 	);
 }
 
-/** "Adicionar à Apple Wallet": baixa o .pkpass com a sessão e o iOS abre a tela de adicionar (ADR 0037). */
+/**
+ * "Adicionar à Apple Wallet" (ADR 0037): a API devolve um link de uso curto e o Safari abre o passe com o
+ * botão "Adicionar", como no site. Baixar o arquivo e compartilhar só oferece "Salvar em Arquivos".
+ */
 function AppleWalletButton() {
+	const api = useApi();
 	const [busy, setBusy] = useState(false);
 	const [failed, setFailed] = useState(false);
 	const add = async () => {
 		setBusy(true);
 		setFailed(false);
 		try {
-			await openApplePass(intlLocale().startsWith("pt") ? "pt-BR" : "en");
+			const { url } = await unwrap(
+				api.GET("/api/member/card/apple-wallet/link"),
+			);
+			// O endereço vem com o domínio público da API; o app usa o dele (a API local no desenvolvimento).
+			const link = new URL(url);
+			await Linking.openURL(`${API_URL}${link.pathname}${link.search}`);
 		} catch {
 			setFailed(true);
 		} finally {
