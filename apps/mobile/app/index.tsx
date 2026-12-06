@@ -70,11 +70,17 @@ function Account() {
 		<View style={styles.account}>
 			<Text style={styles.hello}>{texts.hello(me.data.displayName)}</Text>
 			<Text style={[styles.status, member && styles.online]}>
-				{member ? texts.member : texts.notMember}
+				{member ? texts.member : texts.notMemberLead}
 			</Text>
 			{member && (
 				<Button label={texts.myCard} onPress={() => router.push("/card")} />
 			)}
+			{/* Conta sem sócio também edita os dados e pode excluir a conta (Apple 5.1.1(v)). */}
+			<Button
+				variant={member ? "link" : "primary"}
+				label={texts.myData}
+				onPress={() => router.push("/account")}
+			/>
 			<Button
 				variant="link"
 				label={texts.signOut}

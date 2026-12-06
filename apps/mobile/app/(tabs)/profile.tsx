@@ -21,6 +21,7 @@ export default function Profile() {
 			</View>
 			{/* Telas de leitura que não cabem na barra de baixo. */}
 			<View style={styles.menu}>
+				<MenuRow label={texts.myData} href="/account" />
 				<MenuRow label={texts.benefits} href="/benefits" />
 				<MenuRow label={texts.photos} href="/photos" />
 				<MenuRow label={texts.documents} href="/documents" />
@@ -40,7 +41,7 @@ function MenuRow({
 	href,
 }: {
 	label: string;
-	href: "/benefits" | "/photos" | "/documents";
+	href: "/account" | "/benefits" | "/photos" | "/documents";
 }) {
 	return (
 		<Pressable

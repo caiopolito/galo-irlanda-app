@@ -1,5 +1,6 @@
 import { errorMessage, intlLocale, useMemberProfile } from "@galo/shared";
 import { colors, radius } from "@galo/tokens";
+import { useState } from "react";
 import {
 	ActivityIndicator,
 	Image,
@@ -11,6 +12,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Line, SvgXml } from "react-native-svg";
 import { useMemberCard } from "../../src/lib/card";
+import { openApplePass } from "../../src/lib/documents";
 import { useMe } from "../../src/lib/me";
 import { texts } from "../../src/lib/texts";
 import { Button } from "../../src/ui/Button";
@@ -26,6 +28,8 @@ export default function Card() {
 				{card.data ? (
 					<>
 						<BoardingPass card={card.data} />
+						{/* O passe vem da API: sem rede (cópia guardada), o botão some. */}
+						{card.data.appleWallet && !card.isError && <AppleWalletButton />}
 						{card.isError && (
 							<Text style={styles.note}>
 								{texts.savedCopy(formatDate(card.dataUpdatedAt))}
@@ -46,6 +50,33 @@ export default function Card() {
 				)}
 			</ScrollView>
 		</SafeAreaView>
+	);
+}
+
+/** "Adicionar à Apple Wallet": baixa o .pkpass com a sessão e o iOS abre a tela de adicionar (ADR 0037). */
+function AppleWalletButton() {
+	const [busy, setBusy] = useState(false);
+	const [failed, setFailed] = useState(false);
+	const add = async () => {
+		setBusy(true);
+		setFailed(false);
+		try {
+			await openApplePass(intlLocale().startsWith("pt") ? "pt-BR" : "en");
+		} catch {
+			setFailed(true);
+		} finally {
+			setBusy(false);
+		}
+	};
+	return (
+		<>
+			<Button
+				label={texts.addAppleWallet}
+				busy={busy}
+				onPress={() => void add()}
+			/>
+			{failed && <Text style={styles.note}>{texts.walletFailed}</Text>}
+		</>
 	);
 }
 
