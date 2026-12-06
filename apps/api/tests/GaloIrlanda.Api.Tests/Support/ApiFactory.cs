@@ -100,6 +100,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Db", _postgres.GetConnectionString());
         builder.UseSetting("Internal:Secret", "segredo-de-teste");
+        builder.UseSetting("App:MinSupportedVersion", "1.2.0");
         builder.UseSetting("Site:PublicUrl", "https://site.teste");
         builder.UseSetting("Auth:RateLimitPerMinute", "1000");
         builder.UseSetting("Stripe:SecretKey", "sk_test_teste");

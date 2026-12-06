@@ -19,13 +19,17 @@ public static class GetAppleWalletPass
             .Produces(StatusCodes.Status200OK, contentType: AppleWalletPass.ContentType)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
-    private static async Task<Results<FileContentHttpResult, NotFound, ProblemHttpResult>> Handle(
-        CurrentUser currentUser, AppDbContext db, AppleWalletPass pass, CancellationToken ct)
+    private static Task<Results<FileContentHttpResult, NotFound, ProblemHttpResult>> Handle(
+        CurrentUser currentUser, AppDbContext db, AppleWalletPass pass, CancellationToken ct) =>
+        Build(currentUser.Id!.Value, db, pass, ct);
+
+    /// <summary>O passe de quem é <paramref name="userId"/>; também serve o link de uso curto do app.</summary>
+    internal static async Task<Results<FileContentHttpResult, NotFound, ProblemHttpResult>> Build(
+        Guid userId, AppDbContext db, AppleWalletPass pass, CancellationToken ct)
     {
         if (!pass.IsEnabled)
             return TypedResults.Problem(statusCode: 503, title: Texts.AppleWalletNotReady);
 
-        var userId = currentUser.Id!.Value;
         var member = await db.Members.AsNoTracking().FirstOrDefaultAsync(m => m.UserId == userId, ct);
         if (member is null) return TypedResults.NotFound();
 

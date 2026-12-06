@@ -1,8 +1,8 @@
 import { errorMessage, unwrap, useApi } from "@galo/shared";
 import { colors } from "@galo/tokens";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useRef, useState } from "react";
 import {
 	KeyboardAvoidingView,
 	Platform,
@@ -16,6 +16,7 @@ import { meKey } from "../src/lib/me";
 import { saveToken } from "../src/lib/session";
 import { socialAvailable } from "../src/lib/social";
 import { texts } from "../src/lib/texts";
+import { BackButton } from "../src/ui/BackButton";
 import { Button } from "../src/ui/Button";
 import { SocialSignIn } from "../src/ui/SocialSignIn";
 
@@ -35,6 +36,26 @@ export default function SignIn() {
 		await queryClient.invalidateQueries({ queryKey: meKey });
 		router.back();
 	};
+
+	// Link do e-mail aberto pelo link universal (`/sign-in?token=...`): entra sozinho, uma vez só.
+	const { token } = useLocalSearchParams<{ token?: string }>();
+	const link = useMutation({
+		mutationFn: async (linkToken: string) => {
+			const session = await unwrap(
+				api.POST("/api/auth/magic-link/consume", {
+					body: { token: linkToken, client: "native" },
+				}),
+			);
+			if (!session.sessionToken) throw new Error(texts.linkInvalid);
+			await enter(session.sessionToken);
+		},
+	});
+	const consumed = useRef(false);
+	useEffect(() => {
+		if (!token || consumed.current) return;
+		consumed.current = true;
+		link.mutate(token);
+	}, [token, link]);
 
 	const request = useMutation({
 		mutationFn: () =>
@@ -56,7 +77,7 @@ export default function SignIn() {
 	});
 
 	const waitingCode = request.isSuccess;
-	const error = confirm.error ?? request.error;
+	const error = confirm.error ?? request.error ?? link.error;
 
 	const typeCode = (value: string) => {
 		const digits = value.replace(/\D/g, "").slice(0, 6);
@@ -72,11 +93,15 @@ export default function SignIn() {
 
 	return (
 		<SafeAreaView style={styles.screen}>
+			<View style={styles.top}>
+				<BackButton />
+			</View>
 			<KeyboardAvoidingView
 				behavior={Platform.OS === "ios" ? "padding" : undefined}
 				style={styles.content}
 			>
 				<Text style={styles.title}>{texts.signIn}</Text>
+				{link.isPending && <Text style={styles.lead}>{texts.signingIn}</Text>}
 				{(waitingCode || byEmail) && (
 					<Text style={styles.lead}>
 						{waitingCode ? texts.codeLead(email.trim()) : texts.emailLead}
@@ -142,11 +167,6 @@ export default function SignIn() {
 						{errorMessage(error)}
 					</Text>
 				)}
-				<Button
-					variant="link"
-					label={texts.back}
-					onPress={() => router.back()}
-				/>
 			</KeyboardAvoidingView>
 		</SafeAreaView>
 	);
@@ -154,6 +174,7 @@ export default function SignIn() {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
+	top: { paddingHorizontal: 24, paddingTop: 8 },
 	content: { flex: 1, justifyContent: "center", gap: 20, padding: 24 },
 	title: {
 		color: colors.text,

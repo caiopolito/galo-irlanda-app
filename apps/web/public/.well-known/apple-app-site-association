@@ -1,0 +1,13 @@
+{
+	"applinks": {
+		"details": [
+			{
+				"appIDs": ["7R26LNGG2A.com.galoirlanda.app"],
+				"components": [
+					{ "/": "/sign-in", "?": { "token": "?*" } },
+					{ "/": "/en/sign-in", "?": { "token": "?*" } }
+				]
+			}
+		]
+	}
+}

@@ -1,9 +1,16 @@
-import { errorMessage, intlLocale } from "@galo/shared";
+import {
+	errorMessage,
+	intlLocale,
+	unwrap,
+	useApi,
+	useMemberProfile,
+} from "@galo/shared";
 import { colors, radius } from "@galo/tokens";
-import { router } from "expo-router";
+import { useState } from "react";
 import {
 	ActivityIndicator,
 	Image,
+	Linking,
 	ScrollView,
 	StyleSheet,
 	Text,
@@ -11,20 +18,25 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Line, SvgXml } from "react-native-svg";
-import { useMemberCard } from "../src/lib/card";
-import { texts } from "../src/lib/texts";
-import { Button } from "../src/ui/Button";
+import { useMemberCard } from "../../src/lib/card";
+import { API_URL } from "../../src/lib/config";
+import { useMe } from "../../src/lib/me";
+import { texts } from "../../src/lib/texts";
+import { Button } from "../../src/ui/Button";
 
 /** Carteirinha em cartão de embarque, com o mesmo QR do site. Abre sem rede pela cópia guardada. */
 export default function Card() {
 	const card = useMemberCard();
 
 	return (
-		<SafeAreaView style={styles.screen}>
+		<SafeAreaView style={styles.screen} edges={["top"]}>
 			<ScrollView contentContainerStyle={styles.content}>
+				<Greeting />
 				{card.data ? (
 					<>
 						<BoardingPass card={card.data} />
+						{/* O passe vem da API: sem rede (cópia guardada), o botão some. */}
+						{card.data.appleWallet && !card.isError && <AppleWalletButton />}
 						{card.isError && (
 							<Text style={styles.note}>
 								{texts.savedCopy(formatDate(card.dataUpdatedAt))}
@@ -43,13 +55,98 @@ export default function Card() {
 						)}
 					</>
 				)}
-				<Button
-					variant="link"
-					label={texts.back}
-					onPress={() => router.back()}
-				/>
 			</ScrollView>
 		</SafeAreaView>
+	);
+}
+
+/**
+ * "Adicionar à Apple Wallet" (ADR 0037): a API devolve um link de uso curto e o Safari abre o passe com o
+ * botão "Adicionar", como no site. Baixar o arquivo e compartilhar só oferece "Salvar em Arquivos".
+ */
+function AppleWalletButton() {
+	const api = useApi();
+	const [busy, setBusy] = useState(false);
+	const [failed, setFailed] = useState(false);
+	const add = async () => {
+		setBusy(true);
+		setFailed(false);
+		try {
+			const { url } = await unwrap(
+				api.GET("/api/member/card/apple-wallet/link"),
+			);
+			// O endereço vem com o domínio público da API; o app usa o dele (a API local no desenvolvimento).
+			const link = new URL(url);
+			await Linking.openURL(`${API_URL}${link.pathname}${link.search}`);
+		} catch {
+			setFailed(true);
+		} finally {
+			setBusy(false);
+		}
+	};
+	return (
+		<>
+			<Button
+				label={texts.addAppleWallet}
+				busy={busy}
+				onPress={() => void add()}
+			/>
+			{failed && <Text style={styles.note}>{texts.walletFailed}</Text>}
+		</>
+	);
+}
+
+/** Bom dia / boa tarde / boa noite pela hora de Dublin, onde a Massa está. */
+function salutation(now: Date) {
+	const hour = Number(
+		new Intl.DateTimeFormat("en-GB", {
+			timeZone: "Europe/Dublin",
+			hour: "2-digit",
+			hourCycle: "h23",
+		}).format(now),
+	);
+	if (hour >= 5 && hour < 12) return texts.morning;
+	if (hour >= 12 && hour < 18) return texts.afternoon;
+	return texts.evening;
+}
+
+/** O nome vem da cópia guardada (abre sem rede); o resto só aparece quando o painel responde. */
+function Greeting() {
+	const me = useMe();
+	const profile = useMemberProfile();
+	const dashboard = profile.data;
+	const since = dashboard
+		? new Intl.DateTimeFormat(intlLocale(), {
+				month: "short",
+				year: "numeric",
+				timeZone: "Europe/Dublin",
+			})
+				.format(new Date(dashboard.joinedAt))
+				.replace(".", "")
+		: null;
+
+	return (
+		<View style={styles.greeting}>
+			<Text style={styles.hand}>{texts.greetingNote}</Text>
+			<Text style={styles.hello}>
+				{salutation(new Date())}, {me.data?.displayName}.
+			</Text>
+			{dashboard && since && (
+				<>
+					<Text style={styles.note}>
+						{texts.since(
+							String(dashboard.memberNumber).padStart(4, "0"),
+							since,
+						)}
+					</Text>
+					<Text style={styles.note}>
+						{dashboard.membership.isActive ? texts.feeOk : texts.feePending}
+						{" · "}
+						{texts.attended(dashboard.attended)}
+					</Text>
+				</>
+			)}
+		</View>
 	);
 }
 
@@ -77,7 +174,10 @@ function BoardingPass({
 			</View>
 			<View style={styles.main}>
 				<View style={styles.top}>
-					<Image source={require("../assets/logo.png")} style={styles.logo} />
+					<Image
+						source={require("../../assets/logo.png")}
+						style={styles.logo}
+					/>
 					<Text style={styles.heading}>{texts.boardingPass}</Text>
 					<Text style={card.isActive ? styles.chip : styles.season}>
 						{card.isActive
@@ -152,6 +252,19 @@ function Field({
 }
 
 const styles = StyleSheet.create({
+	greeting: { alignSelf: "stretch", gap: 4 },
+	hand: {
+		color: colors.amber,
+		fontFamily: "ReenieBeanie_400Regular",
+		fontSize: 26,
+		transform: [{ rotate: "-2deg" }],
+		alignSelf: "flex-start",
+	},
+	hello: {
+		color: colors.text,
+		fontFamily: "YoungSerif_400Regular",
+		fontSize: 28,
+	},
 	screen: { flex: 1, backgroundColor: colors.bg },
 	content: { flexGrow: 1, justifyContent: "center", gap: 16, padding: 20 },
 	note: {

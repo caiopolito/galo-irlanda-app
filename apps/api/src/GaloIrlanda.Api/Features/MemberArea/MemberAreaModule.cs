@@ -6,7 +6,7 @@ public static class MemberAreaModule
 {
     public static IServiceCollection AddMemberArea(this IServiceCollection services) =>
         services.AddSingleton<MemberCard>().AddScoped<MemberWallet>()
-            .AddSingleton<AppleWalletPass>().AddScoped<AppleWalletUpdates>();
+            .AddSingleton<AppleWalletPass>().AddSingleton<AppleWalletLinks>().AddScoped<AppleWalletUpdates>();
 
     public static void MapMemberAreaEndpoints(this EndpointGroups groups, IEndpointRouteBuilder app)
     {
@@ -15,6 +15,7 @@ public static class MemberAreaModule
         GetMemberCard.Map(groups.Member);
         GetGoogleWalletLink.Map(groups.Member);
         GetAppleWalletPass.Map(groups.Member);
+        GetAppleWalletLink.Map(groups.Member);
         ListMemberEvents.Map(groups.Member);
         SetRsvp.Map(groups.Member);
         GetBilling.Map(groups.Member);
@@ -25,6 +26,7 @@ public static class MemberAreaModule
         MemberDocuments.Map(groups.Member);
 
         VerifyMemberCard.Map(groups.Public.WithTags("Público"));
+        DownloadAppleWalletPass.Map(groups.Public.WithTags("Público"));
 
         // Google Wallet: avisos de salvar/remover (assinados pelo Google) e o registro do endereço na classe.
         ReceiveGoogleWalletCallback.Map(app);

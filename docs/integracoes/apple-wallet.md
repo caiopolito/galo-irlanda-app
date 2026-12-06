@@ -8,6 +8,8 @@ Decisão: [ADR 0037](../adr/0037-apple-wallet-pelo-site.md). Complementa o [Goog
 2. A API monta o `.pkpass` (zip): `pass.json` (dados no idioma da pessoa, mesmo QR da carteirinha), ícone e logo, `manifest.json` (SHA-1 de cada arquivo) e `signature` (PKCS #7 do manifesto, assinado com o certificado do Pass Type ID, com o intermediário WWDR G4 da Apple incluído).
 3. O Safari reconhece `application/vnd.apple.pkpass`, mostra o passe e o botão **Adicionar**.
 
+**No app:** o app tem a sessão por token (ADR 0035), que o Safari não tem, e baixar o arquivo para compartilhar só oferece "Salvar em Arquivos". Por isso `GET /api/member/card/apple-wallet/link` (sócio) devolve um endereço de uso curto, `/api/public/apple-wallet/{token}` (anônimo), e o app o abre no Safari. O token é do Data Protection, leva o dono do passe e vale 5 minutos (`AppleWalletLinks`); o endereço usa `Auth__PublicApiUrl` e o app troca só o domínio pelo da API que ele usa. Dá o mesmo passe do botão do site.
+
 ## Atualização automática
 
 Com `AppleWallet__WebServiceUrl` (em produção, no `fly.toml`: `https://api.galoirlanda.com/apple-wallet`), o passe leva `webServiceURL` e `authenticationToken`, e o iPhone passa a chamar o web service do PassKit, fora de `/api`:

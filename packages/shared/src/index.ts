@@ -7,3 +7,4 @@ export * from "./phone";
 export * from "./queries/account";
 export * from "./queries/member";
 export * from "./time";
+export * from "./version";

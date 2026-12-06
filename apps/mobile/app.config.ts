@@ -10,7 +10,7 @@ const googleIosScheme = googleIosClientId.split(".").reverse().join(".");
 const config: ExpoConfig = {
 	name: "Galo Irlanda",
 	slug: "galo-irlanda",
-	version: "0.1.0",
+	version: "1.0.0",
 	scheme: ["galoirlanda", googleIosScheme],
 	orientation: "portrait",
 	userInterfaceStyle: "dark",

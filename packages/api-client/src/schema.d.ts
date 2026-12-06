@@ -790,6 +790,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/app-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versão mínima do app que a API ainda aceita */
+        get: operations["GetAppConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/card/{token}": {
         parameters: {
             query?: never;
@@ -799,6 +816,23 @@ export interface paths {
         };
         /** Confere uma carteirinha */
         get: operations["VerifyMemberCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/apple-wallet/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Passe do Apple Wallet pelo link de uso curto do app */
+        get: operations["DownloadAppleWalletPass"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1140,6 +1174,23 @@ export interface paths {
         };
         /** Carteirinha para o Apple Wallet (.pkpass) */
         get: operations["GetAppleWalletPass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/member/card/apple-wallet/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Link de uso curto para adicionar a carteirinha ao Apple Wallet */
+        get: operations["GetAppleWalletLink"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1724,6 +1775,12 @@ export interface components {
             photoTagOptIn: null | boolean;
             /** Format: uint32 */
             version: number;
+        };
+        GetAppConfigResponse: {
+            minSupportedVersion: string;
+        };
+        GetAppleWalletLinkResponse: {
+            url: string;
         };
         GetBillingInvoice: {
             /** Format: date-time */
@@ -4906,6 +4963,26 @@ export interface operations {
             };
         };
     };
+    GetAppConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetAppConfigResponse"];
+                };
+            };
+        };
+    };
     VerifyMemberCard: {
         parameters: {
             query?: never;
@@ -4924,6 +5001,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VerifyMemberCardResponse"];
+                };
+            };
+        };
+    };
+    DownloadAppleWalletPass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -5569,6 +5682,42 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAppleWalletLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetAppleWalletLinkResponse"];
+                };
             };
             /** @description Not Found */
             404: {
