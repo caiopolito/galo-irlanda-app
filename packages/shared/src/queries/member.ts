@@ -52,3 +52,74 @@ export const useSetRsvp = (options?: { onSuccess?: () => void }) => {
 		},
 	});
 };
+
+/** Votações abertas e encerradas, com o resultado quando a regra da votação deixa ver. */
+export const useMemberPolls = () => {
+	const api = useApi();
+	return useQuery({
+		queryKey: memberKeys.polls,
+		queryFn: () => unwrap(api.GET("/api/member/polls")),
+	});
+};
+
+/** Vota numa opção. Cada tela decide o que mostrar depois (o voto não se muda). */
+export const useVote = (
+	pollId: string,
+	options?: { onSuccess?: (optionId: string) => void },
+) => {
+	const api = useApi();
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (optionId: string) =>
+			unwrap(
+				api.POST("/api/member/polls/{id}/vote", {
+					params: { path: { id: pollId } },
+					body: { optionId },
+				}),
+			),
+		onSuccess: async (_, optionId) => {
+			await queryClient.invalidateQueries({ queryKey: memberKeys.polls });
+			options?.onSuccess?.(optionId);
+		},
+	});
+};
+
+export const useMemberBenefits = () => {
+	const api = useApi();
+	return useQuery({
+		queryKey: memberKeys.benefits,
+		queryFn: () => unwrap(api.GET("/api/member/benefits")),
+	});
+};
+
+/** Fotos em que o sócio foi marcado. */
+export const useMyPhotos = () => {
+	const api = useApi();
+	return useQuery({
+		queryKey: memberKeys.photos,
+		queryFn: () => unwrap(api.GET("/api/member/photos")),
+	});
+};
+
+export const useUntagPhoto = () => {
+	const api = useApi();
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (photoId: string) =>
+			unwrap(
+				api.DELETE("/api/member/photos/{photoId}/tag", {
+					params: { path: { photoId } },
+				}),
+			),
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: memberKeys.photos }),
+	});
+};
+
+export const useMemberDocuments = () => {
+	const api = useApi();
+	return useQuery({
+		queryKey: memberKeys.documents,
+		queryFn: () => unwrap(api.GET("/api/member/documents")),
+	});
+};

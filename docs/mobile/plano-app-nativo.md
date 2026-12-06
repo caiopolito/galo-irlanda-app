@@ -1,6 +1,6 @@
 # Plano: app nativo (React Native)
 
-- Status: **Em andamento**. Conta do Apple Developer Program aprovada; ADRs 0033 a 0036 e 0040 aceitos; estrutura (PR 1) e Apple Wallet (PRs 2 e 3) entregues. Do PR 4 já saíram a sessão por Bearer, o código por e-mail e o esqueleto do app; a Fase 1 tem a entrada por código, Apple e Google, e a Fase 2 tem a carteirinha com saudação, os jogos com RSVP e a barra de baixo. O PR 4 está completo (`app-config` e AASA entregues); falta o resto da área do sócio.
+- Status: **Em andamento**. Conta do Apple Developer Program aprovada; ADRs 0033 a 0036 e 0040 aceitos; estrutura (PR 1) e Apple Wallet (PRs 2 e 3) entregues. Do PR 4 já saíram a sessão por Bearer, o código por e-mail e o esqueleto do app; a Fase 1 tem a entrada por código, Apple e Google, e a Fase 2 tem a carteirinha com saudação, os jogos com RSVP, as votações, benefícios, fotos, documentos e a barra de baixo. O PR 4 está completo (`app-config` e AASA entregues); falta o resto da área do sócio.
 - Data: 2026-12-04 (atualizado em 2026-12-05)
 - Alvo inicial: **iOS**; Android depois, com o mesmo código.
 
@@ -170,7 +170,7 @@ Regras para uma trilha não travar a outra (ADR 0034):
 
 **Fase 1 — login**: componentes base (botão pílula ✅, `FlapTile`, `StatusPill`, card); Apple e Google nativos ✅; e-mail → código ✅ ou link mágico (universal link) → Keychain ✅ → `useMe()` ✅; sair ✅; TestFlight interno.
 
-**Fase 2 — paridade da área do sócio (MVP)**: saudação ✅, carteirinha em cartão de embarque com QR (**cache offline**) ✅, próximo embarque com RSVP (Vou / Talvez / Não vou) ✅, horário sempre Dublin + Brasília ✅; meus embarques ✅, votações, benefícios, fotos em que apareço, documentos, perfil, exclusão de conta, "Adicionar à Wallet"; estado "ainda não é sócio" sem botão de compra; barra inferior Carteirinha · Jogos · Votações · Perfil (hoje Carteirinha · Jogos · Perfil ✅; Votações entra com a tela); Dynamic Type, VoiceOver, alvos ≥ 44 pt.
+**Fase 2 — paridade da área do sócio (MVP)**: saudação ✅, carteirinha em cartão de embarque com QR (**cache offline**) ✅, próximo embarque com RSVP (Vou / Talvez / Não vou) ✅, horário sempre Dublin + Brasília ✅; meus embarques ✅, votações ✅, benefícios ✅, fotos em que apareço ✅, documentos ✅, perfil, exclusão de conta, "Adicionar à Wallet"; estado "ainda não é sócio" sem botão de compra; barra inferior Carteirinha · Jogos · Votações · Perfil ✅ (benefícios, fotos e documentos abrem a partir do Perfil); Dynamic Type, VoiceOver, alvos ≥ 44 pt.
 
 **Fase 3 — o que só o nativo dá**: push (permissão pedida em momento oportuno), "Adicionar à Apple Wallet" direto no app (PassKit, com o mesmo `.pkpass` dos PRs 2–3), "Pôr na agenda" com `expo-calendar`, widget do próximo jogo (opcional).
 

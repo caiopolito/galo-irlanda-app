@@ -1,7 +1,7 @@
 import type { ColorValue } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-export type TabIconName = "card" | "games" | "profile";
+export type TabIconName = "card" | "games" | "polls" | "profile";
 
 /** Ícones de traço da barra de baixo, na cor da aba (âmbar na ativa). Decorativos: o rótulo já diz o que é. */
 export function TabIcon({
@@ -40,6 +40,15 @@ export function TabIcon({
 					<Rect x="3.5" y="5" width="17" height="15" rx="3" />
 					<Path d="M3.5 10h17M8 3v4M16 3v4" />
 					<Circle cx="12" cy="15" r="1.4" />
+				</>
+			)}
+			{name === "polls" && (
+				// Urna: caixa com a fenda e o voto entrando.
+				<>
+					<Rect x="4" y="11" width="16" height="9" rx="2.5" />
+					<Path d="M9 11h6" />
+					<Path d="M8.5 3.5h7v7h-7z" />
+					<Path d="M10.5 7l1.2 1.2 2-2.4" />
 				</>
 			)}
 			{name === "profile" && (

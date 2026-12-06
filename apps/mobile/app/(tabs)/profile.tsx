@@ -1,5 +1,6 @@
 import { colors } from "@galo/tokens";
-import { StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useMe, useSignOut } from "../../src/lib/me";
 import { texts } from "../../src/lib/texts";
@@ -18,6 +19,12 @@ export default function Profile() {
 				<Text style={styles.text}>{me.data?.email}</Text>
 				<Text style={[styles.text, styles.online]}>{texts.member}</Text>
 			</View>
+			{/* Telas de leitura que não cabem na barra de baixo. */}
+			<View style={styles.menu}>
+				<MenuRow label={texts.benefits} href="/benefits" />
+				<MenuRow label={texts.photos} href="/photos" />
+				<MenuRow label={texts.documents} href="/documents" />
+			</View>
 			<Button
 				variant="link"
 				label={texts.signOut}
@@ -28,9 +35,43 @@ export default function Profile() {
 	);
 }
 
+function MenuRow({
+	label,
+	href,
+}: {
+	label: string;
+	href: "/benefits" | "/photos" | "/documents";
+}) {
+	return (
+		<Pressable
+			accessibilityRole="link"
+			onPress={() => router.push(href)}
+			style={({ pressed }) => [styles.row, pressed && styles.dim]}
+		>
+			<Text style={styles.rowLabel}>{label}</Text>
+			<Text style={styles.chevron} accessibilityElementsHidden>
+				›
+			</Text>
+		</Pressable>
+	);
+}
+
 const styles = StyleSheet.create({
+	row: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		minHeight: 56,
+		paddingHorizontal: 18,
+		borderRadius: 20,
+		backgroundColor: colors.surface,
+	},
+	dim: { opacity: 0.6 },
+	rowLabel: { color: colors.text, fontFamily: "Figtree_700Bold", fontSize: 16 },
+	chevron: { color: colors.amber, fontSize: 24 },
 	screen: { flex: 1, padding: 24, backgroundColor: colors.bg },
-	content: { flex: 1, gap: 8 },
+	content: { gap: 8 },
+	menu: { flex: 1, gap: 10, marginTop: 24 },
 	eyebrow: {
 		color: colors.muted,
 		fontFamily: "Figtree_700Bold",
