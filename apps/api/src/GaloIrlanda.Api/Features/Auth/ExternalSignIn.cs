@@ -9,7 +9,23 @@ namespace GaloIrlanda.Api.Features.Auth;
 /// <summary>O que o Google ou a Apple afirmam sobre quem entrou.</summary>
 /// <param name="OwnsEmail">O provedor é quem manda nesse endereço: dá para entregar a conta que já usa o e-mail.</param>
 public sealed record ExternalIdentity(
-    string Provider, string Subject, string? Email, bool EmailVerified, bool OwnsEmail, string? FullName);
+    string Provider, string Subject, string? Email, bool EmailVerified, bool OwnsEmail, string? FullName)
+{
+    /// <summary>Lê as claims do <c>id_token</c>, venha ele do site ou do app.</summary>
+    /// <param name="fullName">O nome entregue fora do token (Apple); sem ele, vale a claim <c>name</c>.</param>
+    public static ExternalIdentity From(string provider, string subject, Func<string, string?> claim, string? fullName)
+    {
+        var email = claim("email");
+        var verified = string.Equals(claim("email_verified"), "true", StringComparison.OrdinalIgnoreCase);
+        // O Google só é dono do endereço no Gmail e nos domínios do Workspace (claim "hd"). A Apple verifica o que manda.
+        var ownsEmail = provider == ExternalProviders.Apple
+            || claim("hd") is not null
+            || email?.EndsWith("@gmail.com", StringComparison.OrdinalIgnoreCase) == true;
+        return new ExternalIdentity(
+            provider, subject, email, verified, ownsEmail,
+            string.IsNullOrWhiteSpace(fullName) ? claim("name") : fullName);
+    }
+}
 
 public enum ExternalSignInError
 {

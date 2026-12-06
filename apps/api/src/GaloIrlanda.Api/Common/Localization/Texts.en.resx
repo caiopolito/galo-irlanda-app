@@ -45,6 +45,10 @@
   <data name="MagicLinkEmailTextAction" xml:space="preserve"><value>Sign in to Galo Irlanda with this link: {0}</value></data>
   <data name="MagicLinkEmailCode" xml:space="preserve"><value>Or type this code in the app: {0}</value></data>
   <data name="SignInCodeInvalid" xml:space="preserve"><value>This code is invalid or has expired. Ask for a new one.</value></data>
+  <data name="ExternalSignInFailed" xml:space="preserve"><value>Couldn't sign you in that way. Try again or ask for the e-mail code.</value></data>
+  <data name="ExternalSignInLink" xml:space="preserve"><value>That e-mail already has an account. Use the e-mail code this time.</value></data>
+  <data name="ExternalSignInEmail" xml:space="preserve"><value>Google or Apple didn't confirm your e-mail. Ask for the e-mail code.</value></data>
+  <data name="ExternalSignInAccount" xml:space="preserve"><value>That account is disabled.</value></data>
   <data name="MagicLinkEmailNote" xml:space="preserve"><value>The link is valid for 15 minutes and works only once. If you didn't ask for it, just ignore this.</value></data>
   <data name="SignupEmailSubject" xml:space="preserve"><value>Confirm your Galo Irlanda account</value></data>
   <data name="SignupEmailAction" xml:space="preserve"><value>Click here to confirm your Galo Irlanda account</value></data>

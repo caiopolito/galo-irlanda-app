@@ -29,6 +29,21 @@ public sealed class FakeIdentityProvider(string issuer, string clientId) : HttpM
         SigningKeys = { _key },
     };
 
+    /// <summary>O token que o app obtém no aparelho, assinado por este provedor.</summary>
+    public string IdToken(
+        string audience, DateTimeOffset now, Dictionary<string, object> claims, string? signedAs = null,
+        SecurityKey? key = null) =>
+        new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = signedAs ?? issuer,
+            Audience = audience,
+            Claims = claims,
+            IssuedAt = now.UtcDateTime,
+            NotBefore = now.UtcDateTime,
+            Expires = now.UtcDateTime.AddMinutes(10),
+            SigningCredentials = new SigningCredentials(key ?? _key, SecurityAlgorithms.RsaSha256),
+        });
+
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         var form = await request.Content!.ReadAsStringAsync(ct);

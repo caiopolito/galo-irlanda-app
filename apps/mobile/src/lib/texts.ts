@@ -32,6 +32,10 @@ export const texts = english
 			confirm: "Sign in",
 			again: "Use another e-mail or ask again",
 			back: "Back",
+			continueGoogle: "Continue with Google",
+			otherOptions: "Other options",
+			externalFailed:
+				"Couldn't sign you in that way. Try again or ask for the e-mail code.",
 			myCard: "My membership card",
 			boardingPass: "Boarding pass",
 			activeChip: "ACTIVE MEMBER",
@@ -72,6 +76,10 @@ export const texts = english
 			confirm: "Entrar",
 			again: "Usar outro e-mail ou pedir de novo",
 			back: "Voltar",
+			continueGoogle: "Continuar com o Google",
+			otherOptions: "Outras opções",
+			externalFailed:
+				"Não deu pra entrar por ali. Tente de novo ou peça o código por e-mail.",
 			myCard: "Minha carteirinha",
 			boardingPass: "Cartão de embarque",
 			activeChip: "SÓCIO ATIVO",

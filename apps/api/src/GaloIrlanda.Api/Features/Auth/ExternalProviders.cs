@@ -67,6 +67,9 @@ public static class ExternalProviders
         var apple = configuration.GetSection("Auth:Apple").Get<AppleSignInOptions>() ?? new();
         services.AddSingleton(new SignInProviders(google.IsConfigured, apple.IsConfigured));
         services.AddScoped<ExternalSignIn>();
+        // O app (ADR 0040) não usa segredo nem as rotas abaixo: só confere o id_token.
+        services.AddSingleton<IProviderKeys, PublishedProviderKeys>();
+        services.AddScoped<NativeIdTokens>();
 
         var authentication = new AuthenticationBuilder(services);
         if (google.IsConfigured)
@@ -152,15 +155,9 @@ public static class ExternalProviders
     private static async Task SignInAsync(TicketReceivedContext context, string provider, IConfiguration configuration)
     {
         var claims = context.Principal!;
-        var email = claims.FindFirst("email")?.Value;
-        var verified = string.Equals(claims.FindFirst("email_verified")?.Value, "true", StringComparison.OrdinalIgnoreCase);
-        // O Google só é dono do endereço no Gmail e nos domínios do Workspace (claim "hd"). A Apple verifica o que manda.
-        var ownsEmail = provider == Apple
-            || claims.FindFirst("hd") is not null
-            || email?.EndsWith("@gmail.com", StringComparison.OrdinalIgnoreCase) == true;
-        var identity = new ExternalIdentity(
-            provider, claims.FindFirst("sub")!.Value, email, verified, ownsEmail,
-            context.Properties?.Items.TryGetValue(NameKey, out var appleName) == true ? appleName : claims.FindFirst("name")?.Value);
+        var identity = ExternalIdentity.From(
+            provider, claims.FindFirst("sub")!.Value, claim => claims.FindFirst(claim)?.Value,
+            context.Properties?.Items.TryGetValue(NameKey, out var appleName) == true ? appleName : null);
 
         var result = await context.HttpContext.RequestServices.GetRequiredService<ExternalSignIn>()
             .RunAsync(identity, Item(context.Properties, LocaleKey) ?? Languages.Portuguese, context.HttpContext.RequestAborted);
