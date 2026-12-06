@@ -127,7 +127,10 @@ function BoardingPass({
 			</View>
 			<View style={styles.main}>
 				<View style={styles.top}>
-					<Image source={require("../../assets/logo.png")} style={styles.logo} />
+					<Image
+						source={require("../../assets/logo.png")}
+						style={styles.logo}
+					/>
 					<Text style={styles.heading}>{texts.boardingPass}</Text>
 					<Text style={card.isActive ? styles.chip : styles.season}>
 						{card.isActive
