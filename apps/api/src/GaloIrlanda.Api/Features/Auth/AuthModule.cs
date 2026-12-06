@@ -36,6 +36,7 @@ public static class AuthModule
         RequestMagicLink.Map(groups.Auth);
         ConsumeMagicLink.Map(groups.Auth);
         ConsumeSignInCode.Map(groups.Auth);
+        SignInWithIdToken.Map(groups.Auth);
         GetMe.Map(groups.Auth);
         Logout.Map(groups.Auth);
         Signup.Map(groups.Auth);
