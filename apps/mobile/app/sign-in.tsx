@@ -14,15 +14,27 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { meKey } from "../src/lib/me";
 import { saveToken } from "../src/lib/session";
+import { socialAvailable } from "../src/lib/social";
 import { texts } from "../src/lib/texts";
 import { Button } from "../src/ui/Button";
+import { SocialSignIn } from "../src/ui/SocialSignIn";
 
-/** Entrar com o código do e-mail (ADR 0040): pede, digita, e o token vai para o Keychain. */
+/**
+ * Entrar (ADR 0040): Apple ou Google; o código por e-mail fica em "Outras opções", como no site. No Expo Go
+ * só há o código. O token da sessão vai para o Keychain.
+ */
 export default function SignIn() {
 	const api = useApi();
 	const queryClient = useQueryClient();
 	const [email, setEmail] = useState("");
 	const [code, setCode] = useState("");
+	const [byEmail, setByEmail] = useState(!socialAvailable);
+
+	const enter = async (token: string) => {
+		await saveToken(token);
+		await queryClient.invalidateQueries({ queryKey: meKey });
+		router.back();
+	};
 
 	const request = useMutation({
 		mutationFn: () =>
@@ -39,11 +51,7 @@ export default function SignIn() {
 					body: { email: email.trim(), code: typed },
 				}),
 			);
-			await saveToken(session.sessionToken);
-		},
-		onSuccess: async () => {
-			await queryClient.invalidateQueries({ queryKey: meKey });
-			router.back();
+			await enter(session.sessionToken);
 		},
 	});
 
@@ -69,9 +77,19 @@ export default function SignIn() {
 				style={styles.content}
 			>
 				<Text style={styles.title}>{texts.signIn}</Text>
-				<Text style={styles.lead}>
-					{waitingCode ? texts.codeLead(email.trim()) : texts.emailLead}
-				</Text>
+				{(waitingCode || byEmail) && (
+					<Text style={styles.lead}>
+						{waitingCode ? texts.codeLead(email.trim()) : texts.emailLead}
+					</Text>
+				)}
+				{!waitingCode && socialAvailable && <SocialSignIn onSession={enter} />}
+				{!byEmail && (
+					<Button
+						variant="link"
+						label={texts.otherOptions}
+						onPress={() => setByEmail(true)}
+					/>
+				)}
 				{waitingCode ? (
 					<View style={styles.form}>
 						<Text style={styles.label}>{texts.code}</Text>
@@ -94,7 +112,7 @@ export default function SignIn() {
 						/>
 						<Button variant="link" label={texts.again} onPress={startOver} />
 					</View>
-				) : (
+				) : byEmail ? (
 					<View style={styles.form}>
 						<Text style={styles.label}>{texts.email}</Text>
 						<TextInput
@@ -118,7 +136,7 @@ export default function SignIn() {
 							onPress={() => request.mutate()}
 						/>
 					</View>
-				)}
+				) : null}
 				{error && (
 					<Text accessibilityRole="alert" style={styles.error}>
 						{errorMessage(error)}

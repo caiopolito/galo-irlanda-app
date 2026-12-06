@@ -14,7 +14,7 @@ const config: ExpoConfig = {
 	scheme: ["galoirlanda", googleIosScheme],
 	orientation: "portrait",
 	userInterfaceStyle: "dark",
-	icon: "./assets/logo.png",
+	icon: "./assets/icon.png",
 	ios: {
 		bundleIdentifier: "com.galoirlanda.app",
 		supportsTablet: false,
