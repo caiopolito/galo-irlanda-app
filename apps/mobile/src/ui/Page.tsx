@@ -1,12 +1,10 @@
 import { colors } from "@galo/tokens";
-import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { texts } from "../lib/texts";
-import { Button } from "./Button";
+import { BackButton } from "./BackButton";
 
-/** Tela de leitura fora da barra de baixo (benefícios, fotos, documentos): título e "Voltar". */
+/** Tela de leitura fora da barra de baixo (benefícios, fotos, documentos): seta de voltar e título. */
 export function Page({
 	title,
 	children,
@@ -17,15 +15,11 @@ export function Page({
 	return (
 		<SafeAreaView style={styles.screen}>
 			<ScrollView contentContainerStyle={styles.content}>
+				<BackButton />
 				<Text style={styles.title} accessibilityRole="header">
 					{title}
 				</Text>
 				{children}
-				<Button
-					variant="link"
-					label={texts.back}
-					onPress={() => router.back()}
-				/>
 			</ScrollView>
 		</SafeAreaView>
 	);

@@ -16,6 +16,7 @@ import { meKey } from "../src/lib/me";
 import { saveToken } from "../src/lib/session";
 import { socialAvailable } from "../src/lib/social";
 import { texts } from "../src/lib/texts";
+import { BackButton } from "../src/ui/BackButton";
 import { Button } from "../src/ui/Button";
 import { SocialSignIn } from "../src/ui/SocialSignIn";
 
@@ -72,6 +73,9 @@ export default function SignIn() {
 
 	return (
 		<SafeAreaView style={styles.screen}>
+			<View style={styles.top}>
+				<BackButton />
+			</View>
 			<KeyboardAvoidingView
 				behavior={Platform.OS === "ios" ? "padding" : undefined}
 				style={styles.content}
@@ -142,11 +146,6 @@ export default function SignIn() {
 						{errorMessage(error)}
 					</Text>
 				)}
-				<Button
-					variant="link"
-					label={texts.back}
-					onPress={() => router.back()}
-				/>
 			</KeyboardAvoidingView>
 		</SafeAreaView>
 	);
@@ -154,6 +153,7 @@ export default function SignIn() {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
+	top: { paddingHorizontal: 24, paddingTop: 8 },
 	content: { flex: 1, justifyContent: "center", gap: 20, padding: 24 },
 	title: {
 		color: colors.text,
