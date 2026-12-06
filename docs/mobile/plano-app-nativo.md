@@ -1,6 +1,6 @@
 # Plano: app nativo (React Native)
 
-- Status: **Em andamento**. Conta do Apple Developer Program aprovada; ADRs 0033 a 0036 e 0040 aceitos; estrutura (PR 1) e Apple Wallet (PRs 2 e 3) entregues. Do PR 4 já saíram a sessão por Bearer, o código por e-mail e o esqueleto do app; a Fase 1 tem a entrada por código, Apple e Google, e a Fase 2 começou com a carteirinha. Faltam `app-config`, AASA e o resto da área do sócio.
+- Status: **Em andamento**. Conta do Apple Developer Program aprovada; ADRs 0033 a 0036 e 0040 aceitos; estrutura (PR 1) e Apple Wallet (PRs 2 e 3) entregues. Do PR 4 já saíram a sessão por Bearer, o código por e-mail e o esqueleto do app; a Fase 1 tem a entrada por código, Apple e Google, e a Fase 2 começou com a carteirinha. O PR 4 está completo (`app-config` e AASA entregues); falta o resto da área do sócio.
 - Data: 2026-12-04 (atualizado em 2026-12-05)
 - Alvo inicial: **iOS**; Android depois, com o mesmo código.
 
@@ -115,8 +115,8 @@ O iPhone adiciona um `.pkpass` baixado do Safari, sem app. Ao lado do Google Wal
 | `feat(api): bearer sessions for native clients` ✅ | ADR 0035: `ConsumeMagicLink` (e `ConfirmSignup`) aceitam `client: "native"` e devolvem `sessionToken`; esquema de auth que escolhe Bearer quando há `Authorization` e cookie nos demais; só o SHA-256 do token no banco; sair e "sair de todos" revogam; sessões listadas em `/account` mostram o aparelho. Testes de integração (caminho feliz, token inválido/revogado, cookie continua igual) |
 | `feat(api): sign in with an emailed code` ✅ | Código de 6 dígitos no mesmo e-mail do link (D5): validade curta, poucas tentativas, consumo atômico, rate limit por e-mail e IP |
 | `feat(api): sign in with apple and google from the app` ✅ | ADR 0040: `POST` com o `id_token` do aparelho (assinatura, emissor, audiência do app, nonce), reaproveitando o `ExternalSignIn`; devolve `sessionToken`. Testes com o provedor de mentira |
-| `feat(api): app config with minimum supported version` | `GET /api/public/app-config` → `{ minSupportedVersion }` (config `App__MinSupportedVersion`) |
-| `feat(web): serve apple app site association` | `apps/web/public/.well-known/apple-app-site-association` com Team ID + bundle id, cobrindo `/sign-in`, `/sign-up/confirm` e as versões com `/en`. A verificação da carteirinha (`/en/card/*`, ADR 0032) continua no site: quem lê o QR é o pub |
+| `feat(api): app config with minimum supported version` ✅ | `GET /api/public/app-config` → `{ minSupportedVersion }` (config `App__MinSupportedVersion`) |
+| `feat(web): serve apple app site association` ✅ | `apps/web/public/.well-known/apple-app-site-association` com Team ID + bundle id, cobrindo `/sign-in`, `/sign-up/confirm` e as versões com `/en`. A verificação da carteirinha (`/en/card/*`, ADR 0032) continua no site: quem lê o QR é o pub |
 | `feat(mobile): scaffold expo app` ✅ | `apps/mobile` nos `workspaces`; Expo (SDK estável com o mesmo React 19.x do web), Expo Router, fontes, `@galo/tokens`, `metro.config.js` enxergando a raiz; uma tela que chama `GET /api/health` pelo client compartilhado; `app.config.ts` com o bundle id; `eas.json` (development/preview/production); job `mobile-checks` no CI |
 
 Esqueleto entregue: Expo SDK 58 (React 19.3.0, fixado no repositório todo por `overrides`), uma tela com a marca, os relógios de Dublin e Brasília e a checagem de `/health`; job "App · Biome, tipos e bundle" no CI. Como abrir no iPhone: [`rodar-no-iphone.md`](rodar-no-iphone.md).
