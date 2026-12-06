@@ -790,6 +790,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/app-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versão mínima do app que a API ainda aceita */
+        get: operations["GetAppConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/card/{token}": {
         parameters: {
             query?: never;
@@ -1724,6 +1741,9 @@ export interface components {
             photoTagOptIn: null | boolean;
             /** Format: uint32 */
             version: number;
+        };
+        GetAppConfigResponse: {
+            minSupportedVersion: string;
         };
         GetBillingInvoice: {
             /** Format: date-time */
@@ -4902,6 +4922,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GetLandingResponse"];
+                };
+            };
+        };
+    };
+    GetAppConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetAppConfigResponse"];
                 };
             };
         };
