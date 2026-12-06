@@ -12,6 +12,7 @@
 	},
 	"dependencies": {
 		"@expo-google-fonts/figtree": "^0.4.1",
+		"@expo-google-fonts/reenie-beanie": "^0.4.0",
 		"@expo-google-fonts/young-serif": "^0.4.0",
 		"@galo/api-client": "*",
 		"@galo/shared": "*",

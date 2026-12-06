@@ -1,6 +1,6 @@
 import { errorMessage, formatTime } from "@galo/shared";
 import { colors } from "@galo/tokens";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,11 +11,15 @@ import { Button } from "../src/ui/Button";
 
 /** Início: a marca, os dois relógios e a conta de quem está no aparelho. */
 export default function Home() {
+	const me = useMe();
 	const [now, setNow] = useState(() => new Date());
 	useEffect(() => {
 		const timer = setInterval(() => setNow(new Date()), 10_000);
 		return () => clearInterval(timer);
 	}, []);
+
+	// Sócio vai direto para a barra de baixo (Carteirinha · Jogos · Perfil).
+	if (me.data?.roles.includes("member")) return <Redirect href="/card" />;
 
 	return (
 		<SafeAreaView style={styles.screen}>

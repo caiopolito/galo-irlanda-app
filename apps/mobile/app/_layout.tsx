@@ -2,6 +2,7 @@ import {
 	Figtree_400Regular,
 	Figtree_700Bold,
 } from "@expo-google-fonts/figtree";
+import { ReenieBeanie_400Regular } from "@expo-google-fonts/reenie-beanie";
 import { YoungSerif_400Regular } from "@expo-google-fonts/young-serif";
 import { ApiProvider } from "@galo/shared";
 import { colors } from "@galo/tokens";
@@ -19,6 +20,7 @@ export default function RootLayout() {
 		Figtree_400Regular,
 		Figtree_700Bold,
 		YoungSerif_400Regular,
+		ReenieBeanie_400Regular,
 	});
 	// Sem as fontes o app ainda abre, com a do sistema.
 	if (!fontsLoaded && !fontError) return null;
