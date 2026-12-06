@@ -24,7 +24,8 @@ Certificates, Identifiers & Profiles:
 ## App nativo (ADR 0040)
 - **Google**: no mesmo projeto, um cliente **iOS** com o bundle id `com.galoirlanda.app` e o Team ID. Não tem segredo; o identificador está no `apps/mobile/app.config.ts`, que registra também o esquema de volta (o identificador ao contrário). O app usa o fluxo do navegador do sistema (`expo-auth-session`, PKCE e nonce).
 - **Apple**: o App ID `com.galoirlanda.app`, com *Sign in with Apple* agrupado no primário `com.galoirlanda.web`; o app usa o `expo-apple-authentication`.
-- A API que valida o `id_token` do app ainda não existe.
+- **API**: `POST /api/auth/native/{google|apple}` com `{ idToken, nonce, fullName }` devolve o token da sessão (`SignInWithIdToken`). `NativeIdTokens` confere assinatura e emissor (chaves publicadas pelo provedor), audiência (`Auth:Google:IosClientId` e `Auth:Apple:AppId`, no `appsettings.json`: não são segredo), validade e nonce. O app gera um valor aleatório, manda o **SHA-256** ao provedor e o valor à API. Quem entra segue as regras do site (`ExternalSignIn`). Funciona em produção e local sem os segredos do site. Testes: `NativeSocialSignInTests`.
+- No Expo Go os botões não aparecem (o token sairia em nome do Expo): é preciso o build próprio.
 
 ## Segredos
 
