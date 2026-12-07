@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useMe, useSignOut } from "../../src/lib/me";
 import { texts } from "../../src/lib/texts";
 import { Button } from "../../src/ui/Button";
+import { LegalLinks } from "../../src/ui/LegalLinks";
 
 /** Perfil: quem está no aparelho e como sair (sem sessão, a barra manda de volta ao início). O resto (telefone, exclusão da conta) chega nas próximas telas. */
 export default function Profile() {
@@ -26,6 +27,7 @@ export default function Profile() {
 				<MenuRow label={texts.photos} href="/photos" />
 				<MenuRow label={texts.documents} href="/documents" />
 			</View>
+			<LegalLinks />
 			<Button
 				variant="link"
 				label={texts.signOut}

@@ -8,6 +8,7 @@ import { API_URL, isProductionApi } from "../src/lib/config";
 import { useMe, useSignOut } from "../src/lib/me";
 import { texts } from "../src/lib/texts";
 import { Button } from "../src/ui/Button";
+import { LegalLinks } from "../src/ui/LegalLinks";
 
 /** Início: a marca, os dois relógios e a conta de quem está no aparelho. */
 export default function Home() {
@@ -39,6 +40,7 @@ export default function Home() {
 			</View>
 			{/* Para não confundir qual banco está respondendo. */}
 			{!isProductionApi && <Text style={styles.legal}>API: {API_URL}</Text>}
+			<LegalLinks />
 			<Text style={styles.legal}>{texts.legal}</Text>
 		</SafeAreaView>
 	);

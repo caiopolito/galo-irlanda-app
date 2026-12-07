@@ -18,6 +18,7 @@ import { socialAvailable } from "../src/lib/social";
 import { texts } from "../src/lib/texts";
 import { BackButton } from "../src/ui/BackButton";
 import { Button } from "../src/ui/Button";
+import { LegalLinks } from "../src/ui/LegalLinks";
 import { SocialSignIn } from "../src/ui/SocialSignIn";
 
 /**
@@ -168,6 +169,7 @@ export default function SignIn() {
 					</Text>
 				)}
 			</KeyboardAvoidingView>
+			<LegalLinks />
 		</SafeAreaView>
 	);
 }
