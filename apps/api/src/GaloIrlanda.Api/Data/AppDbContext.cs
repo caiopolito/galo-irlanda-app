@@ -9,6 +9,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<User> Users => Set<User>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
+    public DbSet<AppleToken> AppleTokens => Set<AppleToken>();
     public DbSet<LoginToken> LoginTokens => Set<LoginToken>();
     public DbSet<Session> Sessions => Set<Session>();
     public DbSet<Photo> Photos => Set<Photo>();

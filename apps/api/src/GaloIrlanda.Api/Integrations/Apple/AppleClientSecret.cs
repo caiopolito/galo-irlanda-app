@@ -14,7 +14,7 @@ public static class AppleClientSecret
     public const string Audience = "https://appleid.apple.com";
 
     /// <param name="privateKey">Conteúdo do <c>.p8</c> (PEM) ou o arquivo inteiro em base64.</param>
-    public static string Create(string teamId, string serviceId, string keyId, string privateKey, DateTimeOffset now)
+    public static string Create(string teamId, string clientId, string keyId, string privateKey, DateTimeOffset now)
     {
         var pem = privateKey.Contains("BEGIN", StringComparison.Ordinal)
             ? privateKey
@@ -32,7 +32,7 @@ public static class AppleClientSecret
         {
             Issuer = teamId,
             Audience = Audience,
-            Claims = new Dictionary<string, object> { ["sub"] = serviceId },
+            Claims = new Dictionary<string, object> { ["sub"] = clientId },
             IssuedAt = now.UtcDateTime,
             NotBefore = now.UtcDateTime,
             Expires = now.AddMinutes(5).UtcDateTime,

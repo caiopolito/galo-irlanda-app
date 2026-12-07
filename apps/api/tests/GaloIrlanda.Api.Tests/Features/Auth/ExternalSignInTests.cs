@@ -150,6 +150,7 @@ public sealed class ExternalSignInTests : IAsyncLifetime
     [Fact]
     public async Task Apple_sends_the_name_once_and_gets_a_signed_client_secret()
     {
+        _apple.RefreshToken = "refresh-do-site";
         _apple.Claims = new()
         {
             ["sub"] = "a-1", ["email"] = "xyz@privaterelay.appleid.com", ["email_verified"] = "true",
@@ -168,6 +169,7 @@ public sealed class ExternalSignInTests : IAsyncLifetime
         Assert.Equal("https://site.teste/sign-in?returnTo=%2Faccount", response.Headers.Location?.ToString());
         await using var db = _api.CreateDbContext();
         Assert.Equal("Ana Souza", (await db.Users.SingleAsync(Ct)).FullName);
+        Assert.Equal("com.galo.teste", (await db.AppleTokens.SingleAsync(Ct)).ClientId);
 
         var secret = await new JsonWebTokenHandler().ValidateTokenAsync(_apple.TokenRequest["client_secret"],
             new TokenValidationParameters

@@ -18,6 +18,7 @@ public sealed class FakeIdentityProvider(string issuer, string clientId) : HttpM
 
     public Dictionary<string, object> Claims { get; set; } = [];
     public string Nonce { get; set; } = "";
+    public string? RefreshToken { get; set; }
     /// <summary>O formulário da última troca de código.</summary>
     public Dictionary<string, string> TokenRequest { get; private set; } = [];
 
@@ -60,7 +61,7 @@ public sealed class FakeIdentityProvider(string issuer, string clientId) : HttpM
         });
         return new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = JsonContent.Create(new { access_token = "acesso", token_type = "Bearer", id_token = token }),
+            Content = JsonContent.Create(new { access_token = "acesso", refresh_token = RefreshToken, token_type = "Bearer", id_token = token }),
         };
     }
 }

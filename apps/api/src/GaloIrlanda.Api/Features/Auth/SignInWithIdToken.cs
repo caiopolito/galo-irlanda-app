@@ -1,6 +1,7 @@
 using FluentValidation;
 using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
+using GaloIrlanda.Api.Integrations.Apple;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace GaloIrlanda.Api.Features.Auth;
@@ -13,7 +14,8 @@ public static class SignInWithIdToken
 {
     /// <param name="Nonce">O valor aleatório cujo SHA-256 foi mandado ao provedor.</param>
     /// <param name="FullName">A Apple entrega o nome ao app só na primeira vez, fora do token.</param>
-    public sealed record Request(string IdToken, string Nonce, string? FullName);
+    /// <param name="AuthorizationCode">Só da Apple: serve para revogar o acesso na exclusão (ADR 0041).</param>
+    public sealed record Request(string IdToken, string Nonce, string? FullName, string? AuthorizationCode = null);
 
     public sealed record Response(
         string SessionToken, Guid Id, string Email, string DisplayName, IReadOnlyList<string> Roles, bool Created);
@@ -25,6 +27,7 @@ public static class SignInWithIdToken
             RuleFor(x => x.IdToken).NotEmpty().MaximumLength(8000);
             RuleFor(x => x.Nonce).NotEmpty().MinimumLength(16).MaximumLength(200);
             RuleFor(x => x.FullName).MaximumLength(120);
+            RuleFor(x => x.AuthorizationCode).MaximumLength(2000);
         }
     }
 
@@ -37,7 +40,7 @@ public static class SignInWithIdToken
 
     private static async Task<Results<Ok<Response>, ValidationProblem, NotFound>> Handle(
         string provider, Request request, NativeIdTokens tokens, ExternalSignIn signIn, SessionTicketStore sessions,
-        HttpContext http, CancellationToken ct)
+        IAppleTokens appleTokens, AppleAccess appleAccess, HttpContext http, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(tokens.Audience(provider))) return TypedResults.NotFound();
         if (await tokens.ValidateAsync(provider, request.IdToken, request.Nonce) is not { } token)
@@ -56,6 +59,14 @@ public static class SignInWithIdToken
                 ExternalSignInError.Email => Texts.ExternalSignInEmail,
                 _ => Texts.ExternalSignInAccount,
             });
+        }
+
+        if (provider == ExternalProviders.Apple && !string.IsNullOrEmpty(request.AuthorizationCode))
+        {
+            var clientId = tokens.Audience(provider)!;
+            var grant = await appleTokens.RedeemAsync(clientId, request.AuthorizationCode, ct);
+            if (grant?.Subject == token.Subject)
+                await appleAccess.KeepAsync(user.Id, clientId, grant.RefreshToken, ct);
         }
 
         var session = await NativeSession.StartAsync(sessions, http, user, ct);

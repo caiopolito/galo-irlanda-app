@@ -6,6 +6,7 @@ using System.Text;
 using GaloIrlanda.Api.Common.Auth;
 using GaloIrlanda.Api.Common.Http;
 using GaloIrlanda.Api.Domain;
+using GaloIrlanda.Api.Features.Account;
 using GaloIrlanda.Api.Features.Auth;
 using GaloIrlanda.Api.Tests.Support;
 using Microsoft.AspNetCore.Hosting;
@@ -155,6 +156,41 @@ public sealed class NativeSocialSignInTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, (await Post(off.CreateClient(), "google", new("x", Nonce, null))).StatusCode);
 
         Assert.Equal(HttpStatusCode.BadRequest, (await Post(Client(), "google", new("", "curto", null))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Deleting_the_account_revokes_the_access_given_to_apple()
+    {
+        var session = await Read(await Post(Client(), "apple",
+            new(Apple("a-9", "sai@icloud.com"), Nonce, null, "codigo:a-9")));
+        await using (var db = _api.CreateDbContext())
+        {
+            var stored = await db.AppleTokens.SingleAsync(Ct);
+            Assert.Equal(AppleAudience, stored.ClientId);
+            Assert.DoesNotContain("refresh-a-9", stored.RefreshToken);
+        }
+
+        var app = Client();
+        app.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.SessionToken);
+        app.DefaultRequestHeaders.Add(CsrfHeaderFilter.HeaderName, "1");
+        var deleted = await app.PostAsJsonAsync(
+            "/api/account/delete", new DeleteAccount.Request("sai@icloud.com", false), Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        Assert.Equal([(AppleAudience, "refresh-a-9")], _api.AppleTokens.Revoked);
+        await using var after = _api.CreateDbContext();
+        Assert.False(await after.AppleTokens.AnyAsync(Ct));
+    }
+
+    [Theory]
+    [InlineData("codigo-vencido")]
+    [InlineData("codigo:outra-pessoa")]
+    public async Task A_code_that_does_not_help_still_lets_the_person_in(string code)
+    {
+        await Read(await Post(Client(), "apple", new(Apple("a-10", "ok@icloud.com"), Nonce, null, code)));
+
+        await using var db = _api.CreateDbContext();
+        Assert.False(await db.AppleTokens.AnyAsync(Ct));
     }
 
     private static Dictionary<string, object> Claims(string subject, string email, string nonce) => new()

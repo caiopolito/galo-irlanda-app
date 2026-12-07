@@ -25,6 +25,32 @@ namespace GaloIrlanda.Api.Data.Migrations
 
             modelBuilder.HasSequence<int>("member_number_seq");
 
+            modelBuilder.Entity("GaloIrlanda.Api.Domain.AppleToken", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("ClientId")
+                        .HasMaxLength(155)
+                        .HasColumnType("character varying(155)")
+                        .HasColumnName("client_id");
+
+                    b.Property<string>("RefreshToken")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("refresh_token");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("UserId", "ClientId")
+                        .HasName("pk_apple_tokens");
+
+                    b.ToTable("apple_tokens", (string)null);
+                });
+
             modelBuilder.Entity("GaloIrlanda.Api.Domain.AppleWalletRegistration", b =>
                 {
                     b.Property<string>("DeviceId")
@@ -2066,6 +2092,16 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasName("pk_data_protection_keys");
 
                     b.ToTable("data_protection_keys", (string)null);
+                });
+
+            modelBuilder.Entity("GaloIrlanda.Api.Domain.AppleToken", b =>
+                {
+                    b.HasOne("GaloIrlanda.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_apple_tokens_users_user_id");
                 });
 
             modelBuilder.Entity("GaloIrlanda.Api.Domain.AppleWalletRegistration", b =>
