@@ -24,8 +24,11 @@ Certificates, Identifiers & Profiles:
 ## App nativo (ADR 0040)
 - **Google**: no mesmo projeto, um cliente **iOS** com o bundle id `com.galoirlanda.app` e o Team ID. Não tem segredo; o identificador está no `apps/mobile/app.config.ts`, que registra também o esquema de volta (o identificador ao contrário). O app usa o fluxo do navegador do sistema (`expo-auth-session`, PKCE e nonce).
 - **Apple**: o App ID `com.galoirlanda.app`, com *Sign in with Apple* agrupado no primário `com.galoirlanda.web`; o app usa o `expo-apple-authentication`.
-- **API**: `POST /api/auth/native/{google|apple}` com `{ idToken, nonce, fullName }` devolve o token da sessão (`SignInWithIdToken`). `NativeIdTokens` confere assinatura e emissor (chaves publicadas pelo provedor), audiência (`Auth:Google:IosClientId` e `Auth:Apple:AppId`, no `appsettings.json`: não são segredo), validade e nonce. O app gera um valor aleatório, manda o **SHA-256** ao provedor e o valor à API. Quem entra segue as regras do site (`ExternalSignIn`). Funciona em produção e local sem os segredos do site. Testes: `NativeSocialSignInTests`.
+- **API**: `POST /api/auth/native/{google|apple}` com `{ idToken, nonce, fullName, authorizationCode }` (o código, só da Apple) devolve o token da sessão (`SignInWithIdToken`). `NativeIdTokens` confere assinatura e emissor (chaves publicadas pelo provedor), audiência (`Auth:Google:IosClientId` e `Auth:Apple:AppId`, no `appsettings.json`: não são segredo), validade e nonce. O app gera um valor aleatório, manda o **SHA-256** ao provedor e o valor à API. Quem entra segue as regras do site (`ExternalSignIn`). Funciona em produção e local sem os segredos do site. Testes: `NativeSocialSignInTests`.
 - No Expo Go os botões não aparecem (o token sairia em nome do Expo): é preciso o build próprio.
+
+## Exclusão da conta (ADR 0041)
+O refresh token da Apple fica em `apple_tokens`, cifrado, um por cliente (site e app), e é revogado pelo `DeleteAccount` (`AppleAccess`, `Integrations/Apple/AppleTokens.cs`). Falha da Apple não impede nada: procure "revogar o acesso na Apple" ou "/auth/revoke" no `fly logs`. Para testar de verdade: entrar com a Apple, excluir a conta e conferir em Ajustes → seu nome → Iniciar sessão com a Apple que o Galo Irlanda saiu da lista.
 
 ## Segredos
 

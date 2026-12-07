@@ -39,11 +39,14 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0033](0033-app-nativo-da-area-do-socio.md) | App nativo (React Native + Expo) para a área do sócio, iOS primeiro | Aceito |
 | [0034](0034-estrutura-do-app-e-pacotes-compartilhados.md) | Estrutura do app: `apps/mobile` com UIs separadas e pacotes compartilhados | Aceito |
 | [0035](0035-sessao-no-app-nativo.md) | Sessão no app nativo: token no Keychain, Bearer e Universal Links | Aceito |
-| [0036](0036-sem-compra-dentro-do-app.md) | Sem compra dentro do app na primeira versão | Aceito |
+| [0036](0036-sem-compra-dentro-do-app.md) | Sem compra dentro do app na primeira versão | Substituído por 0042 |
 | [0037](0037-apple-wallet-pelo-site.md) | Carteirinha no Apple Wallet pelo site: `.pkpass` assinado pela API (estático; depois PassKit + APNs) | Aceito |
 | [0038](0038-cron-pela-cloudflare.md) | Tarefas periódicas por um Worker com Cron Trigger de hora em hora (o agendamento do GitHub atrasava) | Aceito |
 | [0039](0039-entrar-com-google-e-apple.md) | Entrar com Google e Apple; conta criada na hora, sem telefone; link por e-mail continua | Aceito |
 | [0040](0040-entrada-e-contas-no-app.md) | No app: entrar com Apple, Google ou e-mail (link e código de 6 dígitos); conta nova só por Apple ou Google | Aceito |
+| [0041](0041-revogar-o-sign-in-with-apple-na-exclusao.md) | Guardar o refresh token da Apple (cifrado) e revogar o acesso ao excluir a conta | Aceito |
+| [0042](0042-adesao-no-app-pelo-stripe.md) | Adesão dentro do app pelo Stripe Checkout (substitui o 0036) | Aceito |
+| [0043](0043-loja-de-produtos-proprios.md) | Loja própria no site e no app: catálogo no admin, Stripe Checkout, retirada ou correio | Aceito |
 
 ## Modelo
 
