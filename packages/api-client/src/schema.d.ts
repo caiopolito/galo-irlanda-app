@@ -2593,6 +2593,7 @@ export interface components {
             idToken: string;
             nonce: string;
             fullName: null | string;
+            authorizationCode?: null | string;
         };
         SignInWithIdTokenResponse: {
             sessionToken: string;

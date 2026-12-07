@@ -6,7 +6,7 @@ Código e comentários em **português**; textos de interface em português (tom
 Antes de mexer em algo grande, leia a fonte da verdade:
 - `docs/DESIGN.md` — identidade visual, estrutura das páginas e **regras do produto** (obrigatórias).
 - `docs/api/ARQUITETURA.md` — como a API é organizada e as regras do time.
-- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0040). App nativo: `docs/mobile/plano-app-nativo.md`.
+- `docs/database/schema.md` — modelo de dados. `docs/adr/` — decisões (ADR 0001–0043). App nativo: `docs/mobile/plano-app-nativo.md`.
 - `docs/layout/*.dc.html` — telas de referência (HTML do canvas de design; estilos inline podem ser portados).
 
 ## Estrutura
@@ -124,7 +124,7 @@ Tags de OpenAPI no padrão `"Admin · Eventos"`, `"Público"`, `"Sócio"`. Toda 
 4. **Erros**: regra de negócio → `TypedResults.ValidationProblem` com chave do campo em camelCase (o front lê `error.field("nome")`). Unicidade/versão → 409 global. Texto que a pessoa lê (admin incluído) sai de `Texts` (nos dois `.resx`; `.WithMessage(_ => Texts.X)`); e-mail ou passe escrito para alguém usa `Languages.Use(user.Locale)` (ADR 0031).
 5. **Tempo**: `DateTimeOffset` em UTC, sempre via `TimeProvider` injetado (nunca `DateTime.UtcNow`/`DateTimeOffset.UtcNow`). Converter entrada com `.ToUniversalTime()`.
 6. **Duplicar antes de abstrair**: 3ª repetição → extrair (pasta da feature se só ela usa; `Common/` se várias).
-7. **Interface só em fronteira de I/O** que teste troca (`IEmailSender`, `IDeployHook`, `IObjectStorage`, `IStripeGateway`, `IGoogleWalletApi`, `IApplePushSender`, `ITurnstileVerifier`, `IProviderKeys`).
+7. **Interface só em fronteira de I/O** que teste troca (`IEmailSender`, `IDeployHook`, `IObjectStorage`, `IStripeGateway`, `IGoogleWalletApi`, `IApplePushSender`, `ITurnstileVerifier`, `IProviderKeys`, `IAppleTokens`).
 8. Compila com `TreatWarningsAsErrors` e `Nullable` — não deixar warnings.
 9. Versões de pacotes só em `Directory.Packages.props`. **Não usar**: MediatR, AutoMapper, FluentAssertions 8+, ImageSharp, Swashbuckle, Carter/FastEndpoints, Hangfire/Quartz, repositório genérico, Specification, ErrorOr/OneOf.
 
@@ -248,11 +248,14 @@ Valem até um ADR novo substituí-las. Para mudar uma decisão: criar `docs/adr/
 | 0033 | App nativo da área do sócio | React Native + Expo, iOS primeiro; admin fica no web. Plano em `docs/mobile/plano-app-nativo.md` |
 | 0034 | Estrutura do app e pacotes compartilhados | `packages/shared` (sem DOM) e `packages/tokens` (fonte dos tokens); Biome e tsconfig na raiz; API muda só de forma aditiva; arquivos gerados em conflito: fica o da `main` e gera de novo |
 | 0035 | Sessão no app nativo | Token opaco no Keychain, `Authorization: Bearer`, Universal Links, código de 6 dígitos no e-mail |
-| 0036 | Sem compra no app | v1 do app não vende nem aponta para a adesão |
+| 0036 | Sem compra no app (substituído pelo 0042) | — |
 | 0037 | Apple Wallet pelo site | `.pkpass` assinado pela API, mesmo QR e dados do Google; botão no iPhone/iPad; segredos `AppleWallet__Certificate|CertificatePassword`; passe atualizado pelo web service do PassKit + APNs |
 | 0038 | Cron pela Cloudflare | Worker `apps/cron` de hora em hora chama `/internal/cron/tick`; `cron.yml` só à mão; testes em `check:packages`/`test:packages` |
 | 0039 | Entrar com Google e Apple | OpenID Connect em `/auth/{provedor}/...` (fora de `/api`); conta por `external_logins` ou e-mail verificado; sem conta, cria sem telefone; sem credenciais o botão some |
 | 0040 | Entrada e contas no app | Apple e Google com `id_token` validado pela API; e-mail com link e código de 6 dígitos; conta nova no app só por Apple/Google; revogar o Sign in with Apple na exclusão antes de publicar |
+| 0041 | Revogar o Sign in with Apple | Refresh token cifrado em `apple_tokens` (um por `client_id`), revogado no `DeleteAccount`; falha da Apple não impede entrar nem excluir |
+| 0042 | Adesão no app pelo Stripe | Mesmo checkout do site na folha de navegador; o webhook é quem libera; sem chave escondida para religar se a Apple recusar |
+| 0043 | Loja própria | Catálogo no admin, desconto de sócio em % por produto, Stripe Checkout, retirada ou correio (Irlanda), camiseta em lote; ver `docs/loja/plano-loja.md` |
 
 ## Identidade visual e regras do produto (resumo de `docs/DESIGN.md`)
 

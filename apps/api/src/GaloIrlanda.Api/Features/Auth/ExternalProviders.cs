@@ -49,6 +49,7 @@ public static class ExternalProviders
     private const string ReturnToKey = "galo.returnTo";
     private const string LocaleKey = "galo.locale";
     private const string NameKey = "galo.name";
+    private const string RefreshTokenKey = "galo.refreshToken";
 
     public static string CallbackPath(string provider) => $"/auth/{provider}/callback";
 
@@ -70,6 +71,8 @@ public static class ExternalProviders
         // O app (ADR 0040) não usa segredo nem as rotas abaixo: só confere o id_token.
         services.AddSingleton<IProviderKeys, PublishedProviderKeys>();
         services.AddScoped<NativeIdTokens>();
+        services.AddHttpClient<IAppleTokens, AppleTokens>(client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddScoped<AppleAccess>();
 
         var authentication = new AuthenticationBuilder(services);
         if (google.IsConfigured)
@@ -108,6 +111,12 @@ public static class ExternalProviders
                     // A Apple manda o nome só na primeira vez, fora do token.
                     if (AppleName(context.ProtocolMessage.GetParameter("user")) is { } name)
                         context.Properties!.Items[NameKey] = name;
+                    return Task.CompletedTask;
+                };
+                // Guardado depois, quando já se sabe de quem é a conta (para revogar na exclusão, ADR 0041).
+                options.Events.OnTokenResponseReceived = context =>
+                {
+                    context.HttpContext.Items[RefreshTokenKey] = context.TokenEndpointResponse.RefreshToken;
                     return Task.CompletedTask;
                 };
             });
@@ -168,6 +177,11 @@ public static class ExternalProviders
         }
         else
         {
+            if (context.HttpContext.Items[RefreshTokenKey] is string refreshToken)
+            {
+                await context.HttpContext.RequestServices.GetRequiredService<AppleAccess>().KeepAsync(
+                    user.Id, configuration["Auth:Apple:ServiceId"]!, refreshToken, context.HttpContext.RequestAborted);
+            }
             await context.HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 UserPrincipal.Create(user.Id, user.DisplayName, user.Roles.Select(r => r.Role)),

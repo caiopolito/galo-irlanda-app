@@ -1,6 +1,6 @@
 # 0036. Sem compra dentro do app
 
-- Status: Aceito
+- Status: Substituído por [0042](0042-adesao-no-app-pelo-stripe.md)
 - Data: 2026-12-04
 
 ## Contexto

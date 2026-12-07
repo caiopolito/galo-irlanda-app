@@ -10,6 +10,7 @@ users 1─N login_tokens          (hash, uso único, 15 min; limite por endereç
                                  3 a cada 15 min, 6 por dia, como em signup_requests; pedido do app
                                  leva code_hash do código de 6 dígitos e code_attempts, ADR 0040)
 users 1─N external_logins       (PK provider 'google'|'apple' + subject; ADR 0039; apagado com a conta)
+users 1─N apple_tokens          (PK user + client_id; refresh token cifrado, para revogar na exclusão; ADR 0041)
 users 1─N sessions              (cookie opaco ou token do app, ADR 0035; só o hash no banco)
 users 1─N audit_log.actor       (ON DELETE SET NULL)
 

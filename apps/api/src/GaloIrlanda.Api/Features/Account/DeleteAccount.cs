@@ -4,6 +4,7 @@ using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Common.Validation;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
+using GaloIrlanda.Api.Features.Auth;
 using GaloIrlanda.Api.Features.MemberArea;
 using GaloIrlanda.Api.Features.Users;
 using Microsoft.AspNetCore.Authentication;
@@ -34,8 +35,8 @@ public static class DeleteAccount
             .WithValidation<Request>();
 
     private static async Task<Results<NoContent, ValidationProblem>> Handle(
-        Request request, CurrentUser currentUser, AppDbContext db, MemberWallet wallet, HttpContext http,
-        TimeProvider clock, CancellationToken ct)
+        Request request, CurrentUser currentUser, AppDbContext db, MemberWallet wallet, AppleAccess apple,
+        HttpContext http, TimeProvider clock, CancellationToken ct)
     {
         var userId = currentUser.Id!.Value;
         var now = clock.GetUtcNow();
@@ -46,12 +47,15 @@ public static class DeleteAccount
         var check = await AccountDeletionCheck.ForAsync(db, userId, now, ct);
         if (check.Blocker is not null) return Invalid("account", check.Blocker);
 
+        var appleTokens = await db.AppleTokens.AsNoTracking().Where(t => t.UserId == userId).ToListAsync(ct);
+
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
         // Manutenção em lote (pula o interceptor de propósito): apaga o rastro da pessoa.
         await db.Sessions.Where(s => s.UserId == userId).ExecuteDeleteAsync(ct);
         await db.LoginTokens.Where(t => t.UserId == userId).ExecuteDeleteAsync(ct);
         await db.ExternalLogins.Where(l => l.UserId == userId).ExecuteDeleteAsync(ct);
+        await db.AppleTokens.Where(t => t.UserId == userId).ExecuteDeleteAsync(ct);
         await db.EventRsvps.Where(r => r.UserId == userId).ExecuteDeleteAsync(ct);
         await db.PhotoTags.Where(t => t.UserId == userId).ExecuteDeleteAsync(ct);
         await db.PollBallots.Where(b => b.UserId == userId)
@@ -100,6 +104,8 @@ public static class DeleteAccount
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
+        // A conta já saiu: quem fechar a tela agora não interrompe a revogação.
+        await apple.RevokeAsync(appleTokens, CancellationToken.None);
         await wallet.SyncAsync(userId, ct);
         await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return TypedResults.NoContent();
