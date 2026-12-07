@@ -35,7 +35,9 @@ export default function SignIn() {
 	const enter = async (token: string) => {
 		await saveToken(token);
 		await queryClient.invalidateQueries({ queryKey: meKey });
-		router.back();
+		// Aberta por link ou depois de recarregar, não há tela anterior.
+		if (router.canGoBack()) router.back();
+		else router.replace("/");
 	};
 
 	// Link do e-mail aberto pelo link universal (`/sign-in?token=...`): entra sozinho, uma vez só.
