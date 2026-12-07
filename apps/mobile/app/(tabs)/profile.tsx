@@ -1,11 +1,11 @@
 import { colors } from "@galo/tokens";
 import { router } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useMe, useSignOut } from "../../src/lib/me";
 import { texts } from "../../src/lib/texts";
 import { Button } from "../../src/ui/Button";
-import { LegalLinks } from "../../src/ui/LegalLinks";
+import { MenuRow } from "../../src/ui/MenuRow";
 
 /** Perfil: quem está no aparelho e como sair (sem sessão, a barra manda de volta ao início). O resto (telefone, exclusão da conta) chega nas próximas telas. */
 export default function Profile() {
@@ -22,12 +22,17 @@ export default function Profile() {
 			</View>
 			{/* Telas de leitura que não cabem na barra de baixo. */}
 			<View style={styles.menu}>
-				<MenuRow label={texts.myData} href="/account" />
-				<MenuRow label={texts.benefits} href="/benefits" />
-				<MenuRow label={texts.photos} href="/photos" />
-				<MenuRow label={texts.documents} href="/documents" />
+				<MenuRow label={texts.myData} onPress={() => router.push("/account")} />
+				<MenuRow
+					label={texts.benefits}
+					onPress={() => router.push("/benefits")}
+				/>
+				<MenuRow label={texts.photos} onPress={() => router.push("/photos")} />
+				<MenuRow
+					label={texts.documents}
+					onPress={() => router.push("/documents")}
+				/>
 			</View>
-			<LegalLinks />
 			<Button
 				variant="link"
 				label={texts.signOut}
@@ -38,40 +43,7 @@ export default function Profile() {
 	);
 }
 
-function MenuRow({
-	label,
-	href,
-}: {
-	label: string;
-	href: "/account" | "/benefits" | "/photos" | "/documents";
-}) {
-	return (
-		<Pressable
-			accessibilityRole="link"
-			onPress={() => router.push(href)}
-			style={({ pressed }) => [styles.row, pressed && styles.dim]}
-		>
-			<Text style={styles.rowLabel}>{label}</Text>
-			<Text style={styles.chevron} accessibilityElementsHidden>
-				›
-			</Text>
-		</Pressable>
-	);
-}
-
 const styles = StyleSheet.create({
-	row: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		minHeight: 56,
-		paddingHorizontal: 18,
-		borderRadius: 20,
-		backgroundColor: colors.surface,
-	},
-	dim: { opacity: 0.6 },
-	rowLabel: { color: colors.text, fontFamily: "Figtree_700Bold", fontSize: 16 },
-	chevron: { color: colors.amber, fontSize: 24 },
 	screen: { flex: 1, padding: 24, backgroundColor: colors.bg },
 	content: { gap: 8 },
 	menu: { flex: 1, gap: 10, marginTop: 24 },

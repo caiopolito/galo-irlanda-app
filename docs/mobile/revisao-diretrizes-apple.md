@@ -6,8 +6,8 @@ Feita em 2026-12-07 sobre as [App Review Guidelines](https://developer.apple.com
 
 | Diretriz | O que pede | Situação |
 |---|---|---|
-| 5.1.1(i) | Link para a política de privacidade **dentro do app** e no App Store Connect | Feito: no início, na tela de entrada e no perfil. Falta preencher no App Store Connect |
-| 1.5 | Um jeito fácil de falar com a gente, no app e no Support URL; passe da Wallet com contato do emissor | Feito no app (e-mail das Configurações do admin). Falta o Support URL e conferir o passe |
+| 5.1.1(i) | Link para a política de privacidade **dentro do app** e no App Store Connect | Feito: na aba Mais, no início e na tela de entrada. Falta preencher no App Store Connect |
+| 1.5 | Um jeito fácil de falar com a gente, no app e no Support URL; passe da Wallet com contato do emissor | Feito: tela "Fale com a gente" (e-mail e Instagram das Configurações do admin). Falta o Support URL e conferir o passe |
 | 2.1(a) | Conta de demonstração que funcione, back-end ligado, nada de texto provisório | A entrada por código vai para uma caixa que o revisor não lê. Decidido fazer uma conta de revisão (de sócio) com código fixo, só para um endereço configurado e descrita nas notas de revisão. Tirar placeholders (`[Adversário]` etc.) do conteúdo de produção |
 | 2.3 | Descrição, capturas, privacidade e classificação etária fiéis | Fazer na Fase 4 |
 | 5.1.1 / 5.1.2 | Rótulos de privacidade; a política diz o que é coletado, com quem é dividido, por quanto tempo e como excluir | Revisar `/privacy` para o app, o Stripe e os endereços de entrega da loja |

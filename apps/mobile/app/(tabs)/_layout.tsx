@@ -52,6 +52,10 @@ export default function TabsLayout() {
 				name="profile"
 				options={{ title: texts.tabProfile, tabBarIcon: icon("profile") }}
 			/>
+			<Tabs.Screen
+				name="more"
+				options={{ title: texts.tabMore, tabBarIcon: icon("more") }}
+			/>
 		</Tabs>
 	);
 }
