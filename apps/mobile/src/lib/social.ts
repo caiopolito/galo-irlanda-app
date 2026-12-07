@@ -15,6 +15,8 @@ export interface ProviderToken {
 	idToken: string;
 	nonce: string;
 	fullName: string | null;
+	/** Só da Apple: a API guarda o acesso para revogar na exclusão (ADR 0041). */
+	authorizationCode?: string | null;
 }
 
 /** O provedor recebe o SHA-256; a API, o valor. */
@@ -55,6 +57,7 @@ export async function appleToken(): Promise<ProviderToken | null> {
 			idToken: credential.identityToken,
 			nonce,
 			fullName: name || null,
+			authorizationCode: credential.authorizationCode,
 		};
 	} catch (error) {
 		if ((error as { code?: string }).code === "ERR_REQUEST_CANCELED")
