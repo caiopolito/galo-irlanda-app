@@ -19,7 +19,7 @@ export default function Home() {
 		return () => clearInterval(timer);
 	}, []);
 
-	// Sócio vai direto para a barra de baixo (Carteirinha · Jogos · Perfil).
+	// Sócio vai direto para a barra de baixo (Jogos · Votações · Início · Loja · Mais).
 	if (me.data?.roles.includes("member")) return <Redirect href="/card" />;
 
 	return (
@@ -37,6 +37,11 @@ export default function Home() {
 					<Clock label={texts.bh} time={formatTime(now, "bh")} />
 				</View>
 				<Account />
+				<Button
+					variant="link"
+					label={texts.shop}
+					onPress={() => router.push("/shop")}
+				/>
 			</View>
 			{/* Para não confundir qual banco está respondendo. */}
 			{!isProductionApi && <Text style={styles.legal}>API: {API_URL}</Text>}
@@ -76,6 +81,14 @@ function Account() {
 			</Text>
 			{member && (
 				<Button label={texts.myCard} onPress={() => router.push("/card")} />
+			)}
+			{/* Sócio acha os pedidos na aba "Mais"; quem não é, aqui. */}
+			{!member && (
+				<Button
+					variant="link"
+					label={texts.myOrders}
+					onPress={() => router.push("/orders")}
+				/>
 			)}
 			{/* Conta sem sócio também edita os dados e pode excluir a conta (Apple 5.1.1(v)). */}
 			<Button

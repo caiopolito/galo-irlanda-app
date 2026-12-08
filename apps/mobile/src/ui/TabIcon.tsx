@@ -1,7 +1,7 @@
 import type { ColorValue } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-export type TabIconName = "card" | "games" | "polls" | "profile" | "more";
+export type TabIconName = "games" | "polls" | "shop" | "more";
 
 /** Ícones de traço da barra de baixo, na cor da aba (âmbar na ativa). Decorativos: o rótulo já diz o que é. */
 export function TabIcon({
@@ -26,14 +26,6 @@ export function TabIcon({
 			accessibilityElementsHidden
 			importantForAccessibility="no"
 		>
-			{name === "card" && (
-				// Cartão de embarque: retângulo com o picote e as linhas de dados.
-				<>
-					<Rect x="3" y="5" width="18" height="14" rx="3" />
-					<Path d="M15 5v14" strokeDasharray="2 2.5" />
-					<Path d="M7 10h4M7 14h3" />
-				</>
-			)}
 			{name === "games" && (
 				// Calendário de jogos.
 				<>
@@ -51,10 +43,11 @@ export function TabIcon({
 					<Path d="M10.5 7l1.2 1.2 2-2.4" />
 				</>
 			)}
-			{name === "profile" && (
+			{name === "shop" && (
+				// Sacola.
 				<>
-					<Circle cx="12" cy="8.5" r="3.5" />
-					<Path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" />
+					<Path d="M5 8h14l-1 12H6z" />
+					<Path d="M9 10V7a3 3 0 0 1 6 0v3" />
 				</>
 			)}
 			{name === "more" && (
