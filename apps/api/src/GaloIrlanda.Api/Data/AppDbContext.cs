@@ -10,6 +10,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<ExternalLogin> ExternalLogins => Set<ExternalLogin>();
     public DbSet<AppleToken> AppleTokens => Set<AppleToken>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<ProductBatch> ProductBatches => Set<ProductBatch>();
+    public DbSet<ShippingRate> ShippingRates => Set<ShippingRate>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<LoginToken> LoginTokens => Set<LoginToken>();
     public DbSet<Session> Sessions => Set<Session>();
     public DbSet<Photo> Photos => Set<Photo>();

@@ -42,6 +42,7 @@ stripe prices create --product=prod_KIT --currency=eur --unit-amount=1600 --nick
 Endpoint `https://api.galoirlanda.com/stripe/webhook`, eventos:
 
 - `checkout.session.completed`
+- `checkout.session.expired` (loja: devolve o estoque de quem não pagou, ADR 0043)
 - `checkout.session.async_payment_succeeded` (**novo**: meio de pagamento que confirma depois)
 - `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
 

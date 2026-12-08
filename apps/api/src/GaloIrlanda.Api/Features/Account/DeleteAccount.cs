@@ -56,6 +56,12 @@ public static class DeleteAccount
         await db.LoginTokens.Where(t => t.UserId == userId).ExecuteDeleteAsync(ct);
         await db.ExternalLogins.Where(l => l.UserId == userId).ExecuteDeleteAsync(ct);
         await db.AppleTokens.Where(t => t.UserId == userId).ExecuteDeleteAsync(ct);
+        // Os pedidos ficam para a contabilidade, sem o endereço.
+        await db.Orders.Where(o => o.UserId == userId)
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.ShippingName, (string?)null)
+                .SetProperty(o => o.AddressLine1, (string?)null).SetProperty(o => o.AddressLine2, (string?)null)
+                .SetProperty(o => o.Town, (string?)null).SetProperty(o => o.County, (string?)null)
+                .SetProperty(o => o.Eircode, (string?)null), ct);
         await db.EventRsvps.Where(r => r.UserId == userId).ExecuteDeleteAsync(ct);
         await db.PhotoTags.Where(t => t.UserId == userId).ExecuteDeleteAsync(ct);
         await db.PollBallots.Where(b => b.UserId == userId)

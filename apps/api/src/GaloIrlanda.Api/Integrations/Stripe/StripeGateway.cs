@@ -38,6 +38,15 @@ public sealed record CheckoutRequest(
 /// <summary>Preço lido do Stripe. <c>Interval</c> só vem em preço recorrente de 1 mês ou 1 ano.</summary>
 public sealed record StripePrice(long? AmountCents, string Currency, bool IsRecurring, BillingInterval? Interval, bool IsActive);
 
+/// <summary>Compra única da loja. <c>OrderId</c> volta nos metadados do webhook.</summary>
+public sealed record PaymentCheckoutRequest(
+    string Email, IReadOnlyList<PaymentLine> Lines, string SuccessUrl, string CancelUrl, Guid OrderId,
+    DateTimeOffset ExpiresAt, string Locale);
+
+public sealed record PaymentLine(string Name, long UnitAmountCents, int Quantity);
+
+public sealed record CheckoutLink(string SessionId, string Url);
+
 public sealed record SubscriptionState(
     string Status, DateTimeOffset? CurrentPeriodEnd, bool CancelAtPeriodEnd, BillingInterval? Interval = null);
 
@@ -50,6 +59,7 @@ public sealed record BillingSummary(
 public interface IStripeGateway
 {
     Task<string> CreateCheckoutUrlAsync(CheckoutRequest request, CancellationToken ct);
+    Task<CheckoutLink> CreatePaymentCheckoutAsync(PaymentCheckoutRequest request, CancellationToken ct);
     Task<StripePrice> GetPriceAsync(string priceId, CancellationToken ct);
     Task<SubscriptionState> GetSubscriptionAsync(string subscriptionId, CancellationToken ct);
     /// <summary>Cartão e últimos recibos pagos, lidos na hora do Stripe (não guardamos dados de pagamento).</summary>
@@ -95,6 +105,35 @@ public sealed class StripeGateway(IOptions<StripeOptions> options) : IStripeGate
         }, cancellationToken: ct);
         return session.Url;
     }
+
+    public async Task<CheckoutLink> CreatePaymentCheckoutAsync(PaymentCheckoutRequest request, CancellationToken ct)
+    {
+        var session = await new SessionService(Client).CreateAsync(new SessionCreateOptions
+        {
+            Mode = "payment",
+            // Cartão (com Apple Pay e Google Pay): confirma na hora, sem pagamento pendente.
+            PaymentMethodTypes = ["card"],
+            CustomerEmail = request.Email,
+            LineItems = request.Lines.Select(l => new SessionLineItemOptions
+            {
+                Quantity = l.Quantity,
+                PriceData = new SessionLineItemPriceDataOptions
+                {
+                    Currency = "eur",
+                    UnitAmount = l.UnitAmountCents,
+                    ProductData = new SessionLineItemPriceDataProductDataOptions { Name = l.Name },
+                },
+            }).ToList(),
+            SuccessUrl = request.SuccessUrl,
+            CancelUrl = request.CancelUrl,
+            ExpiresAt = request.ExpiresAt.UtcDateTime,
+            Metadata = new Dictionary<string, string> { [OrderMetadataKey] = request.OrderId.ToString() },
+            Locale = request.Locale,
+        }, cancellationToken: ct);
+        return new CheckoutLink(session.Id, session.Url);
+    }
+
+    public const string OrderMetadataKey = "order_id";
 
     public async Task<StripePrice> GetPriceAsync(string priceId, CancellationToken ct)
     {

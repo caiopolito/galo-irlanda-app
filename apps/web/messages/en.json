@@ -267,6 +267,7 @@
 	"p_why": "What for",
 	"p_why_text": "So you can sign in, have your membership card and perks, receive your kit and, if you like, news. We don't sell your data.",
 	"p_processors": "Who processes it for us",
+	"p_aws": "Amazon Web Services: when you ask for shop items by post, the Eircode you type is sent to Amazon Location Service to fill in the address.",
 	"p_stripe": "Stripe: payments. Your card number never touches the site.",
 	"p_hosting": "Hosting, database, storage and e-mail providers that keep the site running.",
 	"p_google": "Google: only if you save your card to Google Wallet.",

@@ -29,6 +29,7 @@ using GaloIrlanda.Api.Features.Posts;
 using GaloIrlanda.Api.Features.Publishing;
 using GaloIrlanda.Api.Features.Seed;
 using GaloIrlanda.Api.Features.Settings;
+using GaloIrlanda.Api.Features.Shop;
 using GaloIrlanda.Api.Features.Users;
 using GaloIrlanda.Api.Features.Venues;
 using GaloIrlanda.Api.Integrations.Email;
@@ -37,6 +38,7 @@ using GaloIrlanda.Api.Integrations.GoogleWallet;
 using GaloIrlanda.Api.Integrations.Storage;
 using GaloIrlanda.Api.Integrations.Stripe;
 using GaloIrlanda.Api.Integrations.Turnstile;
+using GaloIrlanda.Api.Integrations.AwsLocation;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -66,11 +68,13 @@ services.AddStorage(builder.Configuration);
 services.AddPhotos();
 services.AddStripe(builder.Configuration);
 services.AddTurnstile(builder.Configuration);
+services.AddAwsLocation(builder.Configuration);
 services.AddGoogleWallet(builder.Configuration);
 services.AddAppleWallet(builder.Configuration);
 services.AddMembership();
 services.AddMemberArea();
 services.AddAccount();
+services.AddShop();
 
 var app = builder.Build();
 
@@ -123,6 +127,7 @@ groups.MapBenefitsEndpoints();
 groups.MapDocumentsEndpoints();
 groups.MapMembersEndpoints();
 groups.MapKitsEndpoints();
+groups.MapShopEndpoints();
 groups.MapAccountEndpoints();
 
 await BootstrapAdmin.EnsureAsync(app.Services);

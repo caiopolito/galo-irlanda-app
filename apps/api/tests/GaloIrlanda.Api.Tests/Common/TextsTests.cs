@@ -2,7 +2,9 @@ using System.Collections;
 using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using FluentValidation;
 using GaloIrlanda.Api.Common.Localization;
+using GaloIrlanda.Api.Common.Validation;
 
 namespace GaloIrlanda.Api.Tests.Common;
 
@@ -35,7 +37,22 @@ public sealed partial class TextsTests
             .Concat(typeof(Texts).GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => !m.IsSpecialName && m.ReturnType == typeof(string))
                 .Select(m => m.Name));
 
-        Assert.Equal(Entries(CultureInfo.InvariantCulture).Keys.Order(), members.Order());
+        // "Field.*" são os rótulos dos campos, lidos pelo nome (`FieldLabels`).
+        Assert.Equal(Entries(CultureInfo.InvariantCulture).Keys.Where(k => !k.StartsWith("Field.")).Order(), members.Order());
+    }
+
+    [Fact]
+    public void Every_validated_field_has_a_label()
+    {
+        var fields = typeof(Texts).Assembly.GetTypes()
+            .Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(IValidator)))
+            .SelectMany(t => ((IValidator)Activator.CreateInstance(t)!).CreateDescriptor().GetMembersWithValidators())
+            .Select(m => m.Key)
+            .Distinct()
+            .ToList();
+
+        Assert.NotEmpty(fields);
+        Assert.DoesNotContain(fields, f => FieldLabels.Find(f) is null);
     }
 
     private static IEnumerable<string> Placeholders(string text) =>

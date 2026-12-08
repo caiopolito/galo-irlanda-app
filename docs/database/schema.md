@@ -11,6 +11,11 @@ users 1─N login_tokens          (hash, uso único, 15 min; limite por endereç
                                  leva code_hash do código de 6 dígitos e code_attempts, ADR 0040)
 users 1─N external_logins       (PK provider 'google'|'apple' + subject; ADR 0039; apagado com a conta)
 users 1─N apple_tokens          (PK user + client_id; refresh token cifrado, para revogar na exclusão; ADR 0041)
+users 1─N orders               (loja, ADR 0043; fora do audit_log; endereço apagado com a conta, o pedido fica)
+orders 1─N order_items          (nome e preço copiados; batch_id quando é sob encomenda)
+products 1─N product_variants   (preço e estoque; variante vendida só é desativada)
+products 1─N product_batches    (lote de encomendas; um aberto por produto)
+shipping_rates                  (frete por faixa de peso: até max_grams, price_cents; products.weight_grams)
 users 1─N sessions              (cookie opaco ou token do app, ADR 0035; só o hash no banco)
 users 1─N audit_log.actor       (ON DELETE SET NULL)
 
