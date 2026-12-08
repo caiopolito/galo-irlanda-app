@@ -32,5 +32,7 @@ Feita em 2026-12-07 sobre as [App Review Guidelines](https://developer.apple.com
 
 ## Riscos que não dá para eliminar
 
-- **Adesão paga pelo Stripe** (3.1.1 × 3.1.3(e)). A 3.1.1 exige o sistema da Apple para assinatura que libera funções no app. Kit e benefícios em pubs são do mundo real; votações, documentos e fotos são funções do app. O texto não trata do pacote misto: a revisão pode recusar. Plano B: enviar uma versão sem a adesão (a loja continua).
 - **Conteúdo de terceiros** (5.2.1 e 5.2.2). Os jogos vêm de uma API não documentada da ESPN, e a Apple pode pedir autorização. O escudo do Atlético não deve aparecer no app, no ícone nem nas capturas (ADR 0033).
+
+## Atualização (2026-12-08)
+A adesão no app passou a ser a assinatura da Apple, só nos planos sem kit ([ADR 0044](../adr/0044-adesao-no-app-pela-apple.md)), o que tira o risco da 3.1.1. A tela de assinatura mostra preço, período, renovação, termos, privacidade e "Restaurar compras" (3.1.2). A loja continua no Stripe.

@@ -90,6 +90,7 @@ function Confirmation({
 
 	return (
 		<form onSubmit={submit} style={{ display: "contents" }}>
+			{check.data.appleStillBilling && <Notice>{m.acc_apple_billing()}</Notice>}
 			{check.data.losesPaidTime && <Notice>{m.acc_loses_time()}</Notice>}
 			{check.data.pendingKit && <Notice>{m.acc_pending_kit()}</Notice>}
 			<label className={admin.checkbox}>

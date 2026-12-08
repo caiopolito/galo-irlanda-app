@@ -2222,6 +2222,11 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("AppleOriginalTransactionId")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("apple_original_transaction_id");
+
                     b.Property<string>("BillingInterval")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -2250,13 +2255,19 @@ namespace GaloIrlanda.Api.Data.Migrations
                         .HasColumnType("character varying(30)")
                         .HasColumnName("status");
 
-                    b.Property<string>("StripeCustomerId")
+                    b.Property<string>("Store")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasDefaultValue("stripe")
+                        .HasColumnName("store");
+
+                    b.Property<string>("StripeCustomerId")
                         .HasColumnType("text")
                         .HasColumnName("stripe_customer_id");
 
                     b.Property<string>("StripeSubscriptionId")
-                        .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("stripe_subscription_id");
 
@@ -2271,6 +2282,10 @@ namespace GaloIrlanda.Api.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_subscriptions");
 
+                    b.HasIndex("AppleOriginalTransactionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_subscriptions_apple_original_transaction_id");
+
                     b.HasIndex("StripeCustomerId")
                         .HasDatabaseName("ix_subscriptions_stripe_customer_id");
 
@@ -2284,6 +2299,10 @@ namespace GaloIrlanda.Api.Data.Migrations
                     b.ToTable("subscriptions", null, t =>
                         {
                             t.HasCheckConstraint("ck_subscriptions_billing_interval", "billing_interval IN ('month', 'year')");
+
+                            t.HasCheckConstraint("ck_subscriptions_store", "store IN ('stripe', 'apple')");
+
+                            t.HasCheckConstraint("ck_subscriptions_store_ids", "(store = 'stripe' AND stripe_customer_id IS NOT NULL AND stripe_subscription_id IS NOT NULL) OR (store = 'apple' AND apple_original_transaction_id IS NOT NULL)");
                         });
                 });
 

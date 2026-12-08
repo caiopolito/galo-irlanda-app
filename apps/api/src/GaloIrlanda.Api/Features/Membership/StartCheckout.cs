@@ -126,7 +126,7 @@ public static class StartCheckout
                 [MembershipMetadata.Newsletter] = request.Newsletter ? "true" : "",
                 [MembershipMetadata.Locale] = language,
             },
-            CustomerId: current.FirstOrDefault()?.StripeCustomerId,
+            CustomerId: current.Select(s => s.StripeCustomerId).FirstOrDefault(id => id is not null),
             Locale: language), ct);
 
         return TypedResults.Ok(new Response(url));

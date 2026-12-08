@@ -11,6 +11,7 @@ using GaloIrlanda.Api.Integrations.GoogleWallet;
 using GaloIrlanda.Api.Integrations.Storage;
 using GaloIrlanda.Api.Integrations.Stripe;
 using GaloIrlanda.Api.Integrations.Turnstile;
+using GaloIrlanda.Api.Integrations.AppStore;
 using GaloIrlanda.Api.Integrations.AwsLocation;
 using GaloIrlanda.Api.Features.Shop;
 using Microsoft.AspNetCore.Authentication;
@@ -137,6 +138,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IStripeGateway>(Stripe);
             services.AddSingleton<ITurnstileVerifier>(Turnstile);
             services.AddSingleton<IAddressLookup>(Addresses);
+            services.AddSingleton(new AppStoreTrust(AppStoreSigner.Apple.Root));
             services.AddSingleton<IGoogleWalletApi>(GoogleWallet);
             services.AddSingleton<IApplePushSender>(ApplePush);
             services.AddSingleton<IAppleTokens>(AppleTokens);

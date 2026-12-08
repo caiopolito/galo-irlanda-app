@@ -45,8 +45,9 @@ Decisões de arquitetura do Galo Irlanda. Cada ADR registra o contexto, a decis�
 | [0039](0039-entrar-com-google-e-apple.md) | Entrar com Google e Apple; conta criada na hora, sem telefone; link por e-mail continua | Aceito |
 | [0040](0040-entrada-e-contas-no-app.md) | No app: entrar com Apple, Google ou e-mail (link e código de 6 dígitos); conta nova só por Apple ou Google | Aceito |
 | [0041](0041-revogar-o-sign-in-with-apple-na-exclusao.md) | Guardar o refresh token da Apple (cifrado) e revogar o acesso ao excluir a conta | Aceito |
-| [0042](0042-adesao-no-app-pelo-stripe.md) | Adesão dentro do app pelo Stripe Checkout (substitui o 0036) | Aceito |
+| [0042](0042-adesao-no-app-pelo-stripe.md) | Adesão dentro do app pelo Stripe Checkout (substitui o 0036) | Substituído por 0044 |
 | [0043](0043-loja-de-produtos-proprios.md) | Loja própria no site e no app: catálogo no admin, Stripe Checkout, retirada ou correio | Aceito |
+| [0044](0044-adesao-no-app-pela-apple.md) | Adesão no app pela assinatura da Apple, só nos planos sem kit (substitui o 0042) | Aceito |
 
 ## Modelo
 

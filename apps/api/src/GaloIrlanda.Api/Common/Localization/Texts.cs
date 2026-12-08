@@ -14,6 +14,9 @@ public static class Texts
 
     public static string RequestBodyMissing => Get();
     public static string EircodeInvalid => Get();
+    public static string ApplePurchaseInvalid => Get();
+    public static string ApplePurchaseNotYours => Get();
+    public static string ApplePurchaseExpired => Get();
     public static string ShopNoPost => Get();
     public static string ShopTooHeavy => Get();
     public static string ShopRateRepeated => Get();

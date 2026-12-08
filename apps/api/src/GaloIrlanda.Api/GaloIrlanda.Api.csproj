@@ -36,6 +36,8 @@
     <EmbeddedResource Include="Assets/Fonts/*.ttf" />
     <!-- Apple Wallet: logo do passe e o certificado intermediário da Apple (WWDR G4, público). -->
     <EmbeddedResource Include="Assets/AppleWallet/*" />
+    <!-- Raiz pública da Apple, para conferir as compras feitas no app (ADR 0044). -->
+    <EmbeddedResource Include="Assets/AppStore/*.cer" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,7 @@
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Features.MemberArea;
+using GaloIrlanda.Api.Features.Membership;
 using GaloIrlanda.Api.Features.Photos;
 using GaloIrlanda.Api.Features.Shop;
 using GaloIrlanda.Api.Integrations.Storage;
@@ -21,8 +22,8 @@ public static class CronTick
         group.MapPost("/cron/tick", Handle).WithName(nameof(CronTick));
 
     private static async Task<Ok<Response>> Handle(
-        AppDbContext db, SiteRebuilder rebuilder, IObjectStorage storage, ShopOrders orders, TimeProvider clock,
-        CancellationToken ct)
+        AppDbContext db, SiteRebuilder rebuilder, IObjectStorage storage, ShopOrders orders,
+        AppleMemberships apple, TimeProvider clock, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
 
@@ -61,6 +62,7 @@ public static class CronTick
             .ExecuteDeleteAsync(ct);
 
         await orders.ExpireAbandonedAsync(ct);
+        await apple.ExpireStaleAsync(ct);
 
         // Fotos excluídas: apaga os arquivos e só depois a linha.
         var deletedPhotos = await db.Photos.Where(p => p.DeletedAt != null).ToListAsync(ct);

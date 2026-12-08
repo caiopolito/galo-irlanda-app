@@ -52,6 +52,7 @@ function Privacy() {
 				<ul>
 					<li>{m.p_stripe()}</li>
 					<li>{m.p_aws()}</li>
+					<li>{m.p_apple_iap()}</li>
 					<li>{m.p_hosting()}</li>
 					<li>{m.p_google()}</li>
 					<li>{m.p_apple()}</li>

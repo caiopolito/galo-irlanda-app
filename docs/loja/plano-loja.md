@@ -30,7 +30,7 @@ Status: **Aceito**. A API e as telas do app estão feitas; falta o site ([ADR 00
 1. `feat(api)`: catálogo, pedidos, checkout e webhook.
 2. `feat(web)`: `/shop`, meus pedidos, admin de produtos e pedidos, página de condições.
 3. `feat(mobile)`: aba da loja (aberta sem login), checkout e meus pedidos.
-4. Adesão no app ([ADR 0042](../adr/0042-adesao-no-app-pelo-stripe.md)).
+4. Adesão no app, pela assinatura da Apple ([ADR 0044](../adr/0044-adesao-no-app-pela-apple.md)).
 5. Pendências da [revisão das diretrizes](../mobile/revisao-diretrizes-apple.md), TestFlight e envio.
 
 ## Decidido (2026-12-07)

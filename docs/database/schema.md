@@ -313,7 +313,10 @@ documents(id, title, r2_key UNIQUE, mime_type, visibility IN ('members','public'
 
 -- Fase 2: Stripe (fonte da verdade)
 members.stripe_customer_id text UNIQUE
-subscriptions(id, user_id FK, stripe_subscription_id UNIQUE, status (espelha o Stripe),
+subscriptions(id, user_id FK, store IN ('stripe','apple') DEFAULT 'stripe',     -- ADR 0044
+              stripe_customer_id NULL, stripe_subscription_id UNIQUE NULL,
+              apple_original_transaction_id UNIQUE NULL,
+              status (vocabulário do Stripe, também para a Apple),
               current_period_end, cancel_at_period_end, last_event_created,
               billing_interval IN ('month','year') DEFAULT 'month')         -- ADR 0025
 users + full_name, phone, city_code FK NULL, newsletter_consented_at NULL  -- ADR 0026/0028

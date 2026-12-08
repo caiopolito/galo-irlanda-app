@@ -1,6 +1,6 @@
 # 0042. Adesão no app, paga pelo Stripe
 
-- Status: Aceito
+- Status: Substituído por [0044](0044-adesao-no-app-pela-apple.md)
 - Data: 2026-12-07
 
 ## Contexto
