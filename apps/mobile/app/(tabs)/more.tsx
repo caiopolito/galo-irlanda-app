@@ -1,8 +1,9 @@
 import { colors } from "@galo/tokens";
 import { router } from "expo-router";
 import { openBrowserAsync } from "expo-web-browser";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { SUBSCRIPTIONS_URL, useAppleMembership } from "../../src/lib/iap";
 import { useMe, useSignOut } from "../../src/lib/me";
 import { texts } from "../../src/lib/texts";
 import { Button } from "../../src/ui/Button";
@@ -12,6 +13,7 @@ import { MenuRow } from "../../src/ui/MenuRow";
 export default function More() {
 	const me = useMe();
 	const signOut = useSignOut();
+	const apple = useAppleMembership().data;
 
 	return (
 		<SafeAreaView style={styles.screen} edges={["top"]}>
@@ -27,6 +29,19 @@ export default function More() {
 						label={texts.myData}
 						onPress={() => router.push("/account")}
 					/>
+					{/* Mensalidade parada: dá para voltar por aqui. */}
+					{apple && !apple.blocker && (
+						<MenuRow
+							label={texts.renewMembership}
+							onPress={() => router.push("/join")}
+						/>
+					)}
+					{apple?.managedByApple && (
+						<MenuRow
+							label={texts.manageSubscription}
+							onPress={() => void Linking.openURL(SUBSCRIPTIONS_URL)}
+						/>
+					)}
 					<MenuRow
 						label={texts.myOrders}
 						onPress={() => router.push("/orders")}

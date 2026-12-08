@@ -2,7 +2,14 @@ import { errorMessage, formatTime } from "@galo/shared";
 import { colors } from "@galo/tokens";
 import { Redirect, router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
+import {
+	ActivityIndicator,
+	Image,
+	Platform,
+	StyleSheet,
+	Text,
+	View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { API_URL, isProductionApi } from "../src/lib/config";
 import { useMe, useSignOut } from "../src/lib/me";
@@ -71,7 +78,6 @@ function Account() {
 			</View>
 		);
 
-	// Sem chamada para pagar (ADR 0036): quem não é sócio vê só o estado da conta.
 	const member = me.data.roles.includes("member");
 	return (
 		<View style={styles.account}>
@@ -81,6 +87,10 @@ function Account() {
 			</Text>
 			{member && (
 				<Button label={texts.myCard} onPress={() => router.push("/card")} />
+			)}
+			{/* A assinatura pelo app é da Apple (ADR 0044), só no iPhone. */}
+			{!member && Platform.OS === "ios" && (
+				<Button label={texts.joinTitle} onPress={() => router.push("/join")} />
 			)}
 			{/* Sócio acha os pedidos na aba "Mais"; quem não é, aqui. */}
 			{!member && (
@@ -92,7 +102,7 @@ function Account() {
 			)}
 			{/* Conta sem sócio também edita os dados e pode excluir a conta (Apple 5.1.1(v)). */}
 			<Button
-				variant={member ? "link" : "primary"}
+				variant="link"
 				label={texts.myData}
 				onPress={() => router.push("/account")}
 			/>
