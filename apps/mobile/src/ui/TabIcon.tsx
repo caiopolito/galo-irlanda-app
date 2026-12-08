@@ -1,7 +1,7 @@
 import type { ColorValue } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
-export type TabIconName = "card" | "games" | "polls" | "profile";
+export type TabIconName = "card" | "games" | "polls" | "profile" | "more";
 
 /** Ícones de traço da barra de baixo, na cor da aba (âmbar na ativa). Decorativos: o rótulo já diz o que é. */
 export function TabIcon({
@@ -55,6 +55,13 @@ export function TabIcon({
 				<>
 					<Circle cx="12" cy="8.5" r="3.5" />
 					<Path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" />
+				</>
+			)}
+			{name === "more" && (
+				// Três pontos num círculo.
+				<>
+					<Circle cx="12" cy="12" r="9" />
+					<Path d="M8 12h.01M12 12h.01M16 12h.01" strokeWidth={2.6} />
 				</>
 			)}
 		</Svg>
