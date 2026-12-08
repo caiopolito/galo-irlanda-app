@@ -267,6 +267,7 @@
 	"p_why": "Para quê",
 	"p_why_text": "Para você entrar no site, ter a carteirinha e os benefícios de sócio, receber o kit e, se quiser, as novidades. Não vendemos seus dados.",
 	"p_processors": "Quem processa para nós",
+	"p_aws": "Amazon Web Services: quando você pede um produto da loja pelo correio, o Eircode digitado vai para o Amazon Location Service preencher o endereço.",
 	"p_stripe": "Stripe: pagamentos. O número do cartão nunca passa pelo site.",
 	"p_hosting": "Provedores de hospedagem, banco de dados, armazenamento e envio de e-mails, que fazem o site funcionar.",
 	"p_google": "Google: só se você salvar a carteirinha no Google Wallet.",

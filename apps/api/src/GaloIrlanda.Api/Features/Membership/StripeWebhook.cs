@@ -2,6 +2,7 @@ using GaloIrlanda.Api.Common.Localization;
 using GaloIrlanda.Api.Data;
 using GaloIrlanda.Api.Domain;
 using GaloIrlanda.Api.Features.MemberArea;
+using GaloIrlanda.Api.Features.Shop;
 using GaloIrlanda.Api.Integrations.Stripe;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,7 @@ public static class StripeWebhook
 
     private static async Task<Results<Ok, BadRequest, StatusCodeHttpResult>> Handle(
         HttpRequest request, AppDbContext db, IStripeGateway stripe, ProvisionMember provision, MemberWallet wallet,
+        ShopOrders orders,
         IOptions<StripeOptions> options, TimeProvider clock, ILogger<Program> log, CancellationToken ct)
     {
         var payload = await new StreamReader(request.Body).ReadToEndAsync(ct);
@@ -36,8 +38,10 @@ public static class StripeWebhook
                 payload, request.Headers["Stripe-Signature"], options.Value.WebhookSecret,
                 throwOnApiVersionMismatch: false);
         }
-        catch (StripeException)
+        catch (StripeException ex)
         {
+            // Sem isto o 400 passa calado, e a causa quase sempre é o segredo trocado.
+            log.LogWarning("Webhook do Stripe recusado (confira Stripe__WebhookSecret): {Reason}", ex.Message);
             return TypedResults.BadRequest();
         }
 
@@ -58,6 +62,14 @@ public static class StripeWebhook
                 case CheckoutSession { Mode: "subscription" } session when stripeEvent.Type
                     is EventTypes.CheckoutSessionCompleted or EventTypes.CheckoutSessionAsyncPaymentSucceeded:
                     changedMember = await ProvisionAsync(session, eventAt, stripe, provision, ct);
+                    break;
+                // Compra da loja (ADR 0043).
+                case CheckoutSession { Mode: "payment" } session when session.Metadata is { } metadata
+                    && metadata.TryGetValue(StripeGateway.OrderMetadataKey, out var order):
+                    if (stripeEvent.Type == EventTypes.CheckoutSessionExpired)
+                        await orders.ExpireAsync(Guid.Parse(order), ct);
+                    else if (stripeEvent.Type == EventTypes.CheckoutSessionCompleted && session.PaymentStatus == "paid")
+                        await orders.MarkPaidAsync(Guid.Parse(order), ct);
                     break;
                 case global::Stripe.Subscription subscription when stripeEvent.Type.StartsWith("customer.subscription."):
                     changedMember = await UpdateSubscriptionAsync(db, subscription, eventAt, ct);

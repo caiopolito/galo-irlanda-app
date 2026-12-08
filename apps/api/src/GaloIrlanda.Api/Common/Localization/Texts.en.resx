@@ -110,4 +110,307 @@
   <data name="InvitableRole" xml:space="preserve"><value>The role must be admin or editor.</value></data>
   <data name="AccountErased" xml:space="preserve"><value>This account has been deleted.</value></data>
   <data name="UnknownRole" xml:space="preserve"><value>Unknown role.</value></data>
+  <data name="EircodeInvalid" xml:space="preserve">
+    <value>That Eircode doesn't look right. E.g. D02 X285.</value>
+  </data>
+  <data name="ShopNoPost" xml:space="preserve">
+    <value>For now it's pick-up at the gatherings only.</value>
+  </data>
+  <data name="ShopItemUnavailable" xml:space="preserve">
+    <value>One of the items is no longer on sale. Refresh the shop.</value>
+  </data>
+  <data name="ShopOutOfStock" xml:space="preserve">
+    <value>One of the items is out of stock.</value>
+  </data>
+  <data name="ShopTooManyCheckouts" xml:space="preserve">
+    <value>You already have payments open. Finish one or wait half an hour.</value>
+  </data>
+  <data name="ShopShipping" xml:space="preserve">
+    <value>Postage</value>
+  </data>
+  <data name="ShopNotBatchProduct" xml:space="preserve">
+    <value>Only made-to-order products have batches.</value>
+  </data>
+  <data name="ShopBatchDateInPast" xml:space="preserve">
+    <value>Pick a later date.</value>
+  </data>
+  <data name="ShopBatchAlreadyOpen" xml:space="preserve">
+    <value>This product already has an open batch.</value>
+  </data>
+  <data name="ShopBatchNotOpen" xml:space="preserve">
+    <value>This batch has already ended.</value>
+  </data>
+  <data name="ShopBatchAlreadyExtended" xml:space="preserve">
+    <value>This batch has already been extended once.</value>
+  </data>
+  <data name="ShopOrderState" xml:space="preserve">
+    <value>This order can't move to that status.</value>
+  </data>
+  <data name="DeletionPendingOrder" xml:space="preserve">
+    <value>You have a paid order that hasn't been delivered. Sort it out with the committee before deleting your account.</value>
+  </data>
+  <data name="Field.Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Field.AltText" xml:space="preserve">
+    <value>Alt text</value>
+  </data>
+  <data name="Field.Answer" xml:space="preserve">
+    <value>Answer</value>
+  </data>
+  <data name="Field.AuthorizationCode" xml:space="preserve">
+    <value>Authorization code</value>
+  </data>
+  <data name="Field.Blurb" xml:space="preserve">
+    <value>Short description</value>
+  </data>
+  <data name="Field.BlurbEn" xml:space="preserve">
+    <value>Short description in English</value>
+  </data>
+  <data name="Field.BodyMd" xml:space="preserve">
+    <value>Body</value>
+  </data>
+  <data name="Field.Capacity" xml:space="preserve">
+    <value>Capacity</value>
+  </data>
+  <data name="Field.Caption" xml:space="preserve">
+    <value>Caption</value>
+  </data>
+  <data name="Field.CityCode" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="Field.Client" xml:space="preserve">
+    <value>Client</value>
+  </data>
+  <data name="Field.ClosesAt" xml:space="preserve">
+    <value>Closing date</value>
+  </data>
+  <data name="Field.Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Field.ConfirmEmail" xml:space="preserve">
+    <value>Confirmation email</value>
+  </data>
+  <data name="Field.ConsentBasis" xml:space="preserve">
+    <value>Consent basis</value>
+  </data>
+  <data name="Field.ConsentNote" xml:space="preserve">
+    <value>Consent note</value>
+  </data>
+  <data name="Field.ContactEmail" xml:space="preserve">
+    <value>Contact email</value>
+  </data>
+  <data name="Field.County" xml:space="preserve">
+    <value>County</value>
+  </data>
+  <data name="Field.Delivery" xml:space="preserve">
+    <value>Delivery</value>
+  </data>
+  <data name="Field.Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Field.DescriptionEn" xml:space="preserve">
+    <value>Description in English</value>
+  </data>
+  <data name="Field.DisplayName" xml:space="preserve">
+    <value>Display name</value>
+  </data>
+  <data name="Field.Eircode" xml:space="preserve">
+    <value>Eircode</value>
+  </data>
+  <data name="Field.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Field.Excerpt" xml:space="preserve">
+    <value>Excerpt</value>
+  </data>
+  <data name="Field.FixtureId" xml:space="preserve">
+    <value>Match</value>
+  </data>
+  <data name="Field.FullName" xml:space="preserve">
+    <value>Full name</value>
+  </data>
+  <data name="Field.HandNote" xml:space="preserve">
+    <value>Handwritten note</value>
+  </data>
+  <data name="Field.HandNoteEn" xml:space="preserve">
+    <value>Handwritten note in English</value>
+  </data>
+  <data name="Field.Headline" xml:space="preserve">
+    <value>Headline</value>
+  </data>
+  <data name="Field.HeadlineEn" xml:space="preserve">
+    <value>Headline in English</value>
+  </data>
+  <data name="Field.HomeTrip" xml:space="preserve">
+    <value>Trip home</value>
+  </data>
+  <data name="Field.HomeTripEn" xml:space="preserve">
+    <value>Trip home in English</value>
+  </data>
+  <data name="Field.IdToken" xml:space="preserve">
+    <value>Identity token</value>
+  </data>
+  <data name="Field.InstagramUrl" xml:space="preserve">
+    <value>Instagram link</value>
+  </data>
+  <data name="Field.Items" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="Field.Kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Field.KitContents" xml:space="preserve">
+    <value>Kit contents</value>
+  </data>
+  <data name="Field.KitContentsEn" xml:space="preserve">
+    <value>Kit contents in English</value>
+  </data>
+  <data name="Field.KitDeliveryInfo" xml:space="preserve">
+    <value>Kit delivery</value>
+  </data>
+  <data name="Field.KitDeliveryInfoEn" xml:space="preserve">
+    <value>Kit delivery in English</value>
+  </data>
+  <data name="Field.Label" xml:space="preserve">
+    <value>Option</value>
+  </data>
+  <data name="Field.LabelEn" xml:space="preserve">
+    <value>Option in English</value>
+  </data>
+  <data name="Field.Line1" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Field.Line2" xml:space="preserve">
+    <value>Address line 2</value>
+  </data>
+  <data name="Field.Locale" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Field.MapsUrl" xml:space="preserve">
+    <value>Map link</value>
+  </data>
+  <data name="Field.MemberDiscountPercent" xml:space="preserve">
+    <value>Member discount</value>
+  </data>
+  <data name="Field.MembershipFeeCents" xml:space="preserve">
+    <value>Membership fee</value>
+  </data>
+  <data name="Field.MinimumQuantity" xml:space="preserve">
+    <value>Minimum quantity</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Field.NameEn" xml:space="preserve">
+    <value>Name in English</value>
+  </data>
+  <data name="Field.Nonce" xml:space="preserve">
+    <value>Nonce</value>
+  </data>
+  <data name="Field.Opponent" xml:space="preserve">
+    <value>Opponent</value>
+  </data>
+  <data name="Field.OptionId" xml:space="preserve">
+    <value>Option</value>
+  </data>
+  <data name="Field.Options" xml:space="preserve">
+    <value>Option</value>
+  </data>
+  <data name="Field.OptionsEn" xml:space="preserve">
+    <value>Option in English</value>
+  </data>
+  <data name="Field.Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Field.Plan" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="Field.PriceCents" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="Field.Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Field.ReferralCode" xml:space="preserve">
+    <value>Referral code</value>
+  </data>
+  <data name="Field.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Field.Roles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="Field.SpotsTaken" xml:space="preserve">
+    <value>Spots taken</value>
+  </data>
+  <data name="Field.StartsAt" xml:space="preserve">
+    <value>Date and time</value>
+  </data>
+  <data name="Field.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Field.Stock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="Field.Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Field.TextEn" xml:space="preserve">
+    <value>Text in English</value>
+  </data>
+  <data name="Field.Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Field.TitleEn" xml:space="preserve">
+    <value>Title in English</value>
+  </data>
+  <data name="Field.Token" xml:space="preserve">
+    <value>Link token</value>
+  </data>
+  <data name="Field.Town" xml:space="preserve">
+    <value>Town</value>
+  </data>
+  <data name="Field.UserIds" xml:space="preserve">
+    <value>People</value>
+  </data>
+  <data name="Field.Variants" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="Field.VenueNote" xml:space="preserve">
+    <value>Venue</value>
+  </data>
+  <data name="Field.VenueNoteEn" xml:space="preserve">
+    <value>Venue in English</value>
+  </data>
+  <data name="Field.Visibility" xml:space="preserve">
+    <value>Visibility</value>
+  </data>
+  <data name="Field.WallFeatured" xml:space="preserve">
+    <value>Featured on the wall</value>
+  </data>
+  <data name="Field.WebsiteUrl" xml:space="preserve">
+    <value>Website link</value>
+  </data>
+  <data name="Field.WhatsappUrl" xml:space="preserve">
+    <value>WhatsApp link</value>
+  </data>
+  <data name="Field.Year" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="ShopTooHeavy" xml:space="preserve">
+    <value>This order is too heavy to post. Please choose pick up.</value>
+  </data>
+  <data name="ShopRateRepeated" xml:space="preserve">
+    <value>Two rates have the same weight.</value>
+  </data>
+  <data name="Field.ShippingRates" xml:space="preserve">
+    <value>Shipping rates</value>
+  </data>
+  <data name="Field.MaxGrams" xml:space="preserve">
+    <value>Maximum weight</value>
+  </data>
+  <data name="Field.WeightGrams" xml:space="preserve">
+    <value>Weight</value>
+  </data>
 </root>

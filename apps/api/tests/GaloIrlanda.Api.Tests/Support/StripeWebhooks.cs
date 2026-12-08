@@ -58,6 +58,26 @@ public static class StripeWebhooks
         },
     };
 
+    public static object ShopCheckout(
+        string eventId, Guid orderId, string type = "checkout.session.completed", string paymentStatus = "paid") => new
+    {
+        id = eventId,
+        @object = "event",
+        created = 1_793_000_000,
+        type,
+        data = new
+        {
+            @object = new
+            {
+                id = "cs_" + eventId,
+                @object = "checkout.session",
+                mode = "payment",
+                payment_status = paymentStatus,
+                metadata = new Dictionary<string, string> { ["order_id"] = orderId.ToString() },
+            },
+        },
+    };
+
     public static object SubscriptionUpdated(
         string eventId, string subscriptionId, string status, long created, string interval = "month") => new
     {

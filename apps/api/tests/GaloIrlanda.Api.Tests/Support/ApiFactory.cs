@@ -11,6 +11,8 @@ using GaloIrlanda.Api.Integrations.GoogleWallet;
 using GaloIrlanda.Api.Integrations.Storage;
 using GaloIrlanda.Api.Integrations.Stripe;
 using GaloIrlanda.Api.Integrations.Turnstile;
+using GaloIrlanda.Api.Integrations.AwsLocation;
+using GaloIrlanda.Api.Features.Shop;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
@@ -54,6 +56,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public InMemoryObjectStorage Storage { get; } = new();
     public FakeStripeGateway Stripe { get; } = new();
     public FakeTurnstileVerifier Turnstile { get; } = new();
+    public FakeAddressLookup Addresses { get; } = new();
     public FakeGoogleWalletApi GoogleWallet { get; } = new();
 
     public FakeApplePushSender ApplePush { get; } = new();
@@ -92,6 +95,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Storage.Objects.Clear();
         Stripe.Reset();
         Turnstile.Result = TurnstileResult.Passed;
+        Addresses.Reset();
+        Services.GetRequiredService<AddressLookupAllowance>().Clear();
         Services.GetRequiredService<PlanCatalog>().Clear();
         GoogleWallet.Reset();
         ApplePush.Reset();
@@ -131,6 +136,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IObjectStorage>(Storage);
             services.AddSingleton<IStripeGateway>(Stripe);
             services.AddSingleton<ITurnstileVerifier>(Turnstile);
+            services.AddSingleton<IAddressLookup>(Addresses);
             services.AddSingleton<IGoogleWalletApi>(GoogleWallet);
             services.AddSingleton<IApplePushSender>(ApplePush);
             services.AddSingleton<IAppleTokens>(AppleTokens);

@@ -13,6 +13,21 @@ public static class Texts
     public static readonly ResourceManager Resources = new(typeof(Texts));
 
     public static string RequestBodyMissing => Get();
+    public static string EircodeInvalid => Get();
+    public static string ShopNoPost => Get();
+    public static string ShopTooHeavy => Get();
+    public static string ShopRateRepeated => Get();
+    public static string ShopItemUnavailable => Get();
+    public static string ShopOutOfStock => Get();
+    public static string ShopTooManyCheckouts => Get();
+    public static string ShopShipping => Get();
+    public static string ShopNotBatchProduct => Get();
+    public static string ShopBatchDateInPast => Get();
+    public static string ShopBatchAlreadyOpen => Get();
+    public static string ShopBatchNotOpen => Get();
+    public static string ShopBatchAlreadyExtended => Get();
+    public static string ShopOrderState => Get();
+    public static string DeletionPendingOrder => Get();
     public static string RequestInvalid => Get();
     public static string ConflictChanged => Get();
     public static string ConflictDuplicate => Get();

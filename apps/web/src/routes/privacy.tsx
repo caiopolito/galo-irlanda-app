@@ -51,6 +51,7 @@ function Privacy() {
 				<h2>{m.p_processors()}</h2>
 				<ul>
 					<li>{m.p_stripe()}</li>
+					<li>{m.p_aws()}</li>
 					<li>{m.p_hosting()}</li>
 					<li>{m.p_google()}</li>
 					<li>{m.p_apple()}</li>

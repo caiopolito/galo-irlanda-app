@@ -36,6 +36,10 @@ public static class ExportMyData
 
     public sealed record Kit(DateTimeOffset PurchasedAt, DateTimeOffset? DeliveredAt);
 
+    public sealed record ShopOrder(
+        int Number, string Status, string Delivery, int TotalCents, DateTimeOffset CreatedAt, string? Address,
+        IReadOnlyList<string> Items);
+
     public sealed record Rsvp(string Event, DateTimeOffset StartsAt, string Answer, DateTimeOffset AnsweredAt);
 
     /// <summary><c>Choice</c> só em votação aberta.</summary>
@@ -48,6 +52,7 @@ public static class ExportMyData
     public sealed record Response(
         DateTimeOffset ExportedAt, string Note, Profile Profile, IReadOnlyList<SignInAccount> SignInAccounts,
         Membership? Membership, IReadOnlyList<Payment> Subscriptions, IReadOnlyList<Kit> WelcomeKits,
+        IReadOnlyList<ShopOrder> ShopOrders,
         IReadOnlyList<Rsvp> Rsvps, IReadOnlyList<Vote> Votes, IReadOnlyList<TaggedPhoto> Photos,
         IReadOnlyList<SignedInDevice> Sessions);
 
@@ -79,6 +84,9 @@ public static class ExportMyData
         var kits = await db.KitOrders.Where(k => k.UserId == userId).OrderBy(k => k.PurchasedAt)
             .Select(k => new Kit(k.PurchasedAt, k.DeliveredAt)).ToListAsync(ct);
 
+        var orders = await db.Orders.AsNoTracking().Include(o => o.Items)
+            .Where(o => o.UserId == userId).OrderBy(o => o.CreatedAt).ToListAsync(ct);
+
         var rsvps = (await db.EventRsvps.Where(r => r.UserId == userId)
                 .Join(db.Events, r => r.EventId, e => e.Id, (r, e) => new { e.Title, e.StartsAt, r.Answer, r.UpdatedAt })
                 .OrderBy(r => r.StartsAt).ToListAsync(ct))
@@ -109,7 +117,13 @@ public static class ExportMyData
                 ? null
                 : new Membership(member.MemberNumber, member.FullName, member.Phone, member.CityCode?.Trim(), member.JoinedAt,
                     member.ReferralCode, member.ReferredBy is not null, member.PhotoTagOptIn, member.GoogleWalletSavedAt, appleDevices),
-            subscriptions, kits, rsvps,
+            subscriptions, kits,
+            orders.Select(o => new ShopOrder(
+                o.Number, o.Status.ToString(), o.Delivery.ToString(), o.TotalCents, o.CreatedAt,
+                o.AddressLine1 is null ? null : string.Join(", ", new[]
+                    { o.ShippingName, o.AddressLine1, o.AddressLine2, o.Town, o.County, o.Eircode }.Where(x => x is not null)),
+                o.Items.Select(i => $"{i.Quantity} x {i.ProductName} ({i.VariantLabel})").ToList())).ToList(),
+            rsvps,
             votes.Select(v => new Vote(v.Title, v.IsSecret, v.VotedAt,
                 v.IsSecret ? null : choices.FirstOrDefault(c => c.PollId == v.PollId)?.Label)).ToList(),
             photos.Select(p => new TaggedPhoto(p.Title,

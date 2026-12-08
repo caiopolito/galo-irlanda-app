@@ -24,6 +24,8 @@ internal sealed record AccountDeletionCheck(string? Blocker, bool LosesPaidTime,
             && !await db.UserRoles.AnyAsync(r => r.UserId != userId && r.Role == Roles.Admin
                 && db.Users.Any(u => u.Id == r.UserId && u.Status == UserStatus.Active), ct))
             blocker = Texts.DeletionOnlyAdmin;
+        else if (await db.Orders.AnyAsync(o => o.UserId == userId && o.Status == OrderStatus.Paid, ct))
+            blocker = Texts.DeletionPendingOrder;
 
         return new AccountDeletionCheck(
             blocker,

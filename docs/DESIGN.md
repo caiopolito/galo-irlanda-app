@@ -76,7 +76,7 @@ Fonte única: `packages/tokens/src/tokens.ts`, que gera o `tokens.css` do site e
 
 - Container `max-width: 1240px`, padding lateral `clamp(16px, 4vw, 56px)`.
 - Tamanhos com `clamp()`, grids `repeat(auto-fit, minmax(...))`, `flex-wrap`.
-- **Mobile (≤ 480 px)**: painel de partidas vira cartões empilhados; cidades e benefícios viram carrossel horizontal; linha do tempo vertical; área do sócio ganha barra de navegação fixa embaixo (Carteirinha · Jogos · Votações · Perfil).
+- **Mobile (≤ 480 px)**: painel de partidas vira cartões empilhados; cidades e benefícios viram carrossel horizontal; linha do tempo vertical; área do sócio ganha barra de navegação fixa embaixo (Carteirinha · Jogos · Votações · Perfil). No app: Jogos · Votações · **Início** (a carteirinha, no meio, com a logo da torcida) · Loja · Mais.
 
 ### Retorno de ações (regra: quem clicou sabe o que está acontecendo)
 

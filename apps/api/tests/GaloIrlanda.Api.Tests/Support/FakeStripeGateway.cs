@@ -35,6 +35,17 @@ public sealed class FakeStripeGateway : IStripeGateway
         return Task.FromResult($"https://checkout.stripe.test/{Checkouts.Count}");
     }
 
+    public List<PaymentCheckoutRequest> Payments { get; } = [];
+    /// <summary>Simula o Stripe fora do ar na hora de abrir o checkout da loja.</summary>
+    public bool FailPayments { get; set; }
+
+    public Task<CheckoutLink> CreatePaymentCheckoutAsync(PaymentCheckoutRequest request, CancellationToken ct)
+    {
+        if (FailPayments) throw new HttpRequestException("Stripe fora do ar");
+        Payments.Add(request);
+        return Task.FromResult(new CheckoutLink($"cs_loja_{request.OrderId:N}", $"https://checkout.stripe.test/loja/{Payments.Count}"));
+    }
+
     public Task<SubscriptionState> GetSubscriptionAsync(string subscriptionId, CancellationToken ct) =>
         Task.FromResult(Subscriptions.GetValueOrDefault(subscriptionId)
             ?? new SubscriptionState("active", new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero), false));
@@ -55,6 +66,8 @@ public sealed class FakeStripeGateway : IStripeGateway
     public void Reset()
     {
         Checkouts.Clear();
+        Payments.Clear();
+        FailPayments = false;
         Portals.Clear();
         Subscriptions.Clear();
         Billing = new("4242", []);
