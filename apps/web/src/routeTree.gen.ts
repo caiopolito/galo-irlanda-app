@@ -25,8 +25,10 @@ import { Route as AdminHistoryRouteImport } from './routes/admin/history'
 import { Route as AdminKitsRouteImport } from './routes/admin/kits'
 import { Route as AdminMembersRouteImport } from './routes/admin/members'
 import { Route as AdminMilestonesRouteImport } from './routes/admin/milestones'
+import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
 import { Route as AdminPhotosRouteImport } from './routes/admin/photos'
 import { Route as AdminPollsRouteImport } from './routes/admin/polls'
+import { Route as AdminProductsRouteImport } from './routes/admin/products'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as AdminVenuesRouteImport } from './routes/admin/venues'
@@ -35,6 +37,12 @@ import { Route as JoinIndexRouteImport } from './routes/join/index'
 import { Route as JoinDetailsRouteImport } from './routes/join/details'
 import { Route as JoinThanksRouteImport } from './routes/join/thanks'
 import { Route as MemberIndexRouteImport } from './routes/member/index'
+import { Route as ShopIndexRouteImport } from './routes/shop/index'
+import { Route as ShopIdRouteImport } from './routes/shop/$id'
+import { Route as ShopCartRouteImport } from './routes/shop/cart'
+import { Route as ShopOrdersRouteImport } from './routes/shop/orders'
+import { Route as ShopTermsRouteImport } from './routes/shop/terms'
+import { Route as ShopThanksRouteImport } from './routes/shop/thanks'
 import { Route as SignUpIndexRouteImport } from './routes/sign-up/index'
 import { Route as SignUpConfirmRouteImport } from './routes/sign-up/confirm'
 import { Route as AdminEventsIndexRouteImport } from './routes/admin/events/index'
@@ -124,6 +132,11 @@ const AdminMilestonesRoute = AdminMilestonesRouteImport.update({
   path: '/milestones',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminOrdersRoute = AdminOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminPhotosRoute = AdminPhotosRouteImport.update({
   id: '/photos',
   path: '/photos',
@@ -132,6 +145,11 @@ const AdminPhotosRoute = AdminPhotosRouteImport.update({
 const AdminPollsRoute = AdminPollsRouteImport.update({
   id: '/polls',
   path: '/polls',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProductsRoute = AdminProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
@@ -173,6 +191,36 @@ const MemberIndexRoute = MemberIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => MemberRoute,
+} as any)
+const ShopIndexRoute = ShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopIdRoute = ShopIdRouteImport.update({
+  id: '/shop/$id',
+  path: '/shop/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopCartRoute = ShopCartRouteImport.update({
+  id: '/shop/cart',
+  path: '/shop/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopOrdersRoute = ShopOrdersRouteImport.update({
+  id: '/shop/orders',
+  path: '/shop/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopTermsRoute = ShopTermsRouteImport.update({
+  id: '/shop/terms',
+  path: '/shop/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopThanksRoute = ShopThanksRouteImport.update({
+  id: '/shop/thanks',
+  path: '/shop/thanks',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const SignUpIndexRoute = SignUpIndexRouteImport.update({
   id: '/sign-up/',
@@ -231,18 +279,26 @@ export interface FileRoutesByFullPath {
   '/admin/kits': typeof AdminKitsRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/milestones': typeof AdminMilestonesRoute
+  '/admin/orders': typeof AdminOrdersRoute
   '/admin/photos': typeof AdminPhotosRoute
   '/admin/polls': typeof AdminPollsRoute
+  '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/venues': typeof AdminVenuesRoute
   '/card/$token': typeof CardTokenRoute
   '/join/details': typeof JoinDetailsRoute
   '/join/thanks': typeof JoinThanksRoute
+  '/shop/$id': typeof ShopIdRoute
+  '/shop/cart': typeof ShopCartRoute
+  '/shop/orders': typeof ShopOrdersRoute
+  '/shop/terms': typeof ShopTermsRoute
+  '/shop/thanks': typeof ShopThanksRoute
   '/sign-up/confirm': typeof SignUpConfirmRoute
   '/admin/': typeof AdminIndexRoute
   '/join/': typeof JoinIndexRoute
   '/member/': typeof MemberIndexRoute
+  '/shop/': typeof ShopIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
   '/admin/events/$id': typeof AdminEventsIdRoute
   '/admin/events/new': typeof AdminEventsNewRoute
@@ -265,18 +321,26 @@ export interface FileRoutesByTo {
   '/admin/kits': typeof AdminKitsRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/milestones': typeof AdminMilestonesRoute
+  '/admin/orders': typeof AdminOrdersRoute
   '/admin/photos': typeof AdminPhotosRoute
   '/admin/polls': typeof AdminPollsRoute
+  '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/venues': typeof AdminVenuesRoute
   '/card/$token': typeof CardTokenRoute
   '/join/details': typeof JoinDetailsRoute
   '/join/thanks': typeof JoinThanksRoute
+  '/shop/$id': typeof ShopIdRoute
+  '/shop/cart': typeof ShopCartRoute
+  '/shop/orders': typeof ShopOrdersRoute
+  '/shop/terms': typeof ShopTermsRoute
+  '/shop/thanks': typeof ShopThanksRoute
   '/sign-up/confirm': typeof SignUpConfirmRoute
   '/admin': typeof AdminIndexRoute
   '/join': typeof JoinIndexRoute
   '/member': typeof MemberIndexRoute
+  '/shop': typeof ShopIndexRoute
   '/sign-up': typeof SignUpIndexRoute
   '/admin/events/$id': typeof AdminEventsIdRoute
   '/admin/events/new': typeof AdminEventsNewRoute
@@ -302,18 +366,26 @@ export interface FileRoutesById {
   '/admin/kits': typeof AdminKitsRoute
   '/admin/members': typeof AdminMembersRoute
   '/admin/milestones': typeof AdminMilestonesRoute
+  '/admin/orders': typeof AdminOrdersRoute
   '/admin/photos': typeof AdminPhotosRoute
   '/admin/polls': typeof AdminPollsRoute
+  '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/venues': typeof AdminVenuesRoute
   '/card/$token': typeof CardTokenRoute
   '/join/details': typeof JoinDetailsRoute
   '/join/thanks': typeof JoinThanksRoute
+  '/shop/$id': typeof ShopIdRoute
+  '/shop/cart': typeof ShopCartRoute
+  '/shop/orders': typeof ShopOrdersRoute
+  '/shop/terms': typeof ShopTermsRoute
+  '/shop/thanks': typeof ShopThanksRoute
   '/sign-up/confirm': typeof SignUpConfirmRoute
   '/admin/': typeof AdminIndexRoute
   '/join/': typeof JoinIndexRoute
   '/member/': typeof MemberIndexRoute
+  '/shop/': typeof ShopIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
   '/admin/events/$id': typeof AdminEventsIdRoute
   '/admin/events/new': typeof AdminEventsNewRoute
@@ -340,18 +412,26 @@ export interface FileRouteTypes {
     | '/admin/kits'
     | '/admin/members'
     | '/admin/milestones'
+    | '/admin/orders'
     | '/admin/photos'
     | '/admin/polls'
+    | '/admin/products'
     | '/admin/settings'
     | '/admin/users'
     | '/admin/venues'
     | '/card/$token'
     | '/join/details'
     | '/join/thanks'
+    | '/shop/$id'
+    | '/shop/cart'
+    | '/shop/orders'
+    | '/shop/terms'
+    | '/shop/thanks'
     | '/sign-up/confirm'
     | '/admin/'
     | '/join/'
     | '/member/'
+    | '/shop/'
     | '/sign-up/'
     | '/admin/events/$id'
     | '/admin/events/new'
@@ -374,18 +454,26 @@ export interface FileRouteTypes {
     | '/admin/kits'
     | '/admin/members'
     | '/admin/milestones'
+    | '/admin/orders'
     | '/admin/photos'
     | '/admin/polls'
+    | '/admin/products'
     | '/admin/settings'
     | '/admin/users'
     | '/admin/venues'
     | '/card/$token'
     | '/join/details'
     | '/join/thanks'
+    | '/shop/$id'
+    | '/shop/cart'
+    | '/shop/orders'
+    | '/shop/terms'
+    | '/shop/thanks'
     | '/sign-up/confirm'
     | '/admin'
     | '/join'
     | '/member'
+    | '/shop'
     | '/sign-up'
     | '/admin/events/$id'
     | '/admin/events/new'
@@ -410,18 +498,26 @@ export interface FileRouteTypes {
     | '/admin/kits'
     | '/admin/members'
     | '/admin/milestones'
+    | '/admin/orders'
     | '/admin/photos'
     | '/admin/polls'
+    | '/admin/products'
     | '/admin/settings'
     | '/admin/users'
     | '/admin/venues'
     | '/card/$token'
     | '/join/details'
     | '/join/thanks'
+    | '/shop/$id'
+    | '/shop/cart'
+    | '/shop/orders'
+    | '/shop/terms'
+    | '/shop/thanks'
     | '/sign-up/confirm'
     | '/admin/'
     | '/join/'
     | '/member/'
+    | '/shop/'
     | '/sign-up/'
     | '/admin/events/$id'
     | '/admin/events/new'
@@ -443,8 +539,14 @@ export interface RootRouteChildren {
   CardTokenRoute: typeof CardTokenRoute
   JoinDetailsRoute: typeof JoinDetailsRoute
   JoinThanksRoute: typeof JoinThanksRoute
+  ShopIdRoute: typeof ShopIdRoute
+  ShopCartRoute: typeof ShopCartRoute
+  ShopOrdersRoute: typeof ShopOrdersRoute
+  ShopTermsRoute: typeof ShopTermsRoute
+  ShopThanksRoute: typeof ShopThanksRoute
   SignUpConfirmRoute: typeof SignUpConfirmRoute
   JoinIndexRoute: typeof JoinIndexRoute
+  ShopIndexRoute: typeof ShopIndexRoute
   SignUpIndexRoute: typeof SignUpIndexRoute
 }
 
@@ -562,6 +664,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMilestonesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/orders': {
+      id: '/admin/orders'
+      path: '/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AdminOrdersRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/photos': {
       id: '/admin/photos'
       path: '/photos'
@@ -574,6 +683,13 @@ declare module '@tanstack/react-router' {
       path: '/polls'
       fullPath: '/admin/polls'
       preLoaderRoute: typeof AdminPollsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/products': {
+      id: '/admin/products'
+      path: '/products'
+      fullPath: '/admin/products'
+      preLoaderRoute: typeof AdminProductsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/settings': {
@@ -631,6 +747,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/member/'
       preLoaderRoute: typeof MemberIndexRouteImport
       parentRoute: typeof MemberRoute
+    }
+    '/shop/': {
+      id: '/shop/'
+      path: '/shop'
+      fullPath: '/shop/'
+      preLoaderRoute: typeof ShopIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/$id': {
+      id: '/shop/$id'
+      path: '/shop/$id'
+      fullPath: '/shop/$id'
+      preLoaderRoute: typeof ShopIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/cart': {
+      id: '/shop/cart'
+      path: '/shop/cart'
+      fullPath: '/shop/cart'
+      preLoaderRoute: typeof ShopCartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/orders': {
+      id: '/shop/orders'
+      path: '/shop/orders'
+      fullPath: '/shop/orders'
+      preLoaderRoute: typeof ShopOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/terms': {
+      id: '/shop/terms'
+      path: '/shop/terms'
+      fullPath: '/shop/terms'
+      preLoaderRoute: typeof ShopTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/thanks': {
+      id: '/shop/thanks'
+      path: '/shop/thanks'
+      fullPath: '/shop/thanks'
+      preLoaderRoute: typeof ShopThanksRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/sign-up/': {
       id: '/sign-up/'
@@ -699,8 +857,10 @@ interface AdminRouteChildren {
   AdminKitsRoute: typeof AdminKitsRoute
   AdminMembersRoute: typeof AdminMembersRoute
   AdminMilestonesRoute: typeof AdminMilestonesRoute
+  AdminOrdersRoute: typeof AdminOrdersRoute
   AdminPhotosRoute: typeof AdminPhotosRoute
   AdminPollsRoute: typeof AdminPollsRoute
+  AdminProductsRoute: typeof AdminProductsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminVenuesRoute: typeof AdminVenuesRoute
@@ -721,8 +881,10 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminKitsRoute: AdminKitsRoute,
   AdminMembersRoute: AdminMembersRoute,
   AdminMilestonesRoute: AdminMilestonesRoute,
+  AdminOrdersRoute: AdminOrdersRoute,
   AdminPhotosRoute: AdminPhotosRoute,
   AdminPollsRoute: AdminPollsRoute,
+  AdminProductsRoute: AdminProductsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminVenuesRoute: AdminVenuesRoute,
@@ -760,8 +922,14 @@ const rootRouteChildren: RootRouteChildren = {
   CardTokenRoute: CardTokenRoute,
   JoinDetailsRoute: JoinDetailsRoute,
   JoinThanksRoute: JoinThanksRoute,
+  ShopIdRoute: ShopIdRoute,
+  ShopCartRoute: ShopCartRoute,
+  ShopOrdersRoute: ShopOrdersRoute,
+  ShopTermsRoute: ShopTermsRoute,
+  ShopThanksRoute: ShopThanksRoute,
   SignUpConfirmRoute: SignUpConfirmRoute,
   JoinIndexRoute: JoinIndexRoute,
+  ShopIndexRoute: ShopIndexRoute,
   SignUpIndexRoute: SignUpIndexRoute,
 }
 export const routeTree = rootRouteImport

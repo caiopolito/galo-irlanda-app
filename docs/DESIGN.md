@@ -153,6 +153,14 @@ Etapas: **Tarifa → Seus dados → Pagamento** (no Stripe).
 
 Preços vêm do Stripe; itens e entrega do kit, de `/admin/settings`. Sem eles, os placeholders `€[valor]` e `[...]`.
 
+### Loja
+
+Aberta sem login; conta só na hora de pagar ([plano](loja/plano-loja.md)). O link "Loja" aparece no cabeçalho só quando há produto à venda.
+
+- `/shop`: vitrine em grade; `/shop/{id}`: foto, preço (e o de sócio, em verde), tamanho (nada vem marcado) e quantidade; lote mostra o prazo (Dublin e Brasília) e quanto falta para a meta.
+- `/shop/cart`: sacola, retirada ou correio (Eircode preenche o endereço), total e pagamento no Stripe.
+- `/shop/orders` (logado) e `/shop/terms` (condições).
+
 ### Área do sócio (A1)
 
 Saudação ("Bom dia, [Nome]." / "ou boa madrugada, né") · carteirinha em formato de cartão de embarque com QR + Google Wallet/Apple Wallet/PDF · próximo embarque com RSVP (Vou / Talvez / Não vou) · meus embarques · mensalidade e recibos · votação da torcida · benefícios · fotos em que o sócio aparece · documentos (estatuto, ata, regras) · indicar amigo.

@@ -75,6 +75,18 @@ const NAV = [
 		},
 	},
 	{
+		to: "/admin/products",
+		get label() {
+			return m.adm_shop();
+		},
+	},
+	{
+		to: "/admin/orders",
+		get label() {
+			return m.adm_orders();
+		},
+	},
+	{
 		to: "/admin/polls",
 		get label() {
 			return m.adm_polls();
