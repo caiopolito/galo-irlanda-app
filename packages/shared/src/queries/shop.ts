@@ -37,6 +37,8 @@ export const useShopCheckout = () => {
 	return useMutation({
 		mutationFn: (body: Schemas["StartShopCheckoutRequest"]) =>
 			unwrap(api.POST("/api/account/shop/checkout", { body })),
+		// A tela mostra o erro ao lado do botão.
+		meta: { inlineError: true },
 	});
 };
 
@@ -46,5 +48,6 @@ export const useAddressLookup = () => {
 	return useMutation({
 		mutationFn: (eircode: string) =>
 			unwrap(api.POST("/api/account/shop/address", { body: { eircode } })),
+		meta: { inlineError: true },
 	});
 };

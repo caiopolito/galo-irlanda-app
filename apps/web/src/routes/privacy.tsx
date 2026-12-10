@@ -41,6 +41,9 @@ function Privacy() {
 						<strong>{m.p_member_h()}</strong> {m.p_member()}
 					</li>
 					<li>
+						<strong>{m.p_shop_h()}</strong> {m.p_shop()}
+					</li>
+					<li>
 						<strong>{m.p_access_h()}</strong> {m.p_access()}
 					</li>
 				</ul>

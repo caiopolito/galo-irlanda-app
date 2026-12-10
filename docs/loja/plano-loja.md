@@ -1,6 +1,6 @@
 # Plano: loja
 
-Status: **Aceito**. A API e as telas do app estão feitas; falta o site ([ADR 0043](../adr/0043-loja-de-produtos-proprios.md)).
+Status: **Aceito**. API, telas do app e site estão feitos ([ADR 0043](../adr/0043-loja-de-produtos-proprios.md)). Antes de vender, preencher os trechos entre colchetes da página de condições (`/shop/terms`: VAT, prazo de entrega, trocas e reembolsos).
 
 ## Modelo
 - `products` (nome e descrição em pt/en, fotos, tipo: pronta entrega ou lote, ativo) e `product_variants` (ex.: tamanho; preço, estoque). O desconto de sócio (%) fica no produto.
@@ -17,6 +17,12 @@ Status: **Aceito**. A API e as telas do app estão feitas; falta o site ([ADR 00
 - Situações do pedido: `pending` → `paid` → `fulfilled`; `expired` (não pagou, o estoque volta) e `refunded`.
 - Reembolso é feito **no painel do Stripe**; o admin só marca o pedido. Cancelar um lote não reembolsa sozinho.
 - No Stripe, o webhook precisa também do evento `checkout.session.expired`. Sem ele, o cron devolve o estoque só depois de 24 h.
+
+## No site
+- `/shop` (vitrine, aberta sem login), `/shop/{id}`, `/shop/cart` (sacola e fechamento), `/shop/thanks`, `/shop/orders` e `/shop/terms`.
+- "Loja" só entra no cabeçalho quando há produto à venda.
+- A sacola fica no navegador (`localStorage`), para sobreviver à ida ao Stripe e à entrada por e-mail.
+- No admin: **Loja** (`/admin/products`: produtos, lotes e frete) e **Pedidos** (`/admin/orders`).
 
 ## No app
 - Barra do sócio: Jogos · Votações · Início (carteirinha) · Loja · Mais (o antigo Perfil entrou em "Mais"). Quem não é sócio abre a loja pela tela inicial.

@@ -1,4 +1,5 @@
-import { useLocation } from "@tanstack/react-router";
+import { useShopProducts } from "@galo/shared";
+import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { Brand } from "#/components/layout/Brand";
 import { VisitorLanguageMenu } from "#/components/layout/LanguageMenu";
@@ -29,6 +30,8 @@ const PAGE_SECTIONS = [
 export function SiteHeader() {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const location = useLocation();
+	// A loja só aparece no menu quando há o que vender.
+	const selling = Boolean(useShopProducts().data?.products.length);
 	const current = useActiveSection(
 		PAGE_SECTIONS,
 		location.hash || undefined,
@@ -58,6 +61,18 @@ export function SiteHeader() {
 							{item.label()}
 						</SectionLink>
 					))}
+					{selling && (
+						<Link
+							to="/shop"
+							className={styles.navLink}
+							activeProps={{
+								className: cx(styles.navLink, styles.navLinkActive),
+							}}
+							onClick={() => setMenuOpen(false)}
+						>
+							{m.nav_shop()}
+						</Link>
+					)}
 					{/* No celular a troca de idioma mora dentro do menu: no topo não cabe. */}
 					<span className={styles.narrowOnly}>
 						<VisitorLanguageMenu align="start" />
