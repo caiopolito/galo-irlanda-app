@@ -50,6 +50,8 @@ export function Billing() {
 	const data = billing.data;
 	const membership = data?.membership;
 	const yearly = membership?.interval === "year";
+	// Assinada dentro do app do iPhone (ADR 0044): quem cobra e cancela é a Apple.
+	const apple = data?.store === "apple";
 	const day = (iso: string) =>
 		new Date(iso).toLocaleDateString(intlLocale(), {
 			timeZone: "Europe/Dublin",
@@ -123,7 +125,8 @@ export function Billing() {
 					))}
 				</ul>
 			)}
-			<div className={styles.actions}>
+			{apple && <p className={styles.text}>{m.me_apple_billing()}</p>}
+			<div className={styles.actions} hidden={apple}>
 				<button
 					type="button"
 					className={styles.btn}

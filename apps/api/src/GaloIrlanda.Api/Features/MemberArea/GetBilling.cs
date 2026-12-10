@@ -16,10 +16,13 @@ public static class GetBilling
 
     public sealed record Kit(DateTimeOffset PurchasedAt, DateTimeOffset? DeliveredAt);
 
-    /// <summary><c>FeeCents</c>: o valor cobrado por período (<c>Membership.Interval</c>). <c>Kit</c>: o mais recente.</summary>
+    /// <summary>
+    /// <c>FeeCents</c>: o valor cobrado por período (<c>Membership.Interval</c>). <c>Kit</c>: o mais recente.
+    /// Com <c>Store = apple</c> não há valor, cartão nem recibos aqui: ficam na conta Apple da pessoa.
+    /// </summary>
     public sealed record Response(
         long? FeeCents, string Currency, MembershipState Membership, string? CardLast4, IReadOnlyList<Invoice> Invoices,
-        Kit? Kit);
+        Kit? Kit, SubscriptionStore? Store);
 
     public sealed record PortalResponse(string Url);
 
@@ -38,12 +41,14 @@ public static class GetBilling
         var subscription = await MemberStatus.LatestSubscriptionAsync(db, userId, ct);
         var state = subscription is null ? MembershipState.None : MembershipState.From(subscription);
 
-        var billing = subscription is not null && options.Value.IsConfigured
-            ? await stripe.GetBillingAsync(subscription.StripeCustomerId, subscription.StripeSubscriptionId, ct)
+        var apple = subscription?.Store == SubscriptionStore.Apple;
+        var billing = subscription is { StripeCustomerId: { } customer, StripeSubscriptionId: { } id }
+            && options.Value.IsConfigured
+            ? await stripe.GetBillingAsync(customer, id, ct)
             : new BillingSummary(null, []);
         // Sem o Stripe, só resta o valor mensal das configurações; para anual não há o que mostrar.
         var fee = billing.RecurringAmountCents
-            ?? (state.Interval == BillingInterval.Year ? null : settings.MembershipFeeCents);
+            ?? (apple || state.Interval == BillingInterval.Year ? null : settings.MembershipFeeCents);
         var kit = await db.KitOrders.Where(k => k.UserId == userId)
             .OrderByDescending(k => k.PurchasedAt)
             .Select(k => new Kit(k.PurchasedAt, k.DeliveredAt))
@@ -51,18 +56,19 @@ public static class GetBilling
 
         return TypedResults.Ok(new Response(fee, billing.Currency?.ToUpperInvariant() ?? settings.MembershipCurrency,
             state, billing.CardLast4,
-            billing.Invoices.Select(i => new Invoice(i.Date, i.AmountCents, i.Currency, i.ReceiptUrl)).ToList(), kit));
+            billing.Invoices.Select(i => new Invoice(i.Date, i.AmountCents, i.Currency, i.ReceiptUrl)).ToList(), kit,
+            subscription?.Store));
     }
 
     private static async Task<Results<Ok<PortalResponse>, NotFound>> Portal(
         CurrentUser currentUser, AppDbContext db, IStripeGateway stripe, IConfiguration configuration, CancellationToken ct)
     {
         var subscription = await MemberStatus.LatestSubscriptionAsync(db, currentUser.Id!.Value, ct);
-        if (subscription is null) return TypedResults.NotFound();
+        if (subscription?.StripeCustomerId is not { } customer) return TypedResults.NotFound();
 
         var language = Languages.Current;
         var back = $"{configuration["Site:PublicUrl"]}{Languages.Path(language, "/member")}";
-        var url = await stripe.CreatePortalUrlAsync(subscription.StripeCustomerId, back, language, ct);
+        var url = await stripe.CreatePortalUrlAsync(customer, back, language, ct);
         return TypedResults.Ok(new PortalResponse(url));
     }
 }

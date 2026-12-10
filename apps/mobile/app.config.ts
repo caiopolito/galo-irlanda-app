@@ -31,6 +31,7 @@ const config: ExpoConfig = {
 		"expo-apple-authentication",
 		"expo-web-browser",
 		"expo-dev-client",
+		"expo-iap",
 	],
 	// Projeto no Expo (EAS). Não é segredo.
 	extra: {

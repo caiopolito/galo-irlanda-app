@@ -9,7 +9,15 @@ import { colors } from "@galo/tokens";
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Alert, StyleSheet, Text, View } from "react-native";
+import {
+	ActivityIndicator,
+	Alert,
+	Linking,
+	StyleSheet,
+	Text,
+	View,
+} from "react-native";
+import { SUBSCRIPTIONS_URL } from "../src/lib/iap";
 import { meKey } from "../src/lib/me";
 import { clearToken } from "../src/lib/session";
 import { texts } from "../src/lib/texts";
@@ -76,6 +84,16 @@ export default function DeleteAccount() {
 				<Text style={styles.notice}>{check.data.blocker}</Text>
 			) : (
 				<View style={styles.form}>
+					{check.data.appleStillBilling && (
+						<>
+							<Text style={styles.notice}>{texts.appleStillBilling}</Text>
+							<Button
+								variant="link"
+								label={texts.manageSubscription}
+								onPress={() => Linking.openURL(SUBSCRIPTIONS_URL)}
+							/>
+						</>
+					)}
 					{check.data.losesPaidTime && (
 						<Text style={styles.notice}>{texts.losesTime}</Text>
 					)}

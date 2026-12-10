@@ -413,4 +413,16 @@
   <data name="Field.WeightGrams" xml:space="preserve">
     <value>Weight</value>
   </data>
+  <data name="ApplePurchaseInvalid" xml:space="preserve">
+    <value>We couldn't confirm this purchase with Apple.</value>
+  </data>
+  <data name="ApplePurchaseNotYours" xml:space="preserve">
+    <value>This Apple subscription belongs to another account. Sign in with that one.</value>
+  </data>
+  <data name="ApplePurchaseExpired" xml:space="preserve">
+    <value>This subscription has already ended.</value>
+  </data>
+  <data name="Field.SignedTransaction" xml:space="preserve">
+    <value>Purchase</value>
+  </data>
 </root>

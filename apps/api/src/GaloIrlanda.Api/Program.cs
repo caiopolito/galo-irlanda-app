@@ -38,6 +38,7 @@ using GaloIrlanda.Api.Integrations.GoogleWallet;
 using GaloIrlanda.Api.Integrations.Storage;
 using GaloIrlanda.Api.Integrations.Stripe;
 using GaloIrlanda.Api.Integrations.Turnstile;
+using GaloIrlanda.Api.Integrations.AppStore;
 using GaloIrlanda.Api.Integrations.AwsLocation;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -71,6 +72,7 @@ services.AddTurnstile(builder.Configuration);
 services.AddAwsLocation(builder.Configuration);
 services.AddGoogleWallet(builder.Configuration);
 services.AddAppleWallet(builder.Configuration);
+services.AddAppStore(builder.Configuration);
 services.AddMembership();
 services.AddMemberArea();
 services.AddAccount();

@@ -26,13 +26,14 @@ public sealed class ProvisionMember(
         string CityCode,
         string? Phone,
         string? ReferralCode,
-        string StripeCustomerId,
-        string StripeSubscriptionId,
+        string? StripeCustomerId,
+        string? StripeSubscriptionId,
         SubscriptionState Subscription,
         DateTimeOffset EventAt,
         string? KitCheckoutSessionId = null,
         bool Newsletter = false,
-        string? Locale = null);
+        string? Locale = null,
+        string? AppleOriginalTransactionId = null);
 
     public async Task<Member> RunAsync(Input input, CancellationToken ct)
     {
@@ -77,12 +78,16 @@ public sealed class ProvisionMember(
             user.Roles.Add(new UserRole { UserId = user.Id, Role = Roles.Member, GrantedAt = now });
         if (user.Status == UserStatus.Disabled) user.Status = UserStatus.Active;
 
-        var subscription = await db.Subscriptions.FirstOrDefaultAsync(s => s.StripeSubscriptionId == input.StripeSubscriptionId, ct);
-        if (subscription is null)
+        var known = input.AppleOriginalTransactionId is { } apple
+            ? await db.Subscriptions.AnyAsync(s => s.AppleOriginalTransactionId == apple, ct)
+            : await db.Subscriptions.AnyAsync(s => s.StripeSubscriptionId == input.StripeSubscriptionId, ct);
+        if (!known)
         {
             db.Subscriptions.Add(new Subscription
             {
                 UserId = user.Id,
+                Store = input.AppleOriginalTransactionId is null ? SubscriptionStore.Stripe : SubscriptionStore.Apple,
+                AppleOriginalTransactionId = input.AppleOriginalTransactionId,
                 StripeCustomerId = input.StripeCustomerId,
                 StripeSubscriptionId = input.StripeSubscriptionId,
                 Status = input.Subscription.Status,
@@ -105,11 +110,11 @@ public sealed class ProvisionMember(
         return member;
     }
 
-    /// <summary>A adesão já está gravada: boas-vindas que não saem não podem derrubar o webhook do Stripe.</summary>
+    /// <summary>A adesão já está gravada: boas-vindas que não saem não podem derrubar o aviso de pagamento.</summary>
     private Task SendWelcomeAsync(User user, Member member, CancellationToken ct) =>
         email.TrySendAsync(Welcome(user, member.MemberNumber.ToString("0000")), log, "boas-vindas", ct);
 
-    /// <summary>No idioma da pessoa: quem chama é o webhook do Stripe, que não tem um.</summary>
+    /// <summary>No idioma da pessoa: quem chama é o aviso de pagamento, que não tem um.</summary>
     private EmailMessage Welcome(User user, string number)
     {
         using var language = Languages.Use(user.Locale);

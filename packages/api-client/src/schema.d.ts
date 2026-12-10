@@ -1524,6 +1524,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/account/membership/apple": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Assinatura pelo app */
+        get: operations["GetAppleMembership"];
+        put?: never;
+        /** Registra uma compra da Apple */
+        post: operations["SyncApplePurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/account/shop/checkout": {
         parameters: {
             query?: never;
@@ -1881,8 +1899,10 @@ export interface components {
             cancelsAtPeriodEnd: boolean;
             /** Format: date-time */
             createdAt: string;
-            stripeCustomerId: string;
-            stripeSubscriptionId: string;
+            store: string;
+            stripeCustomerId: null | string;
+            stripeSubscriptionId: null | string;
+            appleOriginalTransactionId: null | string;
         };
         ExportMyDataProfile: {
             email: string;
@@ -1977,6 +1997,7 @@ export interface components {
             blocker: null | string;
             losesPaidTime: boolean;
             pendingKit: boolean;
+            appleStillBilling: boolean;
         };
         GetAccountResponse: {
             email: string;
@@ -1993,6 +2014,13 @@ export interface components {
         };
         GetAppConfigResponse: {
             minSupportedVersion: string;
+        };
+        GetAppleMembershipResponse: {
+            productIds: string[];
+            /** Format: uuid */
+            accountToken: string;
+            blocker: null | string;
+            managedByApple: boolean;
         };
         GetAppleWalletLinkResponse: {
             url: string;
@@ -2022,6 +2050,7 @@ export interface components {
             cardLast4: null | string;
             invoices: components["schemas"]["GetBillingInvoice"][];
             kit: null | components["schemas"]["GetBillingKit"];
+            store: null | components["schemas"]["SubscriptionStore"];
         };
         GetEventResponse: {
             /** Format: uuid */
@@ -3112,6 +3141,11 @@ export interface components {
             /** Format: uuid */
             orderId: string;
             checkoutUrl: string;
+        };
+        /** @enum {unknown} */
+        SubscriptionStore: "stripe" | "apple" | null;
+        SyncApplePurchaseRequest: {
+            signedTransaction: string;
         };
         TagPhotoMembersRequest: {
             userIds: string[];
@@ -6854,6 +6888,59 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    GetAppleMembership: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetAppleMembershipResponse"];
+                };
+            };
+        };
+    };
+    SyncApplePurchase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncApplePurchaseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipState"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
             };
         };
     };

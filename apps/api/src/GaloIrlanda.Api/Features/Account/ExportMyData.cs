@@ -32,7 +32,7 @@ public static class ExportMyData
 
     public sealed record Payment(
         string Status, string Interval, DateTimeOffset? CurrentPeriodEnd, bool CancelsAtPeriodEnd, DateTimeOffset CreatedAt,
-        string StripeCustomerId, string StripeSubscriptionId);
+        string Store, string? StripeCustomerId, string? StripeSubscriptionId, string? AppleOriginalTransactionId);
 
     public sealed record Kit(DateTimeOffset PurchasedAt, DateTimeOffset? DeliveredAt);
 
@@ -57,7 +57,7 @@ public static class ExportMyData
         IReadOnlyList<SignedInDevice> Sessions);
 
     private const string Note =
-        "Payments, receipts and card details are held by Stripe. Choices in secret polls are not linked to anyone. " +
+        "Payments, receipts and card details are held by Stripe, or by Apple for purchases made in the iPhone app. Choices in secret polls are not linked to anyone. " +
         "For anything else, write to privacy@galoirlanda.com.";
 
     public static void Map(RouteGroupBuilder group) =>
@@ -79,7 +79,8 @@ public static class ExportMyData
         var subscriptions = (await db.Subscriptions.AsNoTracking().Where(s => s.UserId == userId)
                 .OrderBy(s => s.CreatedAt).ToListAsync(ct))
             .Select(s => new Payment(s.Status, s.BillingInterval.ToString().ToLowerInvariant(), s.CurrentPeriodEnd,
-                s.CancelAtPeriodEnd, s.CreatedAt, s.StripeCustomerId, s.StripeSubscriptionId))
+                s.CancelAtPeriodEnd, s.CreatedAt, s.Store.ToString().ToLowerInvariant(), s.StripeCustomerId,
+                s.StripeSubscriptionId, s.AppleOriginalTransactionId))
             .ToList();
         var kits = await db.KitOrders.Where(k => k.UserId == userId).OrderBy(k => k.PurchasedAt)
             .Select(k => new Kit(k.PurchasedAt, k.DeliveredAt)).ToListAsync(ct);
